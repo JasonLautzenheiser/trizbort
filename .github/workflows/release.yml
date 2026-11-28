@@ -286,6 +286,7 @@ jobs:
           RELEASE_INFO: ${{ needs.version.outputs.informational }}
           RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
           PACKAGE_VERSION: ${{ needs.version.outputs.package }}
+          VPK_VERSION: ${{ needs.version.outputs.vpk }}
         run: |
           $macAssets = @("TrizbortRecast-$env:PACKAGE_VERSION-osx-arm64.zip", "TrizbortRecast-$env:PACKAGE_VERSION-osx-x64.zip")
           foreach ($asset in $macAssets) { if (-not (Test-Path $asset)) { throw "Missing macOS asset $asset." } }
@@ -296,9 +297,23 @@ jobs:
           $updates = @(if (Test-Path velopack) {
             Get-ChildItem velopack -Recurse -File | Where-Object { $_.Name -cnotlike 'assets.*.json' -and $_.Name -cnotlike 'RELEASES*' }
           })
-          # Without its list, a channel's copies are never told about this version
-          foreach ($channel in 'win-x64', 'linux-x64', 'osx-arm64', 'osx-x64') {
-            if (-not ($updates | Where-Object Name -eq "releases.$channel.json")) { throw "Missing the update list releases.$channel.json." }
+          # Every channel with an update package needs its list, releases.<channel>.json, naming that package as it is:
+          # without it, copies on that channel are never told about this version. (A channel whose packaging failed
+          # above has neither, and goes out without updates, with a warning.)
+          $built = @($updates | ForEach-Object { if ($_.Name -cmatch '-(win-x64|linux-x64|osx-arm64|osx-x64)-full\.nupkg$') { $Matches[1] } } | Sort-Object -Unique)
+          foreach ($channel in $built) {
+            $list = $updates | Where-Object { $_.Name -ceq "releases.$channel.json" }
+            if (-not $list) { throw "Missing the update list releases.$channel.json." }
+            foreach ($entry in (Get-Content $list.FullName -Raw | ConvertFrom-Json).Assets) {
+              $package = $updates | Where-Object { $_.Name -ceq $entry.FileName }
+              if (-not $package) { throw "releases.$channel.json names $($entry.FileName), which isn't in this release." }
+              if ($package.Length -ne $entry.Size -or (Get-FileHash $package.FullName -Algorithm SHA256).Hash -ne $entry.SHA256) {
+                throw "releases.$channel.json doesn't match $($entry.FileName)."
+              }
+            }
+          }
+          if ($env:VPK_VERSION -and $built.Count -lt 4) {
+            Write-Output "::warning::Updates are only in this release for: $($built -join ', ')."
           }
           $clash = $updates | Group-Object Name | Where-Object Count -gt 1
           if ($clash) { throw "Update files share a name: $($clash.Name -join ', ')" }
@@ -339,6 +354,28 @@ jobs:
           }
           & gh @releaseArgs
           if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation failed." }
+
+      # What installed copies will see: each update list as published, and the packages it names, in the release
+      - name: Check updates can be found
+        if: needs.version.outputs.vpk != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_REPO: ${{ github.repository }}
+        run: |
+          $published = gh release view $env:RELEASE_TAG --repo $env:RELEASE_REPO --json assets | ConvertFrom-Json
+          $lists = @($published.assets | Where-Object { $_.name -cmatch '^releases\.(win-x64|linux-x64|osx-arm64|osx-x64)\.json$' })
+          if ($lists.Count -eq 0) { throw "The release has no update lists, so no copy will be offered it." }
+          New-Item -ItemType Directory -Force published-lists | Out-Null
+          foreach ($list in $lists) {
+            gh release download $env:RELEASE_TAG --repo $env:RELEASE_REPO -p $list.name -D published-lists --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Couldn't download $($list.name) from the release." }
+            foreach ($entry in (Get-Content "published-lists/$($list.name)" -Raw | ConvertFrom-Json).Assets) {
+              $package = $published.assets | Where-Object { $_.name -ceq $entry.FileName }
+              if (-not $package -or $package.size -ne $entry.Size) { throw "$($list.name) names $($entry.FileName), which isn't in the release as listed." }
+            }
+            Write-Output "$($list.name): finds $(((Get-Content "published-lists/$($list.name)" -Raw | ConvertFrom-Json).Assets.FileName) -join ', ')"
+          }
 
   # the user guide website, as it is at this release
   # The Pages environment only deploys from master, so ask for the guide's workflow on master, building this tag's guide.

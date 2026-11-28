@@ -292,9 +292,14 @@ jobs:
           # Every channel's update files go in the same release, so their names must not clash
           # Only what updates read: releases.<channel>.json and the packages (and the downloads). vpk's assets.*.json (its
           # upload list) and RELEASES-* (the old Squirrel feed) aren't read by Recast's updater (tried, 27 Nov 2026).
+          # -cnotlike, as case counts: plain -notlike 'RELEASES*' also left out releases.<channel>.json (0.16.3-beta).
           $updates = @(if (Test-Path velopack) {
-            Get-ChildItem velopack -Recurse -File | Where-Object { $_.Name -notlike 'assets.*.json' -and $_.Name -notlike 'RELEASES*' }
+            Get-ChildItem velopack -Recurse -File | Where-Object { $_.Name -cnotlike 'assets.*.json' -and $_.Name -cnotlike 'RELEASES*' }
           })
+          # Without its list, a channel's copies are never told about this version
+          foreach ($channel in 'win-x64', 'linux-x64', 'osx-arm64', 'osx-x64') {
+            if (-not ($updates | Where-Object Name -eq "releases.$channel.json")) { throw "Missing the update list releases.$channel.json." }
+          }
           $clash = $updates | Group-Object Name | Where-Object Count -gt 1
           if ($clash) { throw "Update files share a name: $($clash.Name -join ', ')" }
           $releaseArgs = @('release', 'create', $env:RELEASE_TAG) + ($env:RELEASE_ASSETS -split ' ') + $macAssets + ($updates | ForEach-Object FullName) + @(

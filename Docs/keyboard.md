@@ -35,7 +35,7 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Esc | Cancel a drag, or select nothing |
-| Alt+F4 | Close Recast (Windows and Linux) |
+| Alt+F4 (Windows), Ctrl+Q (Linux and Mac) | Close Recast |
 
 ## Rooms
 

@@ -81,6 +81,8 @@ While automap runs, its controls sit in a panel beside the map.
   left edge to widen it.
 - The **⚙** changes the settings while automap runs.
 
+As automap moves you from room to room, the map glides to keep your room in view.
+
 However far out you zoom, the token stays big enough to find:
 
 ![The token on a room, with the map zoomed right out.](images/token-zoomed-out.png)
@@ -191,7 +193,9 @@ it stands for, move its joins onto that room, or make it a room of its own.
 With **Tidy the map as you go** on, after each move the rooms nearby shift so joins point the way their directions
 say, never run across a room, and cross each other as little as possible. The rooms slide to their new places, so you
 can follow where they went. A new room goes on the map straight away and the tidy follows a moment later, as its own
-undo step: undo a tidy you don't like and the new room stays where automap put it.
+undo step: undo a tidy you don't like and the new room stays where automap put it. When a move shows the map was
+drawn the wrong way round (a path you thought went down turns out to go up), automap lays that part out again rather
+than nudging it.
 
 A room you've moved yourself stays where you put it, though it slides aside if a new room needs its place. To tidy the
 whole map, or just some rooms, choose **Rooms > Tidy Map...**: **step by step** keeps the map familiar, and the

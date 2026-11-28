@@ -43,6 +43,18 @@ Your [app settings](settings.md#app-settings) are in a file called `appsettings.
 
 Close Recast and delete the file to go back to the defaults. Map settings are saved in each map, not here.
 
+If the settings file is damaged, Recast renames it `appsettings.json.bad`, starts with the defaults, and carries on.
+
+## When something goes wrong
+
+If Recast hits an error, it saves a recovery copy of your unsaved changes straight away, writes a crash log in the
+`crash-logs` folder beside the settings file, and tells you where the log is. Please attach the log, and the map or
+transcript if you can, when you [report the problem](#something-wrong-or-an-idea). Next time Recast starts it offers to
+recover your changes (see [Settings](settings.md#app-settings)).
+
+Start Recast with `--debug` for a few extra drawing tools (a frame rate counter, mouse coordinates, and switches to
+leave out parts of the map), useful when reporting a drawing problem.
+
 ## Trizbort's story
 
 Trizbort was written by Genstein, up to version 1.5. Jason Lautzenheiser carried it on from 2014, adding regions,

@@ -61,7 +61,10 @@ In dialogs on Windows and Linux, **Alt** with an underlined letter goes to that 
    to the second room. That's a join: a way from one room to the other.
 4. **Save.** Press **Ctrl+S** (**Cmd+S** on a Mac).
 
-Made a mistake? **Ctrl+Z** undoes it, and **Ctrl+Y** puts it back. Every change can be undone.
+Made a mistake? **Ctrl+Z** undoes it, and **Ctrl+Y** (or **Ctrl+Shift+Z**) puts it back. Every change can be undone:
+moving, adding, deleting, a dialog's changes, what automap did, up to 200 steps back. The **Edit** menu says what
+it will undo. While a map has unsaved changes the title bar shows `*`, and it goes when you undo back to the saved map.
+Press **Esc** part-way through dragging something, and it goes back where it was.
 
 ## Getting around the map
 
@@ -71,6 +74,8 @@ Made a mistake? **Ctrl+Z** undoes it, and **Ctrl+Y** puts it back. Every change 
   map in the window.
 - **The minimap** in the corner shows the whole map. Click or drag in it to move there.
 - **Quick Find** (**Ctrl+F**) finds a room by name.
+- **On a touchscreen**, one finger selects and drags, and two fingers pan and pinch to zoom. (On Linux, pinching a
+  touchpad may do nothing: hold **Ctrl** and scroll with two fingers instead.)
 
 ## Mapping a game for you
 

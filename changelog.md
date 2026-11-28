@@ -16,7 +16,9 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
 
 - **The user guide now has everything useful from the original Trizbort help**, written for Recast, with new pictures:
   ports and handles, room borders, automap's guessed exits, the right-click menus, checking a map with Validation,
-  every keyboard shortcut, and where your settings are kept. The Help menu's **Original Trizbort v1 Help** link has gone.
+  every keyboard shortcut, and where your settings are kept. It also now covers Recast's own additions that were
+  missing: undo in full, touchscreens, image export sizes, what happens when something goes wrong, and the map gliding
+  and re-laying itself out while automapping. The Help menu's **Original Trizbort v1 Help** link has gone.
 - **Each release starts with a Download table**: the one file to download for Windows, an Apple Silicon or Intel Mac,
   or Linux, linked, and what to do with it. The other files are portable copies and Recast's own update files.
 

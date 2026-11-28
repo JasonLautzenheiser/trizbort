@@ -12,12 +12,17 @@ replaces it, changes and all.
 - **PDF...** saves the whole map as one page, as big as it needs to be. It's drawn with lines rather than dots, so it
   stays sharp however far you zoom in, and you can search its text. Rooms with descriptions carry a note you can open.
 
+**Image...** asks how big: **Actual size (100%)**, the **whole map at the current zoom**, or a size you choose, and
+whether to save only what's selected.
+
 A little space is left round the map so nothing at its edge is cut off. To choose how much, set margins for this map
 in **Map Settings > Rooms & Editing**, or for every map in **App Settings > General** (**Specify margins**).
 
 **Smart Save** (**Ctrl+Alt+S**) saves the map, then a PDF and an image of it beside the map file, with the same name,
 in one go. Choose which, and the image type, in [App Settings > General](settings.md#app-settings). A map that's never
 been saved asks for a name first.
+
+Every export asks before writing over a file that's already there.
 
 ## Game source
 
@@ -51,6 +56,9 @@ What goes in:
   name each get a name of their own in the code.
 
 Labels are left out: they're notes for you, not part of the game. So are joins that don't reach a room at both ends.
+
+Names with accents and other letters beyond plain English come through as they are. Each language remembers the
+folder and file name you last exported to.
 
 The code is a start, not a finished game: it should build as it is, but you may need to touch some of it up. Inform 7
 is the most tried. If an export doesn't build, [let us know](https://github.com/leeoades/trizbort/issues) with the

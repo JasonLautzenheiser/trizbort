@@ -14,6 +14,10 @@ drag Trizbort Recast to Applications. See [Getting started](getting-started.md).
 [right-click menus](map.md#right-click-menus), [checking a map](map.md#checking-the-map) and
 [every shortcut](keyboard.md). Application Settings' General tab now scrolls on smaller screens.
 
+0.16.4 (28 November) has fixes from testing on a Mac: Control-click opens the right-click menu, Room Properties opens
+with the name selected, and the Edit menu is shorter, with the join commands in **Edit > Joins**. The keyboard page
+explains the [keys a Mac laptop doesn't have](keyboard.md).
+
 - **Recast updates itself.** It tells you when a new version is out and, if you like, downloads it in the background
   and installs it when you restart. Choose how in [App settings](settings.md#updates), including whether to get test
   versions (betas). Install it with the new Setup (Windows), AppImage (Linux) or `-Portable.zip` (Mac) to get updates.

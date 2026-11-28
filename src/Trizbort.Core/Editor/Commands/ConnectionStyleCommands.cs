@@ -42,7 +42,7 @@ public static class ConnectionStyleCommands
       Id = id,
       Title = end ? "_Bring the Far Room Here" : "Bring the _Near Room Here",
       DynamicTitle = Title,
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,
@@ -60,7 +60,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.plain",
       Title = "_Plain Lines",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _plainGestures,
@@ -72,7 +72,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.toggleDotted",
       Title = "_Dotted Lines",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _dottedGestures,
@@ -87,7 +87,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.toggleOneWay",
       Title = "_One Way Arrow",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _oneWayGestures,
@@ -102,7 +102,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.reverse",
       Title = "_Reverse Line",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _reverseGestures,
@@ -116,7 +116,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.toggleSplit",
       Title = "_Split Join",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,
@@ -140,7 +140,7 @@ public static class ConnectionStyleCommands
     {
       Id = "connection.toggleUnreliable",
       Title = "Unreliable Join",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,

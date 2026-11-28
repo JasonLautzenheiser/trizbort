@@ -2,7 +2,21 @@
 
 [Back to the guide](index.md)
 
-On a Mac, use **Cmd** wherever this page says **Ctrl**. Every shortcut is also shown beside its command in the menus.
+On a Mac, use **Cmd** wherever this page says **Ctrl**, and **Option** for **Alt**. Every shortcut is also shown
+beside its command in the menus.
+
+**On a Mac laptop**, there are no Home, End, Page Up or Page Down keys: hold **fn** with the arrow keys instead
+(**fn+Left** is Home). The function keys need **fn** too, such as **fn+F2**. The menus show keys with Apple's symbols:
+
+| Symbol | Key | | Symbol | Key |
+|:-:|---|---|:-:|---|
+| ⌘ | Cmd | | ↖ | Home (fn+Left) |
+| ⌥ | Option | | ↘ | End (fn+Right) |
+| ⇧ | Shift | | ⇞ | Page Up (fn+Up) |
+| ⌃ | Control | | ⇟ | Page Down (fn+Down) |
+| ⎋ | Esc | | ↩ | Return |
+
+To right-click on a Mac, click with two fingers, or hold **Control** and click.
 
 ## Files
 

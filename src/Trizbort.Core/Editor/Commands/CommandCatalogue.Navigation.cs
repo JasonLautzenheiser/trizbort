@@ -21,7 +21,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "select.regions",
       Title = "Select Rooms in _Regions",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Select Special",
       Group = "1-select",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.A, ModifierKeys.Primary | ModifierKeys.Shift) },
@@ -32,7 +32,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "select.startRoom",
       Title = "Select _Start Room",
-      MenuPath = "Edit",
+      MenuPath = "Edit/Select Special",
       Group = "1-select",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.D0, none), new KeyGesture(InputKey.NumPad0, none) },
@@ -264,7 +264,7 @@ public sealed partial class CommandCatalogue
     {
       Id = id,
       Title = title,
-      MenuPath = "Edit/Line Styles",
+      MenuPath = "Edit/Joins/Line Styles",
       Group = "3-label",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(key, ModifierKeys.None) },

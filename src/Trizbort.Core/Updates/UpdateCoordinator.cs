@@ -49,6 +49,9 @@ public sealed class UpdateCoordinator
   private readonly Func<bool?> _testVersions;
   private bool _restartWhenClosed;
 
+  /// <summary>Counts the checks, so a check overtaken by a newer one leaves the bar as the newer one set it.</summary>
+  private int _checks;
+
   /// <param name="testVersions">The Get test versions setting: true, false, or null to go by the version running.</param>
   public UpdateCoordinator(IAppUpdater updater, Func<UpdateMode> mode, Func<bool?> testVersions = null)
   {
@@ -135,6 +138,7 @@ public sealed class UpdateCoordinator
     if (State is UpdateState.Downloading) return;
     var waiting = State == UpdateState.Ready ? Update : null;
     if (asked) Set(UpdateState.Checking);
+    var check = ++_checks;
 
     AppUpdate found;
     try
@@ -143,10 +147,15 @@ public sealed class UpdateCoordinator
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
+      if (check != _checks) return;
       if (asked) Fail("Couldn't check for updates: " + ex.Message);
       else if (waiting == null && State == UpdateState.Checking) Set(UpdateState.None);
       return;
     }
+
+    // overtaken: Check for Updates while the start-up check was still looking. Its answer is the one to show, so
+    // this one mustn't then clear "You have the newest version" (the Mac test, 28 Nov 2026)
+    if (check != _checks) return;
 
     if (found == null || (waiting != null && SameVersion(found, waiting)))
     {

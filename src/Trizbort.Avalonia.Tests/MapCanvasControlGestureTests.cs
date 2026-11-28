@@ -169,6 +169,61 @@ public class MapCanvasControlGestureTests
         }
     }
 
+    /// <summary>The Mac test (28 Nov 2026): on a Mac, Control-click is a right-click, so it opens the menu.</summary>
+    [AvaloniaTest]
+    public void ControlClick_OnAMac_OpensTheMenu_AndLeavesTheSelection()
+    {
+        var theme = new global::Avalonia.Themes.Fluent.FluentTheme();
+        Application.Current!.Styles.Add(theme);
+        AvaloniaKeyMapper.TestIsMacOS = true;
+        var (window, canvas, service) = CreateTestHarness();
+        try
+        {
+            var room = new Room(Project.Current) { Name = "Kitchen", Position = new Vector(150, 150), Size = new Vector(96, 64) };
+            Project.Current.Elements.Add(room);
+            service.Session.Select(room, false, false);
+            var p = canvas.CanvasToClient(new Vector(198, 182));
+            window.MouseDown(p, MouseButton.Left, RawInputModifiers.Control);
+            window.MouseUp(p, MouseButton.Left, RawInputModifiers.Control);
+
+            canvas.LastContextMenu.ShouldNotBeNull();
+            canvas.LastContextMenu!.IsOpen.ShouldBeTrue();
+            canvas.LastContextMenu.Close();
+            service.Session.Selection.Contains(room).ShouldBeTrue();
+        }
+        finally
+        {
+            AvaloniaKeyMapper.TestIsMacOS = null;
+            Application.Current!.Styles.Remove(theme);
+            window.Close();
+        }
+    }
+
+    /// <summary>Elsewhere, Ctrl+click still takes a room from the selection, with no menu.</summary>
+    [AvaloniaTest]
+    public void ControlClick_NotOnAMac_TakesFromTheSelection()
+    {
+        AvaloniaKeyMapper.TestIsMacOS = false;
+        var (window, canvas, service) = CreateTestHarness();
+        try
+        {
+            var room = new Room(Project.Current) { Name = "Kitchen", Position = new Vector(150, 150), Size = new Vector(96, 64) };
+            Project.Current.Elements.Add(room);
+            service.Session.Select(room, false, false);
+            var p = canvas.CanvasToClient(new Vector(198, 182));
+            window.MouseDown(p, MouseButton.Left, RawInputModifiers.Control);
+            window.MouseUp(p, MouseButton.Left, RawInputModifiers.Control);
+
+            canvas.LastContextMenu.ShouldBeNull();
+            service.Session.Selection.Contains(room).ShouldBeFalse();
+        }
+        finally
+        {
+            AvaloniaKeyMapper.TestIsMacOS = null;
+            window.Close();
+        }
+    }
+
     [AvaloniaTest]
     public void DoubleClick_OnRoom_SelectsAndRequestsProperties()
     {

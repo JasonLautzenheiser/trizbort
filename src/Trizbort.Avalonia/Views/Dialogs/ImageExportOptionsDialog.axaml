@@ -2,12 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Trizbort.Avalonia.Views.Dialogs.ImageExportOptionsDialog"
         Title="Export Image"
-        Width="420" Height="310"
-        MinWidth="357" MinHeight="264"
+        Width="420" SizeToContent="Height"
+        MinWidth="357"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" Margin="16">
+    <!-- sized to what it holds: at a fixed height, a Mac's taller text pushed OK and Cancel off the bottom (the Mac test, 28 Nov 2026) -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12" Margin="16">
         <HeaderedContentControl Grid.Row="0" Classes="group" Header="Scale">
             <StackPanel Spacing="8">
                 <RadioButton x:Name="ActualSizeRadio" GroupName="Scale" Content="_Actual size (100%)" />

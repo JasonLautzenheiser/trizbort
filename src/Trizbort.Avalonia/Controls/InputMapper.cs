@@ -17,6 +17,16 @@ internal static class InputMapper
         return result;
     }
 
+    /// <summary>
+    ///   Modifiers for clicks and the pointer they show. On a Mac only Cmd works as Ctrl does elsewhere: Control-click
+    ///   is a right-click there, as in every Mac app, so Control doesn't take rooms from the selection or show the
+    ///   pointer that says it will (the Mac test, 28 Nov 2026).
+    /// </summary>
+    public static CoreModifierKeys ToClickModifiers(KeyModifiers modifiers, bool macOS)
+    {
+        return ToModifiers(macOS ? modifiers & ~KeyModifiers.Control : modifiers);
+    }
+
     public static PointerButton ToButton(MouseButton button)
     {
         return button switch

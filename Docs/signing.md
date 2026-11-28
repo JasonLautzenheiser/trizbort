@@ -7,7 +7,9 @@ before it first runs:
 
 - **Windows** shows "Windows protected your PC". Choose **More info**, then **Run anyway**. It only asks the first time.
 - **macOS** refuses to open it the first time. Go to **System Settings > Privacy & Security** and choose
-  **Open Anyway**.
+  **Open Anyway**. After each update, macOS may also ask again before Recast opens maps in your Desktop or Documents
+  folder: macOS remembers that permission for a signed app, but sees each new version of an unsigned one as a new
+  app. Choose **Allow**.
 
 Some antivirus tools have also quarantined Trizbort as suspicious, sometimes in the middle of mapping a game. Trizbort
 contains no malware: it's built from the public source on [GitHub](https://github.com/leeoades/trizbort) by GitHub
@@ -21,6 +23,9 @@ projects for free. A signed app names its publisher, proves the download hasn't 
 builds up a good reputation with Windows and antivirus tools over time, so the warnings fade. The Foundation only signs
 projects with an established public following, and this repository is new, so it isn't eligible yet. We'll apply
 again once it is.
+
+Signing the Mac app is separate: it needs an Apple Developer ID, which comes with a paid Apple Developer Program
+membership.
 
 ## How you can help
 

@@ -32,6 +32,23 @@ public class DialogFixesTests
         }
     }
 
+    /// <summary>The Mac test (28 Nov 2026): the name is selected when the dialog opens, so typing replaces it.</summary>
+    [AvaloniaTest]
+    public void RoomDialog_OpensWithTheNameSelected()
+    {
+        var dialog = new RoomPropertiesDialog { DataContext = new RoomPropertiesViewModel { Name = "Cave" } };
+        dialog.Show();
+        try
+        {
+            DialogFocus.FocusFirstInput(dialog);
+            dialog.NameBox.SelectedText.ShouldBe("Cave");
+        }
+        finally
+        {
+            dialog.Close();
+        }
+    }
+
     [AvaloniaTest]
     public void RoomDialog_ObjectsBoxDoesNotAcceptTab()
     {

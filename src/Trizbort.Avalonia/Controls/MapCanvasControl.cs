@@ -616,7 +616,7 @@ public class MapCanvasControl : Control
 
     private static PointerInput ToPointerInput(PointerButton button, KeyModifiers modifiers, Point position, int clickCount)
     {
-        return new PointerInput(button, InputMapper.ToModifiers(modifiers), position.ToVector(), clickCount);
+        return new PointerInput(button, InputMapper.ToClickModifiers(modifiers, AvaloniaKeyMapper.IsMacOS), position.ToVector(), clickCount);
     }
 
     private void AfterInteraction()
@@ -744,6 +744,10 @@ public class MapCanvasControl : Control
         var button = point.Properties.IsMiddleButtonPressed ? PointerButton.Middle
             : point.Properties.IsRightButtonPressed ? PointerButton.Right
             : PointerButton.Left;
+        // on a Mac, Control-click is a right-click: the menu (the Mac test, 28 Nov 2026)
+        _controlClickIsRight = button == PointerButton.Left && AvaloniaKeyMapper.IsMacOS &&
+                               (e.KeyModifiers & KeyModifiers.Control) != 0 && e.Pointer.Type != PointerType.Touch;
+        if (_controlClickIsRight) button = PointerButton.Right;
         // looking only: every button drags the map about, as the middle one does; a left click that doesn't drag
         // picks the room under it (RoomPicked)
         _viewOnlyClick = ViewOnly && button == PointerButton.Left ? point.Position : null;
@@ -902,6 +906,11 @@ public class MapCanvasControl : Control
 
         var interaction = Interaction;
         var releasedButton = InputMapper.ToButton(e.GetCurrentPoint(this).Properties.PointerUpdateKind.GetMouseButton());
+        if (_controlClickIsRight && releasedButton == PointerButton.Left)
+        {
+            releasedButton = PointerButton.Right;
+            _controlClickIsRight = false;
+        }
         if (ViewOnly) releasedButton = PointerButton.Middle;
         if (interaction.IsGestureActive && interaction.GestureButton != PointerButton.None &&
             releasedButton != interaction.GestureButton)
@@ -1016,7 +1025,7 @@ public class MapCanvasControl : Control
         // Shift or Ctrl down: the cursor shows a click adds to or takes from the selection, before the mouse moves
         if (IsModifierKey(e.Key))
         {
-            interaction.SetModifiersHeld(InputMapper.ToModifiers(e.KeyModifiers | ModifierOf(e.Key)));
+            interaction.SetModifiersHeld(InputMapper.ToClickModifiers(e.KeyModifiers | ModifierOf(e.Key), AvaloniaKeyMapper.IsMacOS));
             AfterInteraction();
         }
 
@@ -1084,7 +1093,7 @@ public class MapCanvasControl : Control
 
         if (IsModifierKey(e.Key) && _interaction != null)
         {
-            _interaction.SetModifiersHeld(InputMapper.ToModifiers(e.KeyModifiers & ~ModifierOf(e.Key)));
+            _interaction.SetModifiersHeld(InputMapper.ToClickModifiers(e.KeyModifiers & ~ModifierOf(e.Key), AvaloniaKeyMapper.IsMacOS));
             AfterInteraction();
         }
 
@@ -1149,6 +1158,9 @@ public class MapCanvasControl : Control
 
     /// <summary>The command catalogue the menus and canvas keys come from. Set by the host window; falls back to the application's.</summary>
     internal Trizbort.Editor.Commands.CommandCatalogue? Catalogue { get; set; }
+
+    /// <summary>The left button went down with Control held on a Mac, so it's a right-click until it comes up.</summary>
+    private bool _controlClickIsRight;
 
     internal ContextMenu? LastContextMenu { get; private set; }
 

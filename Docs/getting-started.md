@@ -50,7 +50,8 @@ The plain copies don't update themselves: **Help > Check for Updates...** points
 - **Panels** open on the right while you need them: the automap panel (as here) and directions.
 
 In this guide, **Edit > Map Settings...** means the **Map Settings...** command on the **Edit** menu, and **Ctrl+S**
-means hold **Ctrl** and press **S**. On a Mac, use **Cmd** for **Ctrl** and **Option** for **Alt**.
+means hold **Ctrl** and press **S**. On a Mac, use **Cmd** for **Ctrl** and **Option** for **Alt**, and see
+[Keyboard shortcuts](keyboard.md) for the keys a Mac laptop doesn't have.
 In dialogs on Windows and Linux, **Alt** with an underlined letter goes to that box or button.
 
 ## Your first map

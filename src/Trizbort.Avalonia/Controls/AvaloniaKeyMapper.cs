@@ -25,7 +25,10 @@ public static class AvaloniaKeyMapper
         ["Return"] = "Enter"
     };
 
-    public static bool IsMacOS => OperatingSystem.IsMacOS();
+    public static bool IsMacOS => TestIsMacOS ?? OperatingSystem.IsMacOS();
+
+    /// <summary>Test hook: act as a Mac (true) or not (false) whatever the system; null for the real system.</summary>
+    internal static bool? TestIsMacOS { get; set; }
 
     public static KeyModifiers ToKeyModifiers(CoreModifierKeys modifiers, bool macOS)
     {

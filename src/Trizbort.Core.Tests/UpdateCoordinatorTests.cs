@@ -31,9 +31,13 @@ public class UpdateCoordinatorTests
     public AppUpdate LastFullRelease { get; set; }
     public List<(bool Betas, bool GoBack)> Checks { get; } = new();
 
+    /// <summary>Checks that answer only when the test says: each check takes the next one, while there are any.</summary>
+    public Queue<TaskCompletionSource<AppUpdate>> Slow { get; } = new();
+
     public Task<AppUpdate> CheckAsync(bool betas, bool goBack = false, CancellationToken cancel = default)
     {
       Checks.Add((betas, goBack));
+      if (Slow.Count > 0) return Slow.Dequeue().Task;
       if (CheckFails != null) return Task.FromException<AppUpdate>(CheckFails);
       return Task.FromResult(goBack ? LastFullRelease : Online);
     }
@@ -68,6 +72,26 @@ public class UpdateCoordinatorTests
 
   [TearDown]
   public void TearDown() => UpdateCoordinator.JustUpdatedTo = null;
+
+  /// <summary>
+  ///   The Mac test (28 Nov 2026): just after updating, Check for Updates said "You have the newest version" and the
+  ///   bar went in under a second, as the start-up check, still looking, came back after it and cleared it.
+  /// </summary>
+  [Test]
+  public async Task CheckForUpdates_WhileTheStartUpCheckIsLooking_KeepsSayingItsUpToDate()
+  {
+    _updater.Online = null;
+    var startUp = new TaskCompletionSource<AppUpdate>();
+    _updater.Slow.Enqueue(startUp);
+    var starting = _updates.StartAsync();
+
+    await _updates.CheckAsync(true);
+    _updates.State.ShouldBe(UpdateState.UpToDate);
+
+    startUp.SetResult(null);
+    await starting;
+    _updates.State.ShouldBe(UpdateState.UpToDate);
+  }
 
   [Test]
   public async Task Notify_SaysANewVersionIsOut_AndDownloadsOnlyWhenAsked()

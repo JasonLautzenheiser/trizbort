@@ -34,6 +34,7 @@ public static class DialogFocus
         var focused = dialog.FocusManager?.GetFocusedElement() as Visual;
         if (focused != null && focused.GetVisualAncestors().Contains(dialog))
         {
+            SelectText(focused);
             return;
         }
 
@@ -42,6 +43,14 @@ public static class DialogFocus
                     ?? descendants.OfType<Button>().FirstOrDefault(b => b.IsDefault && CanFocus(b))
                     ?? descendants.OfType<Button>().FirstOrDefault(CanFocus);
         first?.Focus();
+        // a one-line box starts with its text selected, so typing replaces it: a room's name, say (the Mac test,
+        // 28 Nov 2026). Not a box of several lines, such as a label's text, where a key could wipe a whole note.
+        SelectText(first);
+    }
+
+    private static void SelectText(Visual? focused)
+    {
+        if (focused is TextBox { AcceptsReturn: false, IsReadOnly: false } box) box.SelectAll();
     }
 
     private static bool CanFocus(Control control) =>

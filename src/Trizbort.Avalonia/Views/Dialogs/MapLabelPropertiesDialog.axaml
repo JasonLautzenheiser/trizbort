@@ -148,10 +148,20 @@
                     <Border x:Name="OwnLookPanel" IsVisible="{Binding OwnLookOpen}" Padding="12" CornerRadius="4"
                             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="This label's appearance" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <TextBlock Classes="hint" Text="(changed from its style)" VerticalAlignment="Center" IsVisible="{Binding HasOwnLook}" />
-                            </StackPanel>
+                            <!-- the changes as a new style, in Manage Styles: OK there and the label takes it (Lee, 26 Nov 2026). At
+                                 the top, by the heading, so they're in view without scrolling (the Mac test, 28 Nov 2026) -->
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="SaveAsStyleButton" Content="Sa_ve as a New Style..." Command="{Binding CreateStyleFromLookCommand}"
+                                            IsEnabled="{Binding HasOwnLook}" />
+                                    <Button x:Name="ResetToStyleButton" Content="_Reset to Style" Command="{Binding ResetToStyleCommand}"
+                                            IsEnabled="{Binding HasOwnLook}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="This label's appearance" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Classes="hint" Text="(changed from its style)" VerticalAlignment="Center" IsVisible="{Binding HasOwnLook}" />
+                                </StackPanel>
+                            </DockPanel>
                             <!-- the style it starts from: each style's example when open, its name when closed -->
                             <Grid ColumnDefinitions="Auto,12,*,Auto" ColumnSpacing="0">
                                 <Label Grid.Column="0" Classes="field-label" Content="_Based on:" Target="{Binding #BasedOnCombo}" VerticalAlignment="Center" />
@@ -270,13 +280,6 @@
                         </StackPanel>
                     </Grid>
 
-                            <!-- the changes as a new style, in Manage Styles: OK there and the label takes it (Lee, 26 Nov 2026) -->
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Name="SaveAsStyleButton" Content="Sa_ve as a New Style..." Command="{Binding CreateStyleFromLookCommand}"
-                                        IsEnabled="{Binding HasOwnLook}" />
-                                <Button x:Name="ResetToStyleButton" Content="_Reset to Style" Command="{Binding ResetToStyleCommand}"
-                                        IsEnabled="{Binding HasOwnLook}" />
-                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

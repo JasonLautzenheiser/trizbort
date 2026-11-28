@@ -10,6 +10,29 @@ app's own history, from Trizbort 1.x through this fork's 2.x releases, is in [le
 Recast version numbers start again at 0.9 and follow [semantic versioning](https://semver.org/). Releases are tagged
 `recast-vX.Y.Z`; headings here leave out the prefix.
 
+## [Unreleased]
+
+### Changed
+
+- **The Edit menu is shorter**, so it fits on a laptop's screen: the commands for joins (plain, dotted, one way, reverse,
+  split, unreliable, bring a room across, and up, down, in and out) are in **Edit > Joins**, and **Select Start Room**
+  and **Select Rooms in Regions** are in **Edit > Select Special**.
+- **Label Properties:** **Save as a New Style...** and **Reset to Style** are at the top of the label's own appearance,
+  by its heading, so they're in view without scrolling.
+- The guide explains the keys a Mac laptop doesn't have (fn+Left for Home, and so on) and the symbols the menus show
+  for them, and why macOS may ask again for permission to open your files after an update.
+
+### Fixed
+
+- **On a Mac, Control-click is a right-click**, opening the menu, as in other Mac apps. It used to take the room out of
+  the selection, and holding Control showed a pointer with a minus sign. Cmd-click still takes a room out.
+- **Room Properties opens with the name selected**, so typing replaces it. The same goes for the first box of any
+  dialog with a one-line box at the top.
+- **On a Mac, Recast is called Trizbort Recast** in the menu bar and Force Quit, not "Avalonia Application".
+- **Export Image** fits its window to what's in it, so OK and Cancel are no longer cut off on a Mac.
+- **Check for Updates** keeps saying "You have the newest version": just after Recast started, the check Recast makes
+  at start-up could finish after it and close the bar.
+
 ## [0.16.3-beta] - 2026-11-28
 
 ### Changed

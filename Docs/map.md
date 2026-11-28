@@ -215,8 +215,9 @@ shape and colours. Dragging rooms brings the joins between them along: there's n
 only moves with the selection when the rooms at both its ends are selected, or when it isn't fixed to a room at all.
 **F3** and **Shift+F3** go through what's selected one at a time, showing each.
 
-**Edit > Select Special** selects all the rooms, or all the joins, or just the rooms with no joins, the rooms with (or
-without) objects, joins that don't reach a room at both ends, or joins that go out of a room and back into it.
+**Edit > Select Special** selects the start room, the rooms in regions you choose, all the rooms, or all the joins, or
+just the rooms with no joins, the rooms with (or without) objects, joins that don't reach a room at both ends, or joins
+that go out of a room and back into it.
 
 The number pad works like a compass:
 
@@ -274,7 +275,8 @@ Right-click anything on the map for what you can do with it; most of it is on th
   end room, rooms that move, the object list's place), **Shape**, **Swap**, **Rooms** (join, merge, split, set region,
   move to a new area, tidy), **Automap**, **Add** and **Arrange**.
 - **A join:** its properties, **Line** (plain, dotted, one way, reverse), **Label** (up, down, in, out), **Split Join**,
-  **Unreliable Join**, and for a split join, **Bring** one room to the other.
+  **Unreliable Join**, and for a split join, **Bring** one room to the other. **Edit > Joins** has the same, for the
+  selected joins.
 - **A label or background:** its properties, cut, copy, delete and **Arrange**.
 - **An empty spot:** **Add** a room, label or background there, **Paste**, **Map Settings...** and **Map Theme...**.
 

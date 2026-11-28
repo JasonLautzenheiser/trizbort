@@ -4,17 +4,15 @@
 
 The highlights of each release, newest first. Every change is listed in the [changelog](../changelog.md).
 
-## Coming next
-
-- **A fuller guide.** Everything useful from the original Trizbort help is now in this guide, as it works in Recast:
-  [ports and handles](map.md#ports-and-handles), [room borders](map.md#borders),
-  [right-click menus](map.md#right-click-menus), [checking a map](map.md#checking-the-map) and
-  [every shortcut](keyboard.md).
-
 ## 0.16 (26 November 2026)
 
 0.16.1 (27 November) adds updates for Macs, and 0.16.2 a disk image (`.dmg`) to install them from: open it and
 drag Trizbort Recast to Applications. See [Getting started](getting-started.md).
+
+0.16.3 (28 November) brings everything useful from the original Trizbort help into this guide, as it works in Recast:
+[ports and handles](map.md#ports-and-handles), [room borders](map.md#borders),
+[right-click menus](map.md#right-click-menus), [checking a map](map.md#checking-the-map) and
+[every shortcut](keyboard.md). Application Settings' General tab now scrolls on smaller screens.
 
 - **Recast updates itself.** It tells you when a new version is out and, if you like, downloads it in the background
   and installs it when you restart. Choose how in [App settings](settings.md#updates), including whether to get test

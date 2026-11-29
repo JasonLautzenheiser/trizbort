@@ -18,6 +18,11 @@ drag Trizbort Recast to Applications. See [Getting started](getting-started.md).
 with the name selected, and the Edit menu is shorter, with the join commands in **Edit > Joins**. The keyboard page
 explains the [keys a Mac laptop doesn't have](keyboard.md).
 
+0.16.5 (29 November) makes keys and the mouse work as each platform's own apps do. On a Mac, the menus are in the menu
+bar at the top of the screen. Everywhere, **Ctrl+click** (**Cmd+click** on a Mac) adds to the selection or takes away,
+**Alt+drag** (**Option+drag**) drags a copy, and automap's **Next Move** and **Previous Move** are **Alt+Right** and
+**Alt+Left**. There's also **View > Full Screen** and **File > Close Map**. See [Keyboard shortcuts](keyboard.md).
+
 - **Recast updates itself.** It tells you when a new version is out and, if you like, downloads it in the background
   and installs it when you restart. Choose how in [App settings](settings.md#updates), including whether to get test
   versions (betas). Install it with the new Setup (Windows), AppImage (Linux) or `-Portable.zip` (Mac) to get updates.

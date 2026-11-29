@@ -397,7 +397,9 @@ public class EditKeyboardSmokeTests
             b1.Region = "South";
             service.Select(a1);
 
-            window.KeyPressQwerty(PhysicalKey.A, TestKeys.Primary | RawInputModifiers.Shift);
+            // Linux: Ctrl+Alt+R, as Ctrl+Shift+A types special characters there (29 Nov 2026)
+            if (OperatingSystem.IsLinux()) window.KeyPressQwerty(PhysicalKey.R, TestKeys.Primary | RawInputModifiers.Alt);
+            else window.KeyPressQwerty(PhysicalKey.A, TestKeys.Primary | RawInputModifiers.Shift);
 
             service.SelectedElements.ShouldContain(a1);
             service.SelectedElements.ShouldContain(a2);

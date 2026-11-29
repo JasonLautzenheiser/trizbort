@@ -122,7 +122,7 @@ public class CanvasInteractionTests
   }
 
   [Test]
-  public void CtrlClick_RemovesFromSelection()
+  public void CtrlClick_AddsOrTakesAway()
   {
     var a = AddRoom(0, 0);
     var b = AddRoom(200, 0);
@@ -132,9 +132,46 @@ public class CanvasInteractionTests
     Click(new Vector(32, 32), ModifierKeys.Control);
     _session.Selection.Items.ShouldBe(new Element[] { b });
 
-    // Ctrl never adds: clicking a room that isn't selected leaves it unselected
+    // and a room that isn't selected is added, as Ctrl-click (Cmd-click on a Mac) does everywhere (29 Nov 2026)
     Click(new Vector(32, 32), ModifierKeys.Control);
-    _session.Selection.Items.ShouldBe(new Element[] { b });
+    _session.Selection.Items.ShouldBe(new Element[] { b, a });
+  }
+
+  /// <summary>Alt-drag (Option-drag on a Mac) drags a copy, leaving the original where it was: one undo step (29 Nov 2026).</summary>
+  [Test]
+  public void AltDrag_DragsACopy_AsOneUndoStep()
+  {
+    var a = AddRoom(0, 0);
+    a.Name = "Hall";
+
+    Move(new Vector(32, 32), ModifierKeys.Alt);
+    Press(new Vector(32, 32), PointerButton.Left, ModifierKeys.Alt);
+    Move(new Vector(132, 32), ModifierKeys.Alt);
+    Move(new Vector(232, 32), ModifierKeys.Alt);
+    Release(new Vector(232, 32), PointerButton.Left, ModifierKeys.Alt);
+
+    var rooms = _session.Project.Elements.OfType<Room>().ToList();
+    rooms.Count.ShouldBe(2);
+    rooms.ShouldContain(r => r.Position.X == 0 && r.Position.Y == 0);
+    var copy = rooms.Single(r => r.Position.X != 0);
+    copy.Name.ShouldBe("Hall");
+    copy.Position.X.ShouldBeGreaterThan(150);
+    _session.Selection.Items.ShouldBe(new Element[] { copy });
+
+    _session.PerformUndo();
+    _session.Project.Elements.OfType<Room>().Count().ShouldBe(1);
+    _session.Undo.CanUndo.ShouldBeFalse();
+  }
+
+  [Test]
+  public void AltClick_WithoutMoving_MakesNoCopy()
+  {
+    var a = AddRoom(0, 0);
+    Click(new Vector(32, 32), ModifierKeys.Alt);
+
+    _session.Project.Elements.OfType<Room>().Count().ShouldBe(1);
+    _session.Undo.CanUndo.ShouldBeFalse();
+    _session.Selection.Items.Single().Id.ShouldBe(a.Id);
   }
 
   [Test]
@@ -222,32 +259,34 @@ public class CanvasInteractionTests
   }
 
   [Test]
-  public void Marquee_CtrlRemoves()
+  public void Marquee_CtrlAddsOrTakesAwayEach()
   {
     var a = AddRoom(0, 0);
     var b = AddRoom(200, 0);
     var c = AddRoom(500, 500);
-    _session.Selection.Set(new Element[] { a, b, c });
+    _session.Selection.Set(new Element[] { a, c });
 
     Move(new Vector(-50, -50), ModifierKeys.Control);
     Press(new Vector(-50, -50), PointerButton.Left, ModifierKeys.Control);
     Move(new Vector(300, 100), ModifierKeys.Control);
-    _interaction.Adorners.Cursor.ShouldBe(CursorKind.SelectRemove);
+    _interaction.Adorners.Cursor.ShouldBe(CursorKind.Default);
     Release(new Vector(300, 100), PointerButton.Left, ModifierKeys.Control);
 
-    _session.Selection.Items.ShouldBe(new Element[] { c });
+    // a was selected and goes; b wasn't and comes; c, outside the box, stays
+    _session.Selection.Items.ShouldBe(new Element[] { c, b });
   }
 
   [Test]
-  public void ShiftOrCtrlHeld_ShowsAPlusOrMinusCursor()
+  public void ShiftHeld_ShowsAPlusCursor_CtrlNone()
   {
     var a = AddRoom(0, 0);
     Select(a);
 
     Move(new Vector(500, 500), ModifierKeys.Shift);
     _interaction.Adorners.Cursor.ShouldBe(CursorKind.SelectAdd);
+    // Ctrl adds or takes away, so no minus (the Mac tester took it for "not allowed")
     Move(new Vector(32, 32), ModifierKeys.Control);
-    _interaction.Adorners.Cursor.ShouldBe(CursorKind.SelectRemove);
+    _interaction.Adorners.Cursor.ShouldBe(CursorKind.SizeAll);
 
     // the key goes up without the mouse moving
     _interaction.SetModifiersHeld(ModifierKeys.None);

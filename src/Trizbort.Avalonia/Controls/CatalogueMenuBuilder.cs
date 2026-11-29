@@ -369,7 +369,8 @@ public static class CatalogueMenuBuilder
     {
         var macOS = AvaloniaKeyMapper.IsMacOS;
         var adapter = new CatalogueCommandAdapter(command, session, commandFor?.Invoke(command));
-        var item = new MenuItem { Header = header ?? command.TitleFor(session) };
+        // the command's id, so the Mac menu bar can find About, Settings and Quit, and text boxes' copy and paste
+        var item = new MenuItem { Header = header ?? command.TitleFor(session), Tag = command.Id };
         var dynamic = command.DynamicChildren != null;
         if (!dynamic) item.Command = adapter;
 

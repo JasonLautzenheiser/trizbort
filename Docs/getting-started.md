@@ -40,7 +40,8 @@ The plain copies don't update themselves: **Help > Check for Updates...** points
 
 ![Recast automapping The Lighthouse.](images/main-window.png)
 
-- **The menus and toolbar** along the top. Most commands are in the menus, with their keys beside them.
+- **The menus and toolbar** along the top. Most commands are in the menus, with their keys beside them. On a Mac,
+  the menus are in the menu bar at the top of the screen.
 - **The map** fills the window. North is up, east is to the right. Rooms are boxes with their names in them; joins
   are the lines between them, the ways from one room to another. A dotted join is a way you're not sure of, and an
   arrow marks a way you can only go one way. A room with a dark corner is dark: you'll need a light in the game.

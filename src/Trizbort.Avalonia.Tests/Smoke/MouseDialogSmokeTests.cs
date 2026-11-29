@@ -224,7 +224,7 @@ public class MouseDialogSmokeTests
             service.SelectedElements.ShouldContain(r2);
             service.SelectedElements.ShouldContain(r3);
 
-            Click(window, canvas.CanvasToClient(new Vector(248, 32)), RawInputModifiers.Control);
+            Click(window, canvas.CanvasToClient(new Vector(248, 32)), TestKeys.Primary);
             service.SelectedElements.Count.ShouldBe(2);
             service.SelectedElements.ShouldNotContain(r2);
         }

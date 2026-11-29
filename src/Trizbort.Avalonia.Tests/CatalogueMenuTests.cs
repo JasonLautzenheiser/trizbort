@@ -62,7 +62,8 @@ public class CatalogueMenuTests
             .Select(c => c is Separator ? "-" : Plain((c as MenuItem)!.Header))
             .ToList();
         // Reference grouping (legacy MainForm File menu): New | Open, Open from Web | Save, Save As, Smart Save | Backup (new) | Export | Exit.
-        entries.ShouldBe(new[] { "New Map", "-", "Open Map...", "Open Map from Web...", "-", "Save Map", "Save Map As...", "Smart Save", "-", "Backup", "-", "Export", "-", "Exit" });
+        // Close Map on Ctrl+W, and Quit on Linux and Mac (Lee, 29 Nov 2026)
+        entries.ShouldBe(new[] { "New Map", "-", "Open Map...", "Open Map from Web...", "Close Map", "-", "Save Map", "Save Map As...", "Smart Save", "-", "Backup", "-", "Export", "-", OperatingSystem.IsWindows() ? "Exit" : "Quit" });
 
         var export = Find(file.Items, "Export");
         export.Items.OfType<Control>()

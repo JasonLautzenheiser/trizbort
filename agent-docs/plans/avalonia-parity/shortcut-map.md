@@ -224,3 +224,29 @@ D4 is **approved** with these answers. Rows Lee did not comment on are accepted 
 6. **Debug toggles** (K062 to K064, K067, K069). Port them behind a hidden Developer menu, port them only in Debug builds, or won't-port?
 
 - Anyone that is advanced enough to be using these probably wouldn't want them to change. We could add a startup flag to enable debug features.
+## 7. Platform standards (Lee, 29 Nov 2026)
+
+After the Mac test, shortcuts and mouse behaviour follow each platform's conventions. The conformance test
+(`ShortcutMapConformanceTests`) follows these, with Linux rows (`LinuxGestures`) where Linux differs.
+
+| Command | Was | Now |
+|---|---|---|
+| `automap.nextMove` / `automap.back` | F10 / F9 | Alt+Right / Alt+Left (Back and Forward); F10 and F9 are menu and side-pane keys on Windows and Linux |
+| `automap.step` (debug) | F11 | Shift+F11 (F11 is Full Screen); macOS unchanged, Primary+Shift+F11 |
+| `room.swap.names` | Primary+W (macOS Ctrl+W) | Alt+Shift+W everywhere: Primary+W closes |
+| `file.close` (new) | | Primary+W: Close Map (asks to save, leaves an empty map) |
+| `view.fullScreen` (new) | | F11; macOS Control+Cmd+F |
+| `edit.properties` | Alt+Enter | macOS adds Cmd+I (Get Info), first |
+| `view.fitToMap` | Primary+Home | macOS adds Cmd+9 (Preview's Zoom to Fit), first |
+| `select.regions` | Primary+Shift+A | Linux: Primary+Alt+R (Ctrl+Shift+A to F and 0 to 9 type Unicode characters) |
+| `file.export.inform7` / `inform6` | Primary+Shift+7 / 6 | Linux: none (the clipboard exports keep Ctrl+Alt+7 / 6) |
+| `file.exit` | "Exit" | "Quit" on Linux and macOS |
+
+Mouse: Ctrl+click (Cmd+click on macOS) toggles an element in the selection (it only removed), and Ctrl with a marquee
+toggles each element in it; no minus pointer. Alt+drag (Option+drag) drags a copy, one undo step, none if not moved.
+Shift+F10 or the Menu key opens the context menu for the selection. On macOS, Control+click is a right-click.
+
+macOS menus are in the screen's menu bar (`MacMenuBar`, mirroring the window's catalogue-built menus as each opens):
+About, Settings and Quit in the app menu, a Window menu, and only Cmd/Control and function-key shortcuts on the native
+items (single keys stay with the canvas, so text boxes keep them); cut/copy/paste/select all/undo/redo act on a
+focused text box; no map command runs while a dialog is in front.

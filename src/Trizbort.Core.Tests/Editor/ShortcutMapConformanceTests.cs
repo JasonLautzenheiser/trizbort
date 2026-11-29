@@ -35,11 +35,13 @@ public class ShortcutMapConformanceTests
   /// </summary>
   private sealed record Row(
     string Id, CommandScope Scope, string[] Gestures, string[] MacGestures = null, bool HostDependent = false,
-    bool Pending = false)
+    bool Pending = false, string[] LinuxGestures = null)
   {
+    /// <summary>On Windows and Linux, the host's: Linux's own where the row has them (built from the host OS).</summary>
     public string[] GesturesFor(bool macOS)
     {
-      return macOS && MacGestures != null ? MacGestures : Gestures;
+      if (macOS) return MacGestures ?? Gestures;
+      return OperatingSystem.IsLinux() && LinuxGestures != null ? LinuxGestures : Gestures;
     }
 
     public override string ToString()
@@ -75,10 +77,12 @@ public class ShortcutMapConformanceTests
       Canvas("edit.deleteBackspace", "Backspace", "Primary+Backspace"),
       Window("edit.selectAll", "Primary+A"),
       Canvas("edit.selectNone", "Esc"),
-      Canvas("select.regions", "Primary+Shift+A"),
+      // Linux: Ctrl+Shift with A to F types special characters (29 Nov 2026)
+      Canvas("select.regions", "Primary+Shift+A") with { LinuxGestures = new[] { "Primary+Alt+R" }, HostDependent = true },
       Canvas("select.startRoom", "0", "NumPad0"),
       Canvas("edit.enter", "Enter"),
-      Window("edit.properties", "Alt+Enter"),
+      // macOS: Cmd+I, Get Info as in the Finder (29 Nov 2026)
+      Window("edit.properties", "Alt+Enter") with { MacGestures = new[] { "Primary+I", "Alt+Enter" } },
 
       // Add / rename
       Canvas("project.addRoom", "R"),
@@ -100,7 +104,8 @@ public class ShortcutMapConformanceTests
       // Swaps and joins
       Canvas("room.join", "J"),
       Canvas("room.swap.objects", "W"),
-      Window("room.swap.names", "Primary+W") with { MacGestures = new[] { "Ctrl+W" } },
+      // not Ctrl+W, which closes (29 Nov 2026)
+      Window("room.swap.names", "Alt+Shift+W"),
       Canvas("room.swap.formats", "Shift+W"),
       Canvas("room.swap.regions", "Alt+W"),
 
@@ -130,16 +135,18 @@ public class ShortcutMapConformanceTests
       Window("view.zoomIn", "Primary+Plus", "Primary+NumPadAdd"),
       Window("view.zoomOut", "Primary+Minus", "Primary+NumPadSubtract"),
       Window("view.resetZoom", "Primary+0", "Primary+NumPad0"),
-      Window("view.fitToMap", "Primary+Home"),
+      // macOS: Cmd+9, Zoom to Fit as in Preview, and no Home key on a laptop (29 Nov 2026)
+      Window("view.fitToMap", "Primary+Home") with { MacGestures = new[] { "Primary+9", "Primary+Home" } },
       Canvas("view.resetOrigin", "Home"),
       Canvas("view.zoomIn.key", "Plus", "NumPadAdd", "Shift+Plus", "Shift+NumPadAdd"),
       Canvas("view.zoomOut.key", "Minus", "NumPadSubtract", "Shift+Minus", "Shift+NumPadSubtract"),
 
-      // Automap keys. F11 is host dependent: Primary+Shift+F11 on macOS.
+      // Automap keys: Alt+Left and Right, as Back and Forward; not F9 and F10, which Windows and Linux keep for menus
+      // (29 Nov 2026). The debug step is host dependent: Shift+F11 (F11 is Full Screen), Primary+Shift+F11 on macOS.
       Canvas("automap.run", "F5"),
-      Canvas("automap.nextMove", "F10"),
-      Canvas("automap.back", "F9"),
-      new Row("automap.step", CommandScope.Canvas, new[] { "F11" }, new[] { "Primary+Shift+F11" }, HostDependent: true),
+      Canvas("automap.nextMove", "Alt+Right"),
+      Canvas("automap.back", "Alt+Left"),
+      new Row("automap.step", CommandScope.Canvas, new[] { "Shift+F11" }, new[] { "Primary+Shift+F11" }, HostDependent: true),
 
       // Debug toggles (Lee, Q6): reference keys; none on macOS (Developer menu only); gridPolyline never has a key.
       new Row("debug.fps", CommandScope.Canvas, new[] { "Ctrl+F1" }, new string[0], HostDependent: true),
@@ -153,8 +160,8 @@ public class ShortcutMapConformanceTests
       Window("file.export.alan", "Primary+Shift+L"),
       Window("file.export.adventuron"),
       Window("file.export.hugo", "Primary+Shift+H"),
-      Window("file.export.inform7", "Primary+Shift+7"),
-      Window("file.export.inform6", "Primary+Shift+6"),
+      Window("file.export.inform7", "Primary+Shift+7") with { LinuxGestures = new string[0], HostDependent = true },
+      Window("file.export.inform6", "Primary+Shift+6") with { LinuxGestures = new string[0], HostDependent = true },
       Window("file.export.tads", "Primary+Shift+T"),
       Window("file.export.zil", "Primary+Shift+I"),
       Window("file.export.quest", "Primary+Shift+Q") with { MacGestures = new[] { "Primary+Alt+Shift+Q" } },
@@ -240,7 +247,7 @@ public class ShortcutMapConformanceTests
   {
     var catalogue = CommandCatalogue.CreateDefault();
     if (macOS) CommandCatalogue.ApplyMacVariants(catalogue);
-    ExportCommands.Register(catalogue, null, macOS);
+    ExportCommands.Register(catalogue, null, macOS, isLinux: !macOS && OperatingSystem.IsLinux());
     return catalogue;
   }
 
@@ -386,6 +393,8 @@ public class ShortcutMapConformanceTests
   [Test]
   public void PrimaryShiftA_IsSelectRegions_NotSelectAll()
   {
+    // Linux has Ctrl+Alt+R instead (Ctrl+Shift+A types special characters there)
+    Assume.That(!OperatingSystem.IsLinux(), "Select Rooms in Regions is Ctrl+Alt+R on Linux.");
     var catalogue = Build(false);
     catalogue.FindByGesture(new KeyInput(InputKey.A, ModifierKeys.Primary | ModifierKeys.Shift), CommandScope.Canvas)
       .Id.ShouldBe("select.regions");
@@ -422,7 +431,8 @@ public class ShortcutMapConformanceTests
     catalogue.FindByGesture(new KeyInput(InputKey.Y, ModifierKeys.Primary), CommandScope.Window).ShouldBeNull();
     catalogue.FindByGesture(new KeyInput(InputKey.H, ModifierKeys.Control), CommandScope.Window).Id.ShouldBe("room.shape.square");
     catalogue.FindByGesture(new KeyInput(InputKey.H, ModifierKeys.Primary), CommandScope.Window).ShouldBeNull();
-    catalogue.FindByGesture(new KeyInput(InputKey.W, ModifierKeys.Control), CommandScope.Window).Id.ShouldBe("room.swap.names");
+    catalogue.FindByGesture(new KeyInput(InputKey.I, ModifierKeys.Primary), CommandScope.Window).Id.ShouldBe("edit.properties");
+    catalogue.FindByGesture(new KeyInput(InputKey.D9, ModifierKeys.Primary), CommandScope.Window).Id.ShouldBe("view.fitToMap");
     catalogue.FindByGesture(new KeyInput(InputKey.F5, ModifierKeys.Primary | ModifierKeys.Shift), CommandScope.Window)
       .Id.ShouldBe("room.setStart");
     catalogue.FindByGesture(new KeyInput(InputKey.Q, ModifierKeys.Primary | ModifierKeys.Alt | ModifierKeys.Shift), CommandScope.Window)

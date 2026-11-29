@@ -20,7 +20,8 @@ one way, and the dotted grating is a way not tried yet, bent to keep it clear.*
   objects.
 - **Move it:** drag it, or press the arrow keys. **Resize it:** drag one of the handles round a selected room, or press
   **Ctrl+Alt+arrow**.
-- **Rename it:** press **F2**. **Its properties:** double-click it, or press **Enter** or **Alt+Enter**.
+- **Rename it:** press **F2**. **Its properties:** double-click it, or press **Enter** or **Alt+Enter** (**Cmd+I** on
+  a Mac).
 - **Delete it:** press **Delete**. Its joins go with it, but not the rooms at their other ends. **Ctrl+Z** brings it
   back.
 
@@ -176,7 +177,7 @@ choose its colours, and press OK. **Change Region** (**Shift+F2**) does the same
 list in **Properties** ends with **Add New Region...** too.
 
 Rooms not in a region are in **No Region**. Change or delete regions in **Map Settings > Regions**.
-**Ctrl+Shift+A** selects every room in the regions of the rooms you've selected.
+**Ctrl+Shift+A** (**Ctrl+Alt+R** on Linux) selects every room in the regions of the rooms you've selected.
 
 ## Backgrounds
 
@@ -199,10 +200,11 @@ whatever regions the rooms are in.
 
 ## Selecting
 
-- **Click** something to select it. **Shift+click** adds to what's selected, and **Ctrl+click** takes away from it.
-  The pointer shows a **+** or a **-** while you hold the key.
+- **Click** something to select it. **Shift+click** adds to what's selected, and **Ctrl+click** (**Cmd+click** on a
+  Mac) adds it or takes it away, as in a file manager. The pointer shows a **+** while you hold Shift.
 - **Drag a box** from an empty spot to select everything in or touching it. Hold **Shift** to add to the selection,
-  or **Ctrl** to take away.
+  or **Ctrl** to add or take away each thing in the box.
+- **Alt+drag** (**Option+drag** on a Mac) drags a copy of what's selected, leaving the original where it was.
 - **Ctrl+A** selects everything, and **Esc** nothing. **0** selects the start room.
 - With nothing selected, **Enter** selects the room nearest the middle of the window.
 - **The number pad** (or the arrow keys) moves the selection to the room in that direction, along a join if there is
@@ -248,7 +250,7 @@ that way instead.
 
 On a room's right-click menu:
 
-- **Swap**: with two rooms selected, swap their objects (**W**), names (**Ctrl+W**), looks (**Shift+W**) or regions
+- **Swap**: with two rooms selected, swap their objects (**W**), names (**Alt+Shift+W**), looks (**Shift+W**) or regions
   (**Alt+W**).
 - **Rooms > Merge Rooms** turns two copies of a place into one: the room selected last keeps the others' joins,
   descriptions and objects. **Split Room...** turns one room into two.
@@ -268,7 +270,8 @@ why. Handy before exporting a map to game source.
 
 ## Right-click menus
 
-Right-click anything on the map for what you can do with it; most of it is on the **Edit** menu too.
+Right-click anything on the map for what you can do with it; most of it is on the **Edit** menu too. On Windows and
+Linux, **Shift+F10** or the Menu key opens it for what's selected, from the keyboard.
 
 - **A room:** Properties, Rename, Cut, Copy, Paste, Delete and **Copy Room Link** (for a [label](labels.md)) at the
   top; then **Navigate to Here** and **Navigate from Here...** ([directions](#directions)), **Room** (dark, start and

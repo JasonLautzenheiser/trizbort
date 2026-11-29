@@ -192,6 +192,7 @@ public sealed partial class CommandCatalogue
     RegisterMiscCommands(catalogue);
     catalogue.ArrangeContextMenus();
     if (OperatingSystem.IsMacOS()) ApplyMacVariants(catalogue);
+    if (OperatingSystem.IsLinux()) ApplyLinuxVariants(catalogue);
 
     return catalogue;
   }

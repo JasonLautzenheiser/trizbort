@@ -55,14 +55,15 @@ public sealed partial class EditorSession
   ///   selects the copies. The clipboard and the repeated-paste offset are untouched. One undo step. Returns false
   ///   when there is nothing to duplicate.
   /// </summary>
-  public bool DuplicateSelected()
+  /// <param name="offset">How far down and right the copies go; one grid step when not given.</param>
+  public bool DuplicateSelected(float? offset = null)
   {
     var text = BuildCopyText();
     if (text == null) return false;
 
     var copyObj = JsonConvert.DeserializeObject<CopyController.CopyObject>(text);
     var controller = new CopyController();
-    var step = Settings.GridSize;
+    var step = offset ?? Settings.GridSize;
     Execute("Duplicate", () => PasteElements(copyObj, controller, null, step));
     PostStatusMessage("Duplicated " + ((copyObj.Rooms?.Count ?? 0) + (copyObj.Labels?.Count ?? 0) + (copyObj.Connections?.Count ?? 0)) + " element(s)");
     return true;

@@ -178,9 +178,9 @@ public class AutomapKeyCommandTests
   }
 
   [Test]
-  public void F10_PlaysTheNextMove_WhileAutomapRuns()
+  public void AltRight_PlaysTheNextMove_WhileAutomapRuns()
   {
-    var next = _catalogue.FindByGesture(new KeyGesture(InputKey.F10, ModifierKeys.None), CommandScope.Canvas);
+    var next = _catalogue.FindByGesture(new KeyGesture(InputKey.Right, ModifierKeys.Alt), CommandScope.Canvas);
     next.ShouldNotBeNull();
     next.Id.ShouldBe("automap.nextMove");
     next.CanExecute(_session).ShouldBeFalse();
@@ -194,9 +194,9 @@ public class AutomapKeyCommandTests
   }
 
   [Test]
-  public void F9_GoesBackAMove_WhileAutomapRuns()
+  public void AltLeft_GoesBackAMove_WhileAutomapRuns()
   {
-    var back = _catalogue.FindByGesture(new KeyGesture(InputKey.F9, ModifierKeys.None), CommandScope.Canvas);
+    var back = _catalogue.FindByGesture(new KeyGesture(InputKey.Left, ModifierKeys.Alt), CommandScope.Canvas);
     back.ShouldNotBeNull();
     back.Id.ShouldBe("automap.back");
     back.CanExecute(_session).ShouldBeFalse();
@@ -285,7 +285,7 @@ public class AutomapKeyCommandTests
     _catalogue.FindByGesture(new KeyGesture(InputKey.F5, ModifierKeys.Primary), CommandScope.Canvas)?.Id.ShouldNotBe("automap.run");
 
     if (!OperatingSystem.IsMacOS())
-      _catalogue.FindByGesture(new KeyGesture(InputKey.F11, ModifierKeys.None), CommandScope.Canvas).ShouldBeSameAs(step);
+      _catalogue.FindByGesture(new KeyGesture(InputKey.F11, ModifierKeys.Shift), CommandScope.Canvas).ShouldBeSameAs(step);
   }
 
   [Test]

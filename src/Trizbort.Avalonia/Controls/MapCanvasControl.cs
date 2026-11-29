@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -1019,6 +1020,14 @@ public class MapCanvasControl : Control
             return;
         }
 
+        // the right-click menu from the keyboard: Shift+F10 or the Menu key, as on Windows and Linux (Lee, 29 Nov 2026)
+        if (e.Key == Key.Apps || (e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.Shift))
+        {
+            ShowContextMenuFromKeyboard();
+            e.Handled = true;
+            return;
+        }
+
         var interaction = Interaction;
         var keyInput = AvaloniaKeyMapper.ToKeyInput(e.Key, e.KeyModifiers, AvaloniaKeyMapper.IsMacOS);
 
@@ -1120,7 +1129,28 @@ public class MapCanvasControl : Control
         _ => KeyModifiers.None
     };
 
-    private void ShowContextMenuAt(CoreVector worldPos)
+    /// <summary>The right-click menu for what's selected, beside it; with nothing selected, the empty map's, mid-window.</summary>
+    internal void ShowContextMenuFromKeyboard()
+    {
+        var selected = CommandService?.Session?.Selection.Primary;
+        CoreVector world;
+        if (selected != null)
+        {
+            var bounds = Trizbort.Editor.Viewport.ComputeCanvasBounds(new[] { selected });
+            world = new CoreVector(bounds.Center.X, bounds.Center.Y);
+        }
+        else
+        {
+            world = ClientToCanvas(new Point(Bounds.Width / 2, Bounds.Height / 2));
+        }
+
+        ShowContextMenuAt(world, CanvasToClient(world));
+    }
+
+    private void ShowContextMenuAt(CoreVector worldPos) => ShowContextMenuAt(worldPos, null);
+
+    /// <param name="at">Where the menu opens, in the canvas; the pointer when not given.</param>
+    private void ShowContextMenuAt(CoreVector worldPos, Point? at)
     {
         // inside a selected background, the background (elsewhere inside one is empty map)
         var hitElem = Hit.HitElement(worldPos) ??
@@ -1152,6 +1182,14 @@ public class MapCanvasControl : Control
             command => CanvasCommandBridge.ContextCommandFor(this, command, worldPos, activeElement));
         // The menu's Cursor is inherited from the canvas (its placement target), which would show the move / draw-line cursor.
         menu.Cursor = new Cursor(StandardCursorType.Arrow);
+        if (at is { } point)
+        {
+            menu.Placement = PlacementMode.AnchorAndGravity;
+            menu.PlacementRect = new global::Avalonia.Rect(point, new global::Avalonia.Size(1, 1));
+            menu.PlacementAnchor = PopupAnchor.TopLeft;
+            menu.PlacementGravity = PopupGravity.BottomRight;
+        }
+
         LastContextMenu = menu;
         menu.Open(this);
     }

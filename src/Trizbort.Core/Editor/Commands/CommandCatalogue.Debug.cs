@@ -79,8 +79,9 @@ public sealed partial class CommandCatalogue
       MenuPath = "Project/Automap",
       Group = "2-automap/2-transcript",
       Scope = CommandScope.Canvas,
-      // F10, as stepping over a line in a debugger; F5 plays to the end
-      Gestures = new[] { new KeyGesture(InputKey.F10, none) },
+      // Alt+Right (Option on a Mac), as Forward in a browser; F5 plays to the end. Not F10: Windows and Linux use it
+      // to open the menus (Lee, 29 Nov 2026)
+      Gestures = new[] { new KeyGesture(InputKey.Right, ModifierKeys.Alt) },
       CanExecuteFunc = s => s.Automap.IsRunning && s.Automap.HasNextMove,
       ExecuteAsyncFunc = s => Run(() => s.Automap.PlayNextMove())
     });
@@ -91,8 +92,8 @@ public sealed partial class CommandCatalogue
       MenuPath = "Project/Automap",
       Group = "2-automap/2-transcript",
       Scope = CommandScope.Canvas,
-      // F9, beside F10 for the next move: read the transcript again from the move before, map left as it is
-      Gestures = new[] { new KeyGesture(InputKey.F9, none) },
+      // Alt+Left, as Back in a browser: read the transcript again from the move before, map left as it is
+      Gestures = new[] { new KeyGesture(InputKey.Left, ModifierKeys.Alt) },
       CanExecuteFunc = s => s.Automap.IsRunning && s.Automap.CanGoBack,
       ExecuteAsyncFunc = s => Run(() => s.Automap.GoBack())
     });
@@ -141,8 +142,8 @@ public sealed partial class CommandCatalogue
       Group = "2-automap/9-debug",
       Hidden = hidden,
       Scope = CommandScope.Canvas,
-      // F11 is Show Desktop on macOS: use Primary+Shift+F11 there.
-      Gestures = new[] { macOS ? new KeyGesture(InputKey.F11, ModifierKeys.Primary | ModifierKeys.Shift) : new KeyGesture(InputKey.F11, none) },
+      // F11 is Full Screen on Windows and Linux, and Show Desktop on macOS
+      Gestures = new[] { macOS ? new KeyGesture(InputKey.F11, ModifierKeys.Primary | ModifierKeys.Shift) : new KeyGesture(InputKey.F11, ModifierKeys.Shift) },
       CanExecuteFunc = s => s.DebugEnabled && s.Automap.IsRunning && s.Automap.SingleStep,
       ExecuteAsyncFunc = s => Run(() => s.Automap.Step())
     });

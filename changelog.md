@@ -10,6 +10,30 @@ app's own history, from Trizbort 1.x through this fork's 2.x releases, is in [le
 Recast version numbers start again at 0.9 and follow [semantic versioning](https://semver.org/). Releases are tagged
 `recast-vX.Y.Z`; headings here leave out the prefix.
 
+## [Unreleased]
+
+### Added
+
+- **On a Mac, the menus are in the menu bar at the top of the screen**, as in other Mac apps, with **About**,
+  **Settings...** and **Quit** in the Trizbort Recast menu and a **Window** menu (**Minimize**, Cmd+M). Cut, copy,
+  paste and undo there work on a text box when you're typing in one.
+- **Alt+drag** (**Option+drag** on a Mac) drags a copy of what's selected.
+- **View > Full Screen**: F11, or Control+Cmd+F on a Mac.
+- **File > Close Map** (Ctrl+W, Cmd+W on a Mac) closes the map, asking to save it first.
+- **Shift+F10** or the Menu key opens the right-click menu for what's selected, on Windows and Linux.
+- On a Mac, **Cmd+I** opens Properties (Get Info, as in the Finder), and **Cmd+9** fits the whole map in the window.
+
+### Changed
+
+- **Ctrl+click** (**Cmd+click** on a Mac) adds a room to the selection or takes it out, as in a file manager. It used
+  to only take away. **Ctrl** with a box does the same for each thing in the box.
+- **Next Move** and **Previous Move** in automap are **Alt+Right** and **Alt+Left** (Option on a Mac), like Forward
+  and Back in a browser. F10 and F9 open the menus and side panels on Windows and Linux.
+- **Swap Names** is **Alt+Shift+W**, as Ctrl+W now closes the map.
+- **Exit** is called **Quit** on Linux and Mac, as each calls it.
+- **On Linux**, where Ctrl+Shift with a letter A to F or a number types special characters, Select Rooms in Regions is
+  **Ctrl+Alt+R**, and saving Inform 6 or 7 source has no key (Ctrl+Alt+6 and 7 still copy it).
+
 ## [0.16.4-beta] - 2026-11-28
 
 ### Changed

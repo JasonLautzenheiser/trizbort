@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -165,8 +166,11 @@ public class NavigationCommandTests
     var command = _catalogue.Find("select.regions");
     command.CanExecute(_session).ShouldBeFalse();
 
+    // Linux: Ctrl+Alt+R, as Ctrl+Shift+A types special characters there (29 Nov 2026)
     var found = _catalogue.FindByGesture(
-      new KeyGesture(InputKey.A, Trizbort.Domain.Enums.ModifierKeys.Primary | Trizbort.Domain.Enums.ModifierKeys.Shift),
+      OperatingSystem.IsLinux()
+        ? new KeyGesture(InputKey.R, Trizbort.Domain.Enums.ModifierKeys.Primary | Trizbort.Domain.Enums.ModifierKeys.Alt)
+        : new KeyGesture(InputKey.A, Trizbort.Domain.Enums.ModifierKeys.Primary | Trizbort.Domain.Enums.ModifierKeys.Shift),
       CommandScope.Canvas);
     found.ShouldBeSameAs(command);
   }

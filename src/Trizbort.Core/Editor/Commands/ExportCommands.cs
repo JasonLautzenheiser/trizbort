@@ -76,15 +76,20 @@ public static class ExportCommands
   ///   clipboard export commands. <paramref name="status" /> is told when a clipboard export has finished or failed.
   /// </summary>
   public static void Register(
-    CommandCatalogue catalogue, Func<ExportLanguage, Task> fileExport, bool isMacOS, Action<string> status = null)
+    CommandCatalogue catalogue, Func<ExportLanguage, Task> fileExport, bool isMacOS, Action<string> status = null,
+    bool isLinux = false)
   {
     var primary = ModifierKeys.Primary;
     var shift = ModifierKeys.Shift;
     var alt = ModifierKeys.Alt;
 
     // Same order as the Export menu has always had. The PNG image export is registered by the host before this.
-    RegisterFile(catalogue, ExportLanguage.Inform7, "Inform _7 Source...", fileExport, Gesture(InputKey.D7, primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Inform6, "Inform _6 Source...", fileExport, Gesture(InputKey.D6, primary | shift));
+    // Linux: Ctrl+Shift with 0 to 9 types special characters, so there these have no key (Ctrl+Alt+6 and 7 copy them
+    // to the clipboard) (Lee, 29 Nov 2026)
+    RegisterFile(catalogue, ExportLanguage.Inform7, "Inform _7 Source...", fileExport,
+      isLinux ? null : Gesture(InputKey.D7, primary | shift));
+    RegisterFile(catalogue, ExportLanguage.Inform6, "Inform _6 Source...", fileExport,
+      isLinux ? null : Gesture(InputKey.D6, primary | shift));
     RegisterFile(catalogue, ExportLanguage.Tads, "_TADS Source...", fileExport, Gesture(InputKey.T, primary | shift));
     RegisterFile(catalogue, ExportLanguage.Hugo, "_Hugo Source...", fileExport, Gesture(InputKey.H, primary | shift));
     // Primary+Shift+Z is Redo, so ZIL uses I (for Infocom).

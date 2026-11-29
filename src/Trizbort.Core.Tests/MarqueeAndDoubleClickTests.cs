@@ -36,7 +36,7 @@ public class MarqueeAndDoubleClickTests : CanvasGestureTestBase
   }
 
   [Test]
-  public void Marquee_Ctrl_RemovesAndNeverAdds()
+  public void Marquee_Ctrl_AddsOrTakesAwayEach()
   {
     var a = AddRoom(0, 0);
     var b = AddRoom(60, 60);
@@ -45,8 +45,9 @@ public class MarqueeAndDoubleClickTests : CanvasGestureTestBase
 
     Marquee(ModifierKeys.Control);
 
+    // a was selected and goes, b wasn't and comes, c (outside the box) stays (29 Nov 2026)
     Session.Selection.Contains(a).ShouldBeFalse();
-    Session.Selection.Contains(b).ShouldBeFalse();
+    Session.Selection.Contains(b).ShouldBeTrue();
     Session.Selection.Contains(c).ShouldBeTrue();
   }
 

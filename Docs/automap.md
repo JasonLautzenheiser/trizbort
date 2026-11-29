@@ -67,7 +67,7 @@ While automap runs, its controls sit in a panel beside the map.
   **Automap: I'm Here**. The dot beside the name is green while automap is mapping, amber while it isn't changing the
   map, and grey in the dark. **Centre on Current Room** moves the map to it.
 - **Somewhere not on the map?** **Add Current Room** puts it on the map beside the room you came from.
-- **Transcript** steps through the game: **Next Move** (F10), **Previous Move** (F9), which goes back without
+- **Transcript** steps through the game: **Next Move** (**Alt+Right**), **Previous Move** (**Alt+Left**), which goes back without
   changing the map, and **Pause**. "Move 12 of 4,567" counts the commands you typed.
 - **Play to the End** (F5) plays every move left, showing its progress, and then follows the game as you play. The
   map can't be changed until it's done or you pause. With 20 or more moves left it asks first. When it has caught up

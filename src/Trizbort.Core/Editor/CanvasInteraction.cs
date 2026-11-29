@@ -48,6 +48,12 @@ public sealed class CanvasInteraction : IDisposable
   private ModifierKeys _modifiersHeld;
 
   private UndoTransaction _transaction;
+
+  /// <summary>An Alt-drag: the copies are what's moving.</summary>
+  private bool _copyDrag;
+
+  /// <summary>The elements being dragged have moved since the press.</summary>
+  private bool _dragMoved;
   private Project _gestureProject;
   private Vector _lastWorld;
 
@@ -264,16 +270,38 @@ public sealed class CanvasInteraction : IDisposable
     }
 
     var element = _hit.HitElement(world);
+
+    // Alt-drag (Option-drag on a Mac) drags a copy, as drawing apps do (Lee, 29 Nov 2026). The copy and the move are
+    // one undo step; let go without moving and there's no copy.
+    if (element != null && (input.Modifiers & ModifierKeys.Alt) != 0 && !shift && !ctrl)
+    {
+      if (!selection.Contains(element)) _session.Select(new[] { element }, true);
+      BeginTransaction("Copy");
+      if (_session.DuplicateSelected(0f))
+      {
+        _mode = CanvasDragMode.MoveElement;
+        _dragOffset = Settings.Snap(world);
+        _copyDrag = true;
+        _dragMoved = false;
+        Refresh();
+        return true;
+      }
+
+      CancelTransaction();
+    }
+
     if (element != null)
     {
-      // Shift adds to the selection, Ctrl takes away from it
+      // Shift adds to the selection; Ctrl (Cmd on a Mac) adds or takes away, as everywhere else on Windows, Linux
+      // and Mac (Lee, 29 Nov 2026: it only took away, which surprised the Mac tester)
       if (shift)
       {
         _session.Select(element, false, true);
       }
       else if (ctrl)
       {
-        _session.Selection.Remove(element);
+        if (selection.Contains(element)) _session.Selection.Remove(element);
+        else _session.Selection.Add(element);
       }
       else if (!selection.Contains(element))
       {
@@ -296,7 +324,11 @@ public sealed class CanvasInteraction : IDisposable
     if ((input.Modifiers & ModifierKeys.Alt) != 0 && _session.BackgroundAt(world) is { } background)
     {
       if (shift) _session.Select(background, false, true);
-      else if (ctrl) _session.Selection.Remove(background);
+      else if (ctrl)
+      {
+        if (selection.Contains(background)) _session.Selection.Remove(background);
+        else _session.Selection.Add(background);
+      }
       else if (!selection.Contains(background)) _session.Select(new Element[] { background }, true);
 
       if (selection.Contains(background))
@@ -353,6 +385,7 @@ public sealed class CanvasInteraction : IDisposable
           var moving = _session.Selection.Items.ToList();
           MapEditing.Move(_session.Project.Elements, moving, moveDelta);
           _dragOffset += moveDelta;
+          _dragMoved = true;
           // the user put these rooms here, so the tidy as you play leaves them alone
           foreach (var room in moving.OfType<Room>()) room.PlacedByHand = true;
           // arrows whose far end is only a guess turn to face the room they come from as it moves
@@ -733,6 +766,7 @@ public sealed class CanvasInteraction : IDisposable
     var marquee = MarqueeRect();
     var labelClicked = mode == CanvasDragMode.MoveSplitLabel && !_dragLabelMoved;
     var labelPressed = _dragLabelPressed;
+    var copyNotMoved = mode == CanvasDragMode.MoveElement && _copyDrag && !_dragMoved;
 
     // Reset first so re-entrant events (selection changes, capture lost) see an idle canvas.
     ResetGestureState();
@@ -751,6 +785,11 @@ public sealed class CanvasInteraction : IDisposable
       case CanvasDragMode.Marquee:
         ApplyMarquee(marquee, modifiers);
         CommitTransaction();
+        break;
+
+      case CanvasDragMode.MoveElement when copyNotMoved:
+        // Alt-clicked, not dragged: no copy (cancelling puts the selection back as it was before, on the originals)
+        CancelTransaction();
         break;
 
       default:
@@ -782,7 +821,7 @@ public sealed class CanvasInteraction : IDisposable
     CommitTransaction();
   }
 
-  // No modifier replaces the selection; Shift adds to it; Ctrl (without Shift) takes away from it.
+  // No modifier replaces the selection; Shift adds to it; Ctrl (without Shift) adds or takes away each thing in the box.
   private void ApplyMarquee(Rect rect, ModifierKeys modifiers)
   {
     var hits = _hit.HitRect(rect);
@@ -794,7 +833,7 @@ public sealed class CanvasInteraction : IDisposable
     }
 
     foreach (var element in hits)
-      if (shift) _session.Selection.Add(element);
+      if (shift || !_session.Selection.Contains(element)) _session.Selection.Add(element);
       else _session.Selection.Remove(element);
   }
 
@@ -845,6 +884,8 @@ public sealed class CanvasInteraction : IDisposable
     _dragObjectsRoom = null;
     _dragLabelJoin = null;
     _dragLabelMoved = false;
+    _copyDrag = false;
+    _dragMoved = false;
   }
 
   private void BeginTransaction(string title)
@@ -971,7 +1012,7 @@ public sealed class CanvasInteraction : IDisposable
     if ((_mode is CanvasDragMode.None or CanvasDragMode.Marquee) && !_spaceHeld)
     {
       if (IsShift(_modifiersHeld)) return CursorKind.SelectAdd;
-      if (IsCtrl(_modifiersHeld) && (_modifiersHeld & ModifierKeys.Alt) == 0) return CursorKind.SelectRemove;
+      // Ctrl adds or takes away, so its pointer shows neither (as in a file manager)
     }
 
     if (_hoverElement != null && _session.Selection.Contains(_hoverElement) && _hoverElement is IMoveable)

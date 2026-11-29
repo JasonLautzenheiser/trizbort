@@ -685,6 +685,24 @@ public partial class MainWindowViewModel : ViewModelBase
         GetActiveWindow()?.Close();
     }
 
+    /// <summary>The window's state before Full Screen, to go back to.</summary>
+    private WindowState _beforeFullScreen = WindowState.Normal;
+
+    /// <summary>View > Full Screen: fills the screen, or goes back to how the window was.</summary>
+    public void ToggleFullScreen()
+    {
+        var window = GetActiveWindow();
+        if (window == null) return;
+        if (window.WindowState == WindowState.FullScreen)
+        {
+            window.WindowState = _beforeFullScreen;
+            return;
+        }
+
+        _beforeFullScreen = window.WindowState;
+        window.WindowState = WindowState.FullScreen;
+    }
+
     [RelayCommand]
     public void SelectAll()
     {

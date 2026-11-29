@@ -280,6 +280,15 @@ Rendering: `Render` sorts visible elements once (cached) and calls the shared st
 `DrawElements(context, sortedElements, ...)` (Z-order, spatial line index, `DrawRoom`/
 `DrawMapLabel`/`DrawConnection`); adorners (handles, ports, waypoints, marquee) are drawn on top.
 
+### Menus on macOS
+
+On macOS the main window's catalogue-built `Menu` is hidden and mirrored into the screen's menu bar by
+`Controls/MacMenuBar.cs` (`NativeMenu`): each submenu is copied again as it opens (raising `SubmenuOpened` on the
+source first, so recent maps and dynamic submenus are current). Menu items carry their command id in `Tag`. About,
+Settings and Quit go to the app menu; a Window menu is added. Only Cmd/Control and F-key gestures go on native items,
+since a native key equivalent is taken before a text box sees it. See `agent-docs/plans/avalonia-parity/shortcut-map.md`
+section 7.
+
 ## Minimap
 
 `Controls/MinimapControl.cs` draws scaled rooms/connections and the viewport rectangle. All

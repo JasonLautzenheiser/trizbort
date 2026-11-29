@@ -85,6 +85,17 @@ public static class AppCommands
         });
         c.Register(new EditorCommand
         {
+            // Ctrl+W / Cmd+W closes, as everywhere (Lee, 29 Nov 2026): the map, asking to save it first, leaving
+            // an empty one
+            Id = "file.close",
+            Title = "_Close Map",
+            MenuPath = "File",
+            Group = "1-b-open",
+            Gestures = new[] { new KeyGesture(InputKey.W, primary) },
+            ExecuteAsyncFunc = Run(() => vm!.NewMapAsync())
+        });
+        c.Register(new EditorCommand
+        {
             Id = "file.smartSave",
             Title = "Sma_rt Save",
             MenuPath = "File",
@@ -103,12 +114,31 @@ public static class AppCommands
             text =>
             {
                 if (vm != null) vm.StatusText = text;
-            });
+            },
+            OperatingSystem.IsLinux());
+
+        c.Register(new EditorCommand
+        {
+            // F11 on Windows and Linux, Control+Cmd+F on a Mac (Lee, 29 Nov 2026)
+            Id = "view.fullScreen",
+            Title = "_Full Screen",
+            MenuPath = "View",
+            Group = "2-display",
+            Gestures = OperatingSystem.IsMacOS()
+                ? new[] { new KeyGesture(InputKey.F, ModifierKeys.Control | primary) }
+                : new[] { new KeyGesture(InputKey.F11, ModifierKeys.None) },
+            ExecuteAsyncFunc = _ =>
+            {
+                vm?.ToggleFullScreen();
+                return Task.CompletedTask;
+            }
+        });
 
         c.Register(new EditorCommand
         {
             Id = "file.exit",
-            Title = "E_xit",
+            // Exit on Windows, Quit on Linux and Mac, as each calls it
+            Title = OperatingSystem.IsWindows() ? "E_xit" : "_Quit",
             MenuPath = "File",
             Group = "3-exit",
             // Windows: Alt+F4 is handled by the OS (shown only). Linux: Primary+Q. macOS: Cmd+Q (Primary).

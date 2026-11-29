@@ -202,6 +202,8 @@ public partial class MainWindow : Window
             }
 
             AddRecentMapsMenu(menu, vm);
+            // on a Mac, in the menu bar at the top of the screen (Lee, 29 Nov 2026)
+            if (AvaloniaKeyMapper.IsMacOS) MacMenuBar.Install(this, menu);
         }
 
         var toolbar = this.FindControl<StackPanel>("Toolbar");

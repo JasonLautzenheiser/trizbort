@@ -340,9 +340,8 @@ public class RoomCommandTests : RoomTestBase
   public void SwapGestures_AreDistinguishedByExactModifiers()
   {
     Find(InputKey.W, ModifierKeys.None, CommandScope.Canvas).Id.ShouldBe("room.swap.objects");
-    // macOS: Cmd+W closes the window, so Swap Names is Ctrl+W there (CommandCatalogue.MacVariants).
-    var swapNamesModifiers = OperatingSystem.IsMacOS() ? ModifierKeys.Control : ModifierKeys.Primary;
-    Find(InputKey.W, swapNamesModifiers, CommandScope.Window).Id.ShouldBe("room.swap.names");
+    // Ctrl+W (Cmd+W) closes, so Swap Names is Alt+Shift+W (29 Nov 2026)
+    Find(InputKey.W, ModifierKeys.Alt | ModifierKeys.Shift, CommandScope.Window).Id.ShouldBe("room.swap.names");
     Find(InputKey.W, ModifierKeys.Shift, CommandScope.Canvas).Id.ShouldBe("room.swap.formats");
     Find(InputKey.W, ModifierKeys.Alt, CommandScope.Canvas).Id.ShouldBe("room.swap.regions");
     Find(InputKey.W, ModifierKeys.Primary, CommandScope.Canvas).ShouldBeNull();

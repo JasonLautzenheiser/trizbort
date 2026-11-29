@@ -31,8 +31,8 @@ objects in them and the ways between them:
 
 | Language | Save to a file | Copy to the clipboard |
 |---|---|---|
-| Inform 7 | Ctrl+Shift+7 | Ctrl+Alt+7 |
-| Inform 6 | Ctrl+Shift+6 | Ctrl+Alt+6 |
+| Inform 7 | Ctrl+Shift+7 (none on Linux) | Ctrl+Alt+7 |
+| Inform 6 | Ctrl+Shift+6 (none on Linux) | Ctrl+Alt+6 |
 | TADS | Ctrl+Shift+T | Ctrl+Alt+T |
 | Hugo | Ctrl+Shift+H | Ctrl+Alt+H |
 | ZIL | Ctrl+Shift+I | Ctrl+Alt+Z |

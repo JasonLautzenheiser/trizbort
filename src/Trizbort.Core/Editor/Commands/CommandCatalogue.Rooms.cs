@@ -240,7 +240,8 @@ public sealed partial class CommandCatalogue
     // Swaps (029): exactly two rooms; distinguished by exact modifiers.
     RegisterSwap(catalogue, "room.swap.objects", "Swap _Objects", new KeyGesture(InputKey.W, ModifierKeys.None),
       CommandScope.Canvas, 57, s => s.SwapRoomObjects());
-    RegisterSwap(catalogue, "room.swap.names", "Swap _Names", new KeyGesture(InputKey.W, primary),
+    // not Ctrl+W, which closes (Lee, 29 Nov 2026)
+    RegisterSwap(catalogue, "room.swap.names", "Swap _Names", new KeyGesture(InputKey.W, ModifierKeys.Alt | ModifierKeys.Shift),
       CommandScope.Window, 58, s => s.SwapRoomNames());
     RegisterSwap(catalogue, "room.swap.formats", "Swap _Formats", new KeyGesture(InputKey.W, ModifierKeys.Shift),
       CommandScope.Canvas, 59, s => s.SwapRoomFormats());

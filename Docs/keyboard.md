@@ -18,6 +18,9 @@ beside its command in the menus.
 
 To right-click on a Mac, click with two fingers, or hold **Control** and click.
 
+On a Mac, Recast's menus are in the menu bar at the top of the screen. **About**, **Settings...** (**Cmd+,**) and
+**Quit** (**Cmd+Q**) are in the **Trizbort Recast** menu, and the **Window** menu has **Minimize** (**Cmd+M**).
+
 ## Files
 
 | Keys | Does |
@@ -29,6 +32,7 @@ To right-click on a Mac, click with two fingers, or hold **Control** and click.
 | Ctrl+Shift+S | Save as |
 | Ctrl+Alt+S | Smart Save: save, plus a PDF and an image |
 | Ctrl+B | Save a backup copy |
+| Ctrl+W | Close the map (asking to save it first) |
 
 Exports have shortcuts of their own: see [Exporting](exporting.md).
 
@@ -41,7 +45,8 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 | B | Add a background, behind the selected rooms |
 | J | Join the selected rooms |
 | F2 | Rename |
-| Enter or Alt+Enter | Properties (with nothing selected, Enter selects the room nearest the middle) |
+| Enter or Alt+Enter (Cmd+I on a Mac) | Properties (with nothing selected, Enter selects the room nearest the middle) |
+| Shift+F10 or the Menu key | The right-click menu for what's selected (Windows and Linux) |
 | Delete or Backspace | Delete |
 | Alt+Delete | Delete all the room's joins |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste |
@@ -49,7 +54,7 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Esc | Cancel a drag, or select nothing |
-| Alt+F4 (Windows), Ctrl+Q (Linux and Mac) | Close Recast |
+| Alt+F4 (Windows), Ctrl+Q (Linux and Mac) | Exit (Windows) or Quit (Linux and Mac) Recast |
 
 ## Rooms
 
@@ -63,7 +68,7 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 | Ctrl+Alt+C | Copy the room's colour |
 | ; | Adjust which ports the joins use |
 | Ctrl+; | How many ports Adjust Ports chooses from |
-| W / Ctrl+W / Shift+W / Alt+W | Swap two rooms' objects / names / looks / regions |
+| W / Alt+Shift+W / Shift+W / Alt+W | Swap two rooms' objects / names / looks / regions |
 | Ctrl+Alt+arrow | Resize what's selected |
 
 ## Joins
@@ -84,7 +89,7 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 |---|---|
 | Ctrl+A | Select everything |
 | 0 | Select the start room |
-| Ctrl+Shift+A | Select the rooms in some regions |
+| Ctrl+Shift+A (Ctrl+Alt+R on Linux) | Select the rooms in some regions |
 | Number pad | Select the room in that direction |
 | Ctrl+arrow | Select the room that way, or add one and join it |
 | Shift+arrow | Select the join that way (Shift+Home, End, Page Up and Page Down for the diagonals) |
@@ -98,16 +103,17 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 |---|---|
 | Plus / Minus, with or without Ctrl | Zoom in / out |
 | Ctrl+0 | Zoom to 100% |
-| Ctrl+Home | Fit the whole map in the window |
+| Ctrl+Home (also Cmd+9 on a Mac) | Fit the whole map in the window |
 | Home | Reset the view |
 | Ctrl+F4 | Hide or show all the writing |
+| F11 (Control+Cmd+F on a Mac) | Full screen |
 
 ## Automap
 
 | Keys | Does |
 |---|---|
-| F10 | Next move |
-| F9 | Previous move |
+| Alt+Right | Next move (like Forward in a browser) |
+| Alt+Left | Previous move (like Back) |
 | F5 | Play to the end |
 
 ## Help and settings

@@ -51,13 +51,40 @@ public class ResetViewAndMiniMapTests
     return command.ExecuteAsync(_session);
   }
 
+  /// <summary>
+  ///   Reset View: the middle of the whole map, at 100%, as the original Trizbort's Reset did. It went to point (0,0),
+  ///   the top-left of a map drawn rightwards and down (Lee, 29 Nov 2026).
+  /// </summary>
   [Test]
-  public async Task ResetOrigin_KeepsZoom()
+  public async Task ResetOrigin_CentresTheWholeMap_At100Percent()
+  {
+    _project.Elements.Add(new Room(_project) { Position = new Vector(0, 0), Size = new Vector(96, 64) });
+    _project.Elements.Add(new Room(_project) { Position = new Vector(904, 536), Size = new Vector(96, 64) });
+    _session.Viewport.SetView(new Vector(-300, 2000), 2.0f);
+
+    await Run("view.resetOrigin");
+
+    _session.Viewport.Origin.X.ShouldBe(500, 20);
+    _session.Viewport.Origin.Y.ShouldBe(300, 20);
+    _session.Viewport.ZoomFactor.ShouldBe(1.0f, 0.001f);
+  }
+
+  [Test]
+  public async Task ResetOrigin_OnAnEmptyMap_GoesToTheStart()
   {
     _session.Viewport.SetView(new Vector(500, 400), 2.0f);
     await Run("view.resetOrigin");
     _session.Viewport.Origin.ShouldBe(Vector.Zero);
-    _session.Viewport.ZoomFactor.ShouldBe(2.0f, 0.001f);
+  }
+
+  /// <summary>Reset Zoom: 100% where you are, not a jump to the map's start (29 Nov 2026).</summary>
+  [Test]
+  public async Task ResetZoom_KeepsTheMiddleOfTheWindow()
+  {
+    _session.Viewport.SetView(new Vector(500, 400), 2.5f);
+    await Run("view.resetZoom");
+    _session.Viewport.Origin.ShouldBe(new Vector(500, 400));
+    _session.Viewport.ZoomFactor.ShouldBe(1.0f, 0.001f);
   }
 
   [Test]

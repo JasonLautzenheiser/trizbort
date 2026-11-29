@@ -102,9 +102,9 @@ Exports have shortcuts of their own: see [Exporting](exporting.md).
 | Keys | Does |
 |---|---|
 | Plus / Minus, with or without Ctrl | Zoom in / out |
-| Ctrl+0 | Zoom to 100% |
+| Ctrl+0 | Zoom to 100%, staying where you are |
 | Ctrl+Home (also Cmd+9 on a Mac) | Fit the whole map in the window |
-| Home | Reset the view |
+| Home | Reset the view: the middle of the map, at 100% |
 | Ctrl+F4 | Hide or show all the writing |
 | F11 (Control+Cmd+F on a Mac) | Full screen |
 

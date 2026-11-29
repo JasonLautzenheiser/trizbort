@@ -10,6 +10,13 @@ app's own history, from Trizbort 1.x through this fork's 2.x releases, is in [le
 Recast version numbers start again at 0.9 and follow [semantic versioning](https://semver.org/). Releases are tagged
 `recast-vX.Y.Z`; headings here leave out the prefix.
 
+## [Unreleased]
+
+### Fixed
+
+- **Reset View** (Home) goes to the middle of the whole map, at 100%, as in the original Trizbort, and **Reset Zoom**
+  (Ctrl+0) zooms to 100% where you are. Both used to jump to the map's starting point, usually its top-left corner.
+
 ## [0.16.5-beta] - 2026-11-29
 
 ### Added

@@ -98,7 +98,7 @@ public class CommandService : ICommandService
 
     public void ZoomIn() => Session.Viewport.ZoomIn();
     public void ZoomOut() => Session.Viewport.ZoomOut();
-    public void ResetZoom() => Session.Viewport.ResetZoom();
+    public void ResetZoom() => Session.ResetZoomInPlace();
     public void FitToMap() => Session.Viewport.FitToMap(Session.Project.Elements);
     public void ToggleGrid() => ShowGrid = !ShowGrid;
 

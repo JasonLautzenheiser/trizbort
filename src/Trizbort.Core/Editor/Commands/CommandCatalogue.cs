@@ -145,7 +145,7 @@ public sealed partial class CommandCatalogue
         new KeyGesture(InputKey.D0, primary),
         new KeyGesture(InputKey.NumPad0, primary)
       },
-      ExecuteAsyncFunc = s => Run(() => s.Viewport.ResetZoom())
+      ExecuteAsyncFunc = s => Run(s.ResetZoomInPlace)
     });
     catalogue.Register(new EditorCommand
     {

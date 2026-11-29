@@ -36,9 +36,25 @@ public sealed partial class EditorSession
   }
 
   /// <summary>Reset View: puts the map origin back at (0, 0) and keeps the current zoom (unlike Reset Zoom).</summary>
+  /// <summary>
+  ///   Reset View (Home): the middle of the whole map in the middle of the window, at 100%, as the original Trizbort's
+  ///   Reset (Canvas.ResetZoomOrigin) did. It used to go to the map's point (0,0), usually its top-left corner
+  ///   (Lee, 29 Nov 2026).
+  /// </summary>
   public void ResetViewOrigin()
   {
-    Viewport.SetView(Vector.Zero, Viewport.ZoomFactor);
+    var bounds = Viewport.ComputeCanvasBounds(Project.Elements);
+    var middle = bounds == Rect.Empty ? Vector.Zero : bounds.Center;
+    Viewport.SetView(middle, 1.0f);
+  }
+
+  /// <summary>
+  ///   Reset Zoom (Ctrl+0): 100%, keeping what's in the middle of the window there, as Actual Size does in other apps.
+  ///   It used to jump to the map's point (0,0) too (Lee, 29 Nov 2026).
+  /// </summary>
+  public void ResetZoomInPlace()
+  {
+    Viewport.SetView(Viewport.TargetOrigin, 1.0f);
   }
 
   /// <summary>Whether the mini map is shown (the persisted <c>ShowMiniMap</c> application setting).</summary>

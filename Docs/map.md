@@ -240,8 +240,8 @@ that way instead.
 - **Zoom:** the scroll wheel zooms, or pans on a trackpad (choose which in Application Settings: **Scroll wheel /
   trackpad scroll**). **Ctrl** with the wheel always zooms, and so do **+** and **-**, with or without **Ctrl**.
   The zoom is shown in the bottom-left corner of the map. **View** also zooms to 50% or 200%, or 1% at a time.
-- **Ctrl+0** zooms to 100%, **Ctrl+Home** fits the whole map in the window (but never past 100% for a small map), and
-  **Home** goes back to the middle of the map.
+- **Ctrl+0** zooms to 100%, keeping the middle of the window where it is. **Ctrl+Home** fits the whole map in the
+  window (but never past 100% for a small map), and **Home** goes to the middle of the map at 100%.
 - **View > Mini Map** hides or shows the minimap, and **Show Grid** the grid. **Toggle Text** (**Ctrl+F4**) hides all
   the writing, to see the shape of a busy map.
 - **Quick Find** (**Ctrl+F**) finds a room by name.

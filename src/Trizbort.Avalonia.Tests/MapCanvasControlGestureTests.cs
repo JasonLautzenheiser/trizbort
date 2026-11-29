@@ -1171,7 +1171,8 @@ public class MapCanvasControlGestureTests
             service.Origin = new Vector(100, 100);
             window.KeyPressQwerty(PhysicalKey.Digit0, TestKeys.Primary);
             service.ZoomFactor.ShouldBe(1.0f, 0.001f);
-            service.Origin.ShouldBe(Vector.Zero);
+            // 100% where you are, not a jump to the map's start (29 Nov 2026)
+            service.Origin.ShouldBe(new Vector(100, 100));
         }
         finally
         {

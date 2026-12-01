@@ -185,6 +185,12 @@ public class DialogCaptureTests
             // each tab tall enough to show every setting: the window itself opens shorter and scrolls
             CaptureDialog(output, files, "AppSettings", new AppSettingsDialog { DataContext = appSettingsVm },
                 new Dictionary<string, double> { ["General"] = 1240, ["Map"] = 820 });
+            // short, so only the Language setting shows (What's new and the changelog)
+            var languageVm = sp.GetRequiredService<AppSettingsViewModel>();
+            languageVm.Initialize();
+            languageVm.CantUpdateItself = false;
+            CaptureDialog(output, files, "AppSettings-language", new AppSettingsDialog { DataContext = languageVm },
+                new Dictionary<string, double> { ["General"] = 300, ["Map"] = 300 });
 
             var automapVm = sp.GetRequiredService<AutomapSettingsViewModel>();
             automapVm.Initialize(ApplicationSettingsController.AppSettings.Automap);

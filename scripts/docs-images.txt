@@ -14,6 +14,7 @@ label-style.png                     MapLabelProperties__Style__default.png
 label-own-look.png                  MapLabelProperties-own__Style__default.png
 app-settings-general.png            AppSettings__General__default.png
 app-settings-map.png                AppSettings__Map__default.png
+language.png                        AppSettings-language__General__default.png
 map-settings-lines.png              MapSettings__Lines-Grid__default.png
 map-settings-rooms.png              MapSettings__Rooms-Editing__default.png
 map-settings-styles.png             MapSettings__Styles__default.png

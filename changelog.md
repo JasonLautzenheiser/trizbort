@@ -20,22 +20,33 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
   top, middle or bottom, or inside it along the bottom, to the left, middle or right. Older maps' lists move to the
   nearest of these. A list inside a room goes under its name, in up to three columns when it's long, and the room can
   be drawn taller to fit it: Map Settings sets both for the map, and each room can choose for itself.
+
+  ![Object lists inside rooms, in columns.](https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/objects-inside.png)
+
 - **Change a theme by clicking it**: in **Map Theme**, click a part of the sample map (a room name, subtitle, object
   list, join, its label, a room, the dark corner, the end room, a selected room, the room under the mouse, the map)
   and a small toolbar appears beside it, off the rooms, with its font, size (− and +), colours, line thickness, arrow
   size, how far joins go straight out of rooms, and room shape. Drag the object list round the room: a grey dot marks
   each place it can go. Undo and Redo work as you go.
+
+  ![Map Theme: one of your themes, with the room name chosen and its toolbar beside it.](https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/map-themes.png)
+
 - **Duplicate** a theme in Map Theme to make your own copy to change and rename; it's how you change a built-in theme.
 - **Room properties**: as well as Dark, a room can be **Underwater**, a **Light source** or **Dangerous**, or have
   properties you add yourself. Tick them in Room Properties, for one room or several. Each has a mark drawn over its
   rooms (a corner, a band along an edge, a pattern or a badge). The properties and their marks belong to the map:
   add and change them on Map Settings' Room properties page. A theme leaves them alone, but says how prominent marks
   are: Map Theme makes them all bolder or fainter.
+
+  ![Map Settings' Room properties: Dark, Underwater, Light source and Dangerous, each with its mark.](https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/map-settings-properties.png)
+
 - **Languages.** Choose the language Recast is in under **Application Settings > General > Language**. English (UK)
   is built in; other languages are downloaded when you choose them (so Recast doesn't carry every language) and used
   from the next start. English (US) is the first. Nearly all of Recast's text can be translated: the menus, messages,
   windows, panels and tooltips. Translators: everything to translate is in `lang/`, with a sheet saying what each
   piece of text is and where it's shown.
+
+  ![The Language setting in Application Settings.](https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/language.png)
 
 ### Changed
 

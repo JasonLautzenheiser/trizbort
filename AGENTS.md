@@ -34,6 +34,25 @@ legacy app: leave it alone. At release time `[Unreleased]` becomes
 the version heading (e.g. `## [0.12.0-beta] - 2026-11-20`); the release workflow uses that section
 as the release notes. Legacy (WinForms) changes go in [`legacy/changelog.md`](legacy/changelog.md).
 
+## How Lee works (pull requests, merging, releases)
+
+- **One branch and pull request per piece of work**, from `master`, squash-merged. Commit and push as you go: don't
+  sit on unpushed work. The changelog, the user guide (with its pictures), What's new and `agent-docs` change in the
+  **same** PR as the code: no separate docs PRs. Updating the docs needs no extra approval.
+- **Merge only when Lee says so** (a "merge it", "release it", "yes please" to an offer to merge). Wait for the tests
+  to pass on all three platforms first. Delete merged branches and worktrees afterwards.
+- **Never force-push or rewrite pushed commits.**
+- **Changelog and guide** describe what a user of a release sees. A change made and then reverted before a release
+  isn't mentioned, and a fix to a feature that hasn't been released yet is part of that feature, not a "Fixed" line.
+- **Releases** (when Lee asks): a `release/X.Y.Z-beta` PR that sets `<Version>` in `Trizbort.Avalonia.csproj`, turns
+  `## [Unreleased]` into `## [X.Y.Z-beta] - <date>`, moves What's new's "Coming next" under the version, updates the
+  tag in `README.md` and redraws the pictures (commit only the ones that really changed: `backgrounds`, `directions`
+  and `guessed-exits` change by noise every run). Merge it, then tag `recast-vX.Y.Z-beta` on that commit and push the
+  tag: the workflow does the rest (see `agent-docs/09-build-test-and-dotnet8-port.md`, Release process). A version
+  whose release never published isn't reused: bump the patch number and say so in the changelog.
+- **Pictures in What's new and the changelog**: see above.
+- Leave `legacy/Docs` alone.
+
 ## Quick facts
 - The Avalonia app is **Trizbort: Recast** ("Recast" for short; and file names keep `TrizbortRecast` / `trizbort-recast` / `Trizbort Recast.app` as colons aren't allowed in file names); the WinForms app in `legacy/` is "Trizbort" / the reference. See decision D5 in `agent-docs/plans/avalonia-parity/decisions.md`.
 - Projects:

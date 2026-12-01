@@ -10,7 +10,7 @@
 		     the assembly name, Trizbort.Avalonia (Lee, 1 Dec 2026) -->
 		<AssemblyTitle>Trizbort: Recast</AssemblyTitle>
 		<Product>Trizbort: Recast</Product>
-		<Version>0.17.1-beta</Version>
+		<Version>0.17.2-beta</Version>
 		<Description>Trizbort: Recast, a cross-platform rebuild of the Trizbort interactive fiction map editor.</Description>
 		<Company>Lee Oades</Company>
 		<Authors>Lee Oades</Authors>

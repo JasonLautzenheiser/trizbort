@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -93,7 +94,7 @@ public partial class MapLabelPropertiesViewModel : ViewModelBase
             var line = (Text ?? string.Empty).Replace("\r", "").Split('\n')
                 .Select(l => l.Trim().TrimStart('#', '-', '*', '>', ' ').Replace("**", "").Trim())
                 .FirstOrDefault(l => l.Length > 0);
-            return line ?? "A label in this style";
+            return line ?? Strings.Get("labelProperties.aLabelInThisStyle", "A label in this style");
         }
     }
 
@@ -371,7 +372,7 @@ public sealed partial class LabelStyleOption(string id, string name, int depth) 
 
     /// <summary>The text to preview it with.</summary>
     [ObservableProperty]
-    private string _sample = "A label in this style";
+    private string _sample = Strings.Get("labelProperties.aLabelInThisStyle", "A label in this style");
 
     public string Id { get; } = id;
 

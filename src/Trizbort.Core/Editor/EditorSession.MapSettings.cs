@@ -12,12 +12,10 @@ public sealed partial class EditorSession
   /// </summary>
   public async Task<bool> RestoreDefaultMapSettingsAsync()
   {
-    var yes = await Prompts.ConfirmAsync(
-      "Restore default settings?\n\nThis will revert any changes to settings in this project.",
-      "Restore Default Settings");
+    var yes = await Prompts.ConfirmAsync(new UiText("mapSettings.restoreDefaults"), new UiText("mapSettings.restoreDefaultsTitle"));
     if (!yes) return false;
 
-    Execute("Restore default map settings", () => Settings.Reset());
+    Execute(new UiText("undo.restoreDefaultMapSettings"), () => Settings.Reset());
     return true;
   }
 }

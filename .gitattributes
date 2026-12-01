@@ -1,0 +1,3 @@
+
+# the language files: the same on every computer (context.csv has line breaks inside its fields)
+lang/* text eol=lf

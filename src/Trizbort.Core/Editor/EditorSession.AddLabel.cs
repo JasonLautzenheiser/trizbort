@@ -18,7 +18,7 @@ public sealed partial class EditorSession
     var point = centre ?? Viewport.Origin;
     label.Position = Settings.Snap(new Vector(point.X - label.Size.X / 2, point.Y - label.Size.Y / 2));
 
-    var transaction = BeginTransaction("Add label", new Element[] { label });
+    var transaction = BeginTransaction(new UiText("undo.addLabel"), new Element[] { label });
     try
     {
       Project.Elements.Add(label);
@@ -38,7 +38,7 @@ public sealed partial class EditorSession
     // held open while it is; what it changes is a step of its own
     if (openProperties) await Prompts.EditElementAsync(label);
     RaiseChanged(EditorChange.Model);
-    PostStatusMessage("Added label");
+    PostStatusMessage(new UiText("status.addedLabel"));
     return label;
   }
 }

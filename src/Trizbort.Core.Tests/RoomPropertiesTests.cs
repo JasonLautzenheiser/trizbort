@@ -144,7 +144,7 @@ public class RoomPropertiesTests
     Settings.MarkProminence.ShouldBe(Settings.MaxMarkProminence);
     var tooBold = MapTheme.Capture("Too bold");
     tooBold.MarkProminence = 9;
-    Should.Throw<InvalidDataException>(() => tooBold.Validate());
+    Should.Throw<UiTextException>(() => tooBold.Validate());
   }
 
   [Test]

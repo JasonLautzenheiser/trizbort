@@ -15,6 +15,8 @@ There are two kinds of settings:
 
 **General:**
 
+- **Language**: the language Recast is in. English (UK) is built in; choose another, such as English (US), and Recast
+  downloads it (see [Languages](#languages)).
 - **Save images at 100%**: export pictures at full size, whatever the zoom.
 - **Open .trizbort files with Recast** (on by default, Windows and Linux): double-clicking a map opens it in Recast.
   On a Mac, Finder does this once Recast is in Applications.
@@ -40,7 +42,18 @@ many letters of a description).
 - **Apply style to new rooms** makes each new room copy the look of the last room you selected.
 - **Where you are**: the token that marks where you are while automapping: a wooden disc, a brass coin, a pawn, a
   "you are here" sign, painted or pewter figures, or **your own** (a PNG with a transparent background, or an SVG).
-  Untick **Token on the room** to hide it. **Glow round the room** sets the colour of the glow.
+  Untick **Token on the room** to hide it. **Glow around the room** sets the colour of the glow.
+
+### Languages
+
+Recast is written in English (UK), and that's all it comes with. Choose another language under **General > Language**
+and Recast downloads it, a small file for this version of Recast, and uses it from the next time it starts. If you're
+offline, it says so: choose **Try Again** when you're back. Each new version of Recast fetches the language again, in
+the background, so its words match.
+
+So far there's English (UK) and English (US). Nearly all of Recast's text is translated; Map Settings, Map Theme and
+Room Properties stay in English (UK) for now. Want Recast in your language? [Translating Recast](https://github.com/leeoades/trizbort/blob/master/lang/README.md)
+says how.
 
 ### Updates
 

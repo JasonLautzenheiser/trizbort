@@ -109,7 +109,7 @@ public class LabelStylesTests
         editor.Shape = RoomShape.Ellipse;
         editor.ShapeFrom.ShouldBeEmpty();
 
-        editor.ResetCommand.Execute("shape");
+        editor.ResetCommand.Execute(UiText.Plain("shape"));
         editor.Shape.ShouldBe(RoomShape.SquareCorners);
         editor.ShapeFrom.ShouldNotBeEmpty();
     }
@@ -345,7 +345,7 @@ public class LabelStylesTests
         editor.AlignFrom.ShouldBeEmpty();
         editor.Look!.VerticalAlign.ShouldBe(LabelVerticalAlign.Top);
 
-        editor.ResetCommand.Execute("align");
+        editor.ResetCommand.Execute(UiText.Plain("align"));
         editor.Align.ShouldBe(LabelAlign.Usual);
         editor.VerticalAlign.ShouldBe(LabelVerticalAlign.Top);
     }

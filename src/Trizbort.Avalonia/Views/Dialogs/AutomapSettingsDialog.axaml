@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         x:Class="Trizbort.Avalonia.Views.Dialogs.AutomapSettingsDialog"
@@ -19,53 +20,53 @@
                 <!-- Transcript File Selection (not while automap runs) -->
                 <StackPanel Spacing="4" IsVisible="{Binding IsStarting}">
                     <Grid ColumnDefinitions="Auto,12,*,8,Auto">
-                        <Label Grid.Column="0" Classes="field-label" Content="_Transcript File:" Target="{Binding #FileNameBox}" />
-                        <TextBox Grid.Column="2" x:Name="FileNameBox" Text="{Binding FileName}" Watermark="Path to transcript file..." />
-                        <Button Grid.Column="4" Classes="dialog-button" Content="_Browse..."
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T automapSettings.transcriptFile}" Target="{Binding #FileNameBox}" />
+                        <TextBox Grid.Column="2" x:Name="FileNameBox" Text="{Binding FileName}" Watermark="{l:T automapSettings.pathToTranscriptFile}" />
+                        <Button Grid.Column="4" Classes="dialog-button" Content="{l:T automapSettings.browse}"
                                 Command="{Binding BrowseTranscriptCommand}"
                                 CommandParameter="{Binding #DialogWindow}" />
                     </Grid>
-                    <TextBlock Classes="error" Text="Choose a transcript file"
+                    <TextBlock Classes="error" Text="{l:T automapSettings.chooseATranscriptFile}"
                                IsVisible="{Binding IsFileNameMissing}" />
                 </StackPanel>
 
                 <!-- Options -->
                 <HeaderedContentControl Classes="group">
                     <HeaderedContentControl.Header>
-                        <Label Content="_Options" Target="{Binding #GuessExitsCheck}" Padding="0" />
+                        <Label Content="{l:T automapSettings.options}" Target="{Binding #GuessExitsCheck}" Padding="0" />
                     </HeaderedContentControl.Header>
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                            <CheckBox x:Name="GuessExitsCheck" Content="_Guess possible exits from a room by reading its initial description."
+                            <CheckBox x:Name="GuessExitsCheck" Content="{l:T automapSettings.guessPossibleExitsFromA}"
                                       IsChecked="{Binding GuessExits}" />
-                            <controls:InfoTip Grid.Column="1" Text="Reads each new room's description for ways out (&quot;To the east...&quot;, &quot;a passage leads north&quot;) and draws them as short stubs from the room, so you can see the ways you haven't tried yet. Going that way replaces the stub with the join." />
+                            <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.readsEachNewRoomsDescription}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                            <CheckBox x:Name="AutoTidyCheck" Content="Tidy the map as you go, so _rooms make space for each other."
+                            <CheckBox x:Name="AutoTidyCheck" Content="{l:T automapSettings.tidyTheMapAsYou}"
                                       IsChecked="{Binding AutoTidy}" />
-                            <controls:InfoTip Grid.Column="1" Text="Rearranges the rooms near you after each move, making space for new rooms. Off: rooms stay where automap first puts them, and you tidy by hand (Tidy Map...)." />
+                            <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.rearrangesTheRoomsNearYou}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" IsVisible="{Binding IsStarting}">
-                            <CheckBox Content="_Start processing from the end of the transcript file."
+                            <CheckBox Content="{l:T automapSettings.startProcessingFromTheEnd}"
                                       IsChecked="{Binding ContinueTranscript}" />
-                            <controls:InfoTip Grid.Column="1" Text="Skips what's already in the transcript, and maps only what you play from now on: for a transcript you've mapped before, carrying on where you left off." />
+                            <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.skipsWhatsAlreadyInThe}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" IsVisible="{Binding IsStarting}">
-                            <CheckBox Content="_Play the transcript a move at a time, starting paused."
+                            <CheckBox Content="{l:T automapSettings.playTheTranscriptAMove}"
                                       IsChecked="{Binding MoveByMove}" />
-                            <controls:InfoTip Grid.Column="1" Text="Starts paused. Step through with Next Move and Previous Move on the automap panel, or Play to the End: good for checking a transcript you already have, a room at a time." />
+                            <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.startsPausedStepThroughWith}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                            <CheckBox x:Name="TwoWayCheck" Content="Assume _joins go both ways."
+                            <CheckBox x:Name="TwoWayCheck" Content="{l:T automapSettings.assumeJoinsGoBothWays}"
                                       IsChecked="{Binding AssumeTwoWayConnections}" />
-                            <controls:InfoTip Grid.Column="1" Text="Going north from one room to another, automap also maps south as the way back, before you've tried it. If the way back turns out to lead somewhere else, automap moves it. Off: a join goes one way until you've gone back along it, which suits mazes and twisty passages." />
+                            <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.goingNorthFromOneRoom}" />
                         </Grid>
 
-                        <CheckBox Content="Single step through the transcript with F11 (debug)."
+                        <CheckBox Content="{l:T automapSettings.singleStepThroughTheTranscript}"
                                   IsVisible="{Binding ShowSingleStep}"
                                   IsChecked="{Binding SingleStep}" />
                     </StackPanel>
@@ -74,27 +75,27 @@
                 <!-- Commands -->
                 <HeaderedContentControl Classes="group">
                     <HeaderedContentControl.Header>
-                        <Label Content="_Commands" Target="{Binding #AddObjectBox}" Padding="0" />
+                        <Label Content="{l:T automapSettings.commands}" Target="{Binding #AddObjectBox}" Padding="0" />
                     </HeaderedContentControl.Header>
                     <StackPanel Spacing="8">
-                        <TextBlock Text="At the in-game prompt:" />
+                        <TextBlock Text="{l:T automapSettings.atTheInGamePrompt}" />
                         <Grid ColumnDefinitions="Auto,6,110,8,*" RowDefinitions="Auto,Auto" RowSpacing="8">
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="&gt;" VerticalAlignment="Center" />
                             <TextBox Grid.Row="0" Grid.Column="2" x:Name="AddObjectBox" Text="{Binding AddObjectCommand}"
-                                     ToolTip.Tip="Command typed in the game to add an object to the map, for example: tb see lamp" />
+                                     ToolTip.Tip="{l:T automapSettings.commandTypedInTheGame}" />
                             <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" Grid.Row="0" Grid.Column="4">
                                 <TextBlock Classes="hint" VerticalAlignment="Center" TextWrapping="Wrap"
-                                           Text="followed by an object name adds it to the map." />
-                                <controls:InfoTip Grid.Column="1" Text="Type this at the game's prompt, then an object's name (tb see brass lantern), to add the object to the room you're in. The game won't understand it, which doesn't matter: automap reads it in the transcript. Automap doesn't follow objects as they're taken and dropped; this is for noting where things are." />
+                                           Text="{l:T automapSettings.followedByAnObjectName}" />
+                                <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.typeThisAtTheGames}" />
                             </Grid>
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="&gt;" VerticalAlignment="Center" />
                             <TextBox Grid.Row="1" Grid.Column="2" x:Name="AddRegionBox" Text="{Binding AddRegionCommand}"
-                                     ToolTip.Tip="Command typed in the game to put the current room in a region, for example: tb region Cellar" />
+                                     ToolTip.Tip="{l:T automapSettings.commandTypedInTheGame2}" />
                             <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" Grid.Row="1" Grid.Column="4">
                                 <TextBlock Classes="hint" VerticalAlignment="Center" TextWrapping="Wrap"
-                                           Text="followed by region name to add room to region." />
-                                <controls:InfoTip Grid.Column="1" Text="Type this at the game's prompt, then a region's name (tb region Cellar), to put the room you're in into that region, made if it's new. Regions group rooms by area, and each can have its own colours (Map Settings, Regions). The game won't understand it, which doesn't matter: automap reads it in the transcript." />
+                                           Text="{l:T automapSettings.followedByRegionNameTo}" />
+                                <controls:InfoTip Grid.Column="1" Text="{l:T automapSettings.typeThisAtTheGames2}" />
                             </Grid>
                         </Grid>
                     </StackPanel>
@@ -105,7 +106,7 @@
         <!-- Start / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
             <Button Classes="dialog-button" x:Name="OkButton" Content="{Binding OkText}" IsDefault="True" IsEnabled="{Binding CanStart}" Click="OnStartClick" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

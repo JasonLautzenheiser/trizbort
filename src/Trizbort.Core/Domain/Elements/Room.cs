@@ -609,7 +609,7 @@ public class Room : Element, ISizeable
     {
       state = new RoomValidationState
       {
-        Message = "There is no description for this room.",
+        Message = new UiText("validation.noDescription"),
         Status = RoomValidationStatus.Invalid,
         Type = ValidationType.RoomDescription
       };
@@ -622,7 +622,7 @@ public class Room : Element, ISizeable
       {
         state = new RoomValidationState
         {
-          Message = "The room name is not unique.",
+          Message = new UiText("validation.nameNotUnique"),
           Status = RoomValidationStatus.Invalid,
           Type = ValidationType.RoomUniqueName
         };
@@ -636,7 +636,7 @@ public class Room : Element, ISizeable
       {
         state = new RoomValidationState
         {
-          Message = "Room has dangling connectors.",
+          Message = new UiText("validation.danglingConnectors"),
           Status = RoomValidationStatus.Invalid,
           Type = ValidationType.RoomDanglingConnection
         };
@@ -648,7 +648,7 @@ public class Room : Element, ISizeable
     {
       state = new RoomValidationState
       {
-        Message = "Room must have a subtitle.",
+        Message = new UiText("validation.noSubtitle"),
         Status = RoomValidationStatus.Invalid,
         Type = ValidationType.RoomSubTitle
       };
@@ -984,10 +984,10 @@ public class Room : Element, ISizeable
     return !Valid() ? Color.Red : Color.LightBlue;
   }
 
-  public override string GetToolTipFooter()
+  public override UiText GetToolTipFooter()
   {
     // Legacy Room.GetToolTipHeader shows the region only when !IsDefaultRegion() (Room.cs:1134, 1563-1566).
-    return IsDefaultRegion() ? string.Empty : Region;
+    return IsDefaultRegion() ? null : UiText.Plain(Region);
   }
 
   private bool IsDefaultRegion()
@@ -995,26 +995,22 @@ public class Room : Element, ISizeable
     return string.IsNullOrEmpty(Region) || Region == Misc.Region.DefaultRegion;
   }
 
-  public override string GetToolTipHeader()
+  public override UiText GetToolTipHeader()
   {
     var marks = (IsDark ? new[] { Setup.RoomProperty.Dark } : Array.Empty<string>()).Concat(_properties).ToList();
-    var text = $"{Name}{(marks.Count > 0 ? $" ({string.Join(", ", marks)})" : string.Empty)}";
-    if (!Valid())
-    {
-      if (text.Length > 0) text += " - ";
-      text += "Room validation issues:";
-    }
-
-    return text;
+    var text = marks.Count > 0 ? new UiText("tooltip.roomProperties", Name, string.Join(", ", marks)) : UiText.Plain(Name);
+    return Valid() ? text : new UiText("tooltip.roomProblems", text);
   }
 
-  public override string GetToolTipText()
+  public override UiText GetToolTipText()
   {
     if (!Valid())
     {
-      return ValidationState.Aggregate(
-        string.Empty,
-        (current, roomValidationState) => current + roomValidationState.Message + Environment.NewLine);
+      // a problem a line
+      UiText problems = null;
+      foreach (var state in ValidationState)
+        problems = problems == null ? state.Message : new UiText("common.twoLines", problems, state.Message);
+      return problems;
     }
 
     var desc = string.Empty;
@@ -1033,12 +1029,13 @@ public class Room : Element, ISizeable
 
     if (ApplicationSettingsController.AppSettings.ShowObjectsInTooltips) objects = $"{Objects}";
 
+    // the room's own words
     if (desc != string.Empty && objects != string.Empty)
-      return $"{desc}\r\n-----\r\n{objects}";
+      return UiText.Plain($"{desc}\r\n-----\r\n{objects}");
     if (desc != string.Empty)
-      return $"{desc}";
-    if (objects != string.Empty) return $"{objects}";
-    return string.Empty;
+      return UiText.Plain(desc);
+    if (objects != string.Empty) return UiText.Plain(objects);
+    return null;
   }
 
 
@@ -1064,7 +1061,7 @@ public class Room : Element, ISizeable
     Load(element, null);
   }
 
-  public void Load(XmlElementReader element, Action<string, string> reportWarning)
+  public void Load(XmlElementReader element, Action<UiText, UiText> reportWarning)
   {
     if (Guid.TryParse(element.Attribute("stableId").Text, out var stableId) && stableId != Guid.Empty)
       StableId = stableId;
@@ -1090,16 +1087,12 @@ public class Room : Element, ISizeable
     ZOrder = element.Attribute("ZOrder").ToInt();
     if (IsStartRoom)
       if (Settings.StartRoomLoaded)
-        reportWarning?.Invoke(
-          $"{Name} is a duplicate start room. You may need to erase \"isStartRoom=YES\" from the XML.",
-          "Duplicate start room warning");
+        reportWarning?.Invoke(new UiText("map.duplicateStartRoom", Name), new UiText("map.duplicateStartRoomTitle"));
       else
         Settings.StartRoomLoaded = true;
     if (IsEndRoom)
       if (Settings.EndRoomLoaded)
-        reportWarning?.Invoke(
-          $"{Name} is a duplicate end room. You may need to erase \"isEndRoom=YES\" from the XML.",
-          "Duplicate end room warning");
+        reportWarning?.Invoke(new UiText("map.duplicateEndRoom", Name), new UiText("map.duplicateEndRoomTitle"));
       else
         Settings.EndRoomLoaded = true;
 

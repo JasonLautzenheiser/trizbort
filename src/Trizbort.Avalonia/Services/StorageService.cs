@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -15,19 +16,19 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
     private readonly IDialogService _dialogService = dialogService;
     private readonly ICommandService? _commandService = commandService;
 
-    private static readonly FilePickerFileType TrizbortFileType = new("Trizbort Map Files (*.trizbort)")
+    private static readonly FilePickerFileType TrizbortFileType = new(Strings.Get("storage.trizbortMapFilesTrizbort", "Trizbort Map Files (*.trizbort)"))
     {
         Patterns = ["*.trizbort"]
     };
 
-    private static readonly FilePickerFileType ThemeFileType = new("Trizbort Theme Files (*.trizbort-theme; *.json)")
+    private static readonly FilePickerFileType ThemeFileType = new(Strings.Get("storage.trizbortThemeFilesTrizbortTheme", "Trizbort Theme Files (*.trizbort-theme; *.json)"))
     {
         Patterns = ["*.trizbort-theme", "*.json"]
     };
 
     // .scr is what Frotz (and other Infocom-era interpreters) call a transcript ("script") file. Upper-case
     // patterns too: Linux file pickers match case-sensitively and DOS-era interpreters write .SCR.
-    private static readonly FilePickerFileType TranscriptFileType = new("Transcripts (*.txt; *.scr; *.log)")
+    private static readonly FilePickerFileType TranscriptFileType = new(Strings.Get("storage.transcriptsTxtScrLog", "Transcripts (*.txt; *.scr; *.log)"))
     {
         Patterns = ["*.txt", "*.scr", "*.log", "*.TXT", "*.SCR", "*.LOG"]
     };
@@ -81,7 +82,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Trizbort Map",
+            Title = Strings.Get("storage.openTrizbortMap", "Open Trizbort Map"),
             AllowMultiple = false,
             SuggestedStartLocation = await GetProjectStartFolderAsync(topLevel),
             FileTypeFilter = [TrizbortFileType, FilePickerFileTypes.All]
@@ -105,16 +106,16 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Open Map Failed",
-                $"Unable to load map file '{Path.GetFileName(filePath)}'. The file format may be invalid or corrupt.");
+                Strings.Get("storage.openMapFailed", "Open Map Failed"),
+                Strings.Text("storage.unableToLoadMapFile", "Unable to load map file '{0}'. The file format may be invalid or corrupt.", Path.GetFileName(filePath)));
             return false;
         }
         catch (Exception ex)
         {
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Open Map Error",
-                $"Error opening map file '{Path.GetFileName(filePath)}':\n{ex.Message}");
+                Strings.Get("storage.openMapError", "Open Map Error"),
+                Strings.Text("storage.errorOpeningMapFile", "Error opening map file '{0}':\n{1}", Path.GetFileName(filePath), ex.Message));
             return false;
         }
     }
@@ -136,16 +137,16 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Open Map Failed",
-                $"Unable to load map file '{Path.GetFileName(path)}'. The file format may be invalid or corrupt.");
+                Strings.Get("storage.openMapFailed", "Open Map Failed"),
+                Strings.Text("storage.unableToLoadMapFile", "Unable to load map file '{0}'. The file format may be invalid or corrupt.", Path.GetFileName(path)));
             return false;
         }
         catch (Exception ex)
         {
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Open Map Error",
-                $"Error opening map file '{Path.GetFileName(path)}':\n{ex.Message}");
+                Strings.Get("storage.openMapError", "Open Map Error"),
+                Strings.Text("storage.errorOpeningMapFile", "Error opening map file '{0}':\n{1}", Path.GetFileName(path), ex.Message));
             return false;
         }
     }
@@ -164,12 +165,12 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         if (saveAs || string.IsNullOrEmpty(filePath) || RecentFiles.IsUrl(filePath))
         {
             var suggestedName = string.IsNullOrEmpty(currentProject.FileName)
-                ? (string.IsNullOrEmpty(currentProject.Title) ? "Untitled" : currentProject.Title)
+                ? (string.IsNullOrEmpty(currentProject.Title) ? Strings.Get("storage.untitled", "Untitled") : currentProject.Title)
                 : Path.GetFileNameWithoutExtension(currentProject.FileName);
 
             var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Save Trizbort Map",
+                Title = Strings.Get("storage.saveTrizbortMap", "Save Trizbort Map"),
                 DefaultExtension = "trizbort",
                 SuggestedFileName = suggestedName,
                 SuggestedStartLocation = await GetProjectStartFolderAsync(topLevel),
@@ -192,8 +193,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         {
             var replace = await _dialogService.ShowConfirmationAsync(
                 GetWindow(topLevel),
-                "Confirm Overwrite",
-                $"'{Path.GetFileName(filePath)}' already exists. Replace it?");
+                Strings.Get("storage.confirmOverwrite", "Confirm Overwrite"),
+                Strings.Text("storage.alreadyExistsReplaceIt", "'{0}' already exists. Replace it?", Path.GetFileName(filePath)));
             if (!replace) return false;
         }
 
@@ -210,8 +211,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             currentProject.FileName = originalFileName;
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Save Map Failed",
-                $"Failed to save map to '{Path.GetFileName(filePath)}'.");
+                Strings.Get("storage.saveMapFailed", "Save Map Failed"),
+                Strings.Text("storage.failedToSaveMapTo", "Failed to save map to '{0}'.", Path.GetFileName(filePath)));
             return false;
         }
         catch (Exception ex)
@@ -219,8 +220,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             currentProject.FileName = originalFileName;
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Save Map Error",
-                $"Error saving map to '{Path.GetFileName(filePath)}':\n{ex.Message}");
+                Strings.Get("storage.saveMapError", "Save Map Error"),
+                Strings.Text("storage.errorSavingMapTo", "Error saving map to '{0}':\n{1}", Path.GetFileName(filePath), ex.Message));
             return false;
         }
     }
@@ -241,7 +242,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         foreach (var filter in scopedExporter.FileDialogFilters)
         {
             var ext = filter.Value.StartsWith('.') ? $"*{filter.Value}" : $"*.{filter.Value}";
-            var fileType = new FilePickerFileType(filter.Key)
+            var fileType = new FilePickerFileType(Strings.Format(filter.Key))
             {
                 Patterns = [ext]
             };
@@ -334,8 +335,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             {
                 var replace = await _dialogService.ShowConfirmationAsync(
                     owner,
-                    "Confirm Overwrite",
-                    $"'{Path.GetFileName(exportPath)}' already exists. Replace it?");
+                    Strings.Get("storage.confirmOverwrite", "Confirm Overwrite"),
+                    Strings.Text("storage.alreadyExistsReplaceIt", "'{0}' already exists. Replace it?", Path.GetFileName(exportPath)));
                 if (!replace) return false;
             }
 
@@ -345,8 +346,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         {
             await _dialogService.ShowMessageAsync(
                 owner,
-                "Export Error",
-                $"Error exporting code to '{Path.GetFileName(exportPath)}':\n{ex.Message}");
+                Strings.Get("storage.exportError", "Export Error"),
+                Strings.Text("storage.errorExportingCodeTo", "Error exporting code to '{0}':\n{1}", Path.GetFileName(exportPath), ex.Message));
             return false;
         }
 
@@ -428,8 +429,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         {
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Export Image",
-                "Cannot export an empty map.");
+                Strings.Get("storage.exportImage", "Export Image"),
+                Strings.Get("storage.cannotExportAnEmptyMap", "Cannot export an empty map."));
             return false;
         }
 
@@ -470,7 +471,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export Image",
+            Title = Strings.Get("storage.exportImage", "Export Image"),
             DefaultExtension = ImageFormats.Extension(defaultFormat).TrimStart('.'),
             SuggestedFileName = suggestedName,
             SuggestedStartLocation = startFolder,
@@ -489,8 +490,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             {
                 var replace = await _dialogService.ShowConfirmationAsync(
                     GetWindow(topLevel),
-                    "Confirm Overwrite",
-                    $"'{Path.GetFileName(exportPath)}' already exists. Replace it?");
+                    Strings.Get("storage.confirmOverwrite", "Confirm Overwrite"),
+                    Strings.Text("storage.alreadyExistsReplaceIt", "'{0}' already exists. Replace it?", Path.GetFileName(exportPath)));
                 if (!replace) return false;
             }
 
@@ -506,8 +507,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             {
                 await _dialogService.ShowMessageAsync(
                     GetWindow(topLevel),
-                    "Export Image",
-                    "Cannot export an empty map.");
+                    Strings.Get("storage.exportImage", "Export Image"),
+                    Strings.Get("storage.cannotExportAnEmptyMap", "Cannot export an empty map."));
                 return false;
             }
 
@@ -528,7 +529,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
             if (plan.Message != null)
             {
-                await _dialogService.ShowMessageAsync(GetWindow(topLevel), "Export Image", plan.Message);
+                await _dialogService.ShowMessageAsync(GetWindow(topLevel), Strings.Get("storage.exportImage", "Export Image"), plan.Message);
             }
             return true;
         }
@@ -536,8 +537,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         {
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Export Error",
-                $"Error exporting image to '{Path.GetFileName(exportPath)}':\n{ex.Message}");
+                Strings.Get("storage.exportError", "Export Error"),
+                Strings.Text("storage.errorExportingImageTo", "Error exporting image to '{0}':\n{1}", Path.GetFileName(exportPath), ex.Message));
             return false;
         }
     }
@@ -550,7 +551,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         var currentProject = Project.Current;
         if (currentProject == null || currentProject.Elements.Count == 0)
         {
-            await _dialogService.ShowMessageAsync(GetWindow(topLevel), "Export PDF", "Cannot export an empty map.");
+            await _dialogService.ShowMessageAsync(GetWindow(topLevel), Strings.Get("storage.exportPdf", "Export PDF"), Strings.Get("storage.cannotExportAnEmptyMap", "Cannot export an empty map."));
             return false;
         }
 
@@ -575,10 +576,10 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             }
         }
 
-        var pdfType = new FilePickerFileType("PDF Files (*.pdf)") { Patterns = ["*.pdf"] };
+        var pdfType = new FilePickerFileType(Strings.Get("storage.pdfFilesPdf", "PDF Files (*.pdf)")) { Patterns = ["*.pdf"] };
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export PDF",
+            Title = Strings.Get("storage.exportPdf", "Export PDF"),
             DefaultExtension = "pdf",
             SuggestedFileName = suggestedName,
             SuggestedStartLocation = startFolder,
@@ -598,8 +599,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
             {
                 var replace = await _dialogService.ShowConfirmationAsync(
                     GetWindow(topLevel),
-                    "Confirm Overwrite",
-                    $"'{Path.GetFileName(exportPath)}' already exists. Replace it?");
+                    Strings.Get("storage.confirmOverwrite", "Confirm Overwrite"),
+                    Strings.Text("storage.alreadyExistsReplaceIt", "'{0}' already exists. Replace it?", Path.GetFileName(exportPath)));
                 if (!replace) return false;
             }
 
@@ -621,8 +622,8 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
         {
             await _dialogService.ShowMessageAsync(
                 GetWindow(topLevel),
-                "Export Error",
-                $"Error exporting PDF to '{Path.GetFileName(exportPath)}':\n{ex.Message}");
+                Strings.Get("storage.exportError", "Export Error"),
+                Strings.Text("storage.errorExportingPdfTo", "Error exporting PDF to '{0}':\n{1}", Path.GetFileName(exportPath), ex.Message));
             return false;
         }
     }
@@ -652,9 +653,9 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
     {
         return format switch
         {
-            ImageFormat.Jpeg => new FilePickerFileType("JPEG Image (*.jpg; *.jpeg)") { Patterns = ["*.jpg", "*.jpeg"] },
-            ImageFormat.Bmp => new FilePickerFileType("BMP Image (*.bmp)") { Patterns = ["*.bmp"] },
-            _ => new FilePickerFileType("PNG Image (*.png)") { Patterns = ["*.png"] }
+            ImageFormat.Jpeg => new FilePickerFileType(Strings.Get("storage.jpegImageJpgJpeg", "JPEG Image (*.jpg; *.jpeg)")) { Patterns = ["*.jpg", "*.jpeg"] },
+            ImageFormat.Bmp => new FilePickerFileType(Strings.Get("storage.bmpImageBmp", "BMP Image (*.bmp)")) { Patterns = ["*.bmp"] },
+            _ => new FilePickerFileType(Strings.Get("storage.pngImagePng", "PNG Image (*.png)")) { Patterns = ["*.png"] }
         };
     }
 
@@ -664,7 +665,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Import Trizbort Theme",
+            Title = Strings.Get("storage.importTrizbortTheme", "Import Trizbort Theme"),
             AllowMultiple = false,
             FileTypeFilter = [ThemeFileType, FilePickerFileTypes.All]
         });
@@ -678,7 +679,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export Trizbort Theme",
+            Title = Strings.Get("storage.exportTrizbortTheme", "Export Trizbort Theme"),
             DefaultExtension = "trizbort-theme",
             SuggestedFileName = suggestedName,
             ShowOverwritePrompt = true,
@@ -713,7 +714,7 @@ public class StorageService(IDialogService dialogService, ICommandService? comma
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Transcript",
+            Title = Strings.Get("storage.openTranscript", "Open Transcript"),
             AllowMultiple = false,
             SuggestedStartLocation = suggestedFolder,
             FileTypeFilter = [TranscriptFileType, FilePickerFileTypes.All]

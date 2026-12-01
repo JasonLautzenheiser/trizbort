@@ -44,6 +44,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- the built-in English (UK) text and the list of languages; other languages are downloaded (lang/README.md) -->
+		<EmbeddedResource Include="..\..\lang\en-GB.json" LogicalName="Trizbort.lang.en-GB.json" />
+		<EmbeddedResource Include="..\..\lang\languages.json" LogicalName="Trizbort.lang.languages.json" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<InternalsVisibleTo Include="Trizbort.Avalonia.Tests" />
 	</ItemGroup>
 

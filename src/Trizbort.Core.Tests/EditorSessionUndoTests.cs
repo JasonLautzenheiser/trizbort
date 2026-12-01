@@ -64,7 +64,7 @@ public class EditorSessionUndoTests
     _session.AddRoom(new Vector(0, 0));
     var undo = Trizbort.Editor.Commands.CommandCatalogue.CreateDefault().Find("edit.undo");
 
-    using (_session.BeginTransaction("Automap: Garden"))
+    using (_session.BeginTransaction(UiText.Plain("Automap: Garden")))
     {
       _session.Undo.IsRecording.ShouldBeTrue();
       undo.CanExecute(_session).ShouldBeFalse();
@@ -84,7 +84,7 @@ public class EditorSessionUndoTests
   {
     _session.AddRoom(new Vector(0, 0));
 
-    _session.Undo.UndoTitle.ShouldBe("Add room");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Add room");
     RoomCount().ShouldBe(1);
 
     _session.PerformUndo();
@@ -99,13 +99,13 @@ public class EditorSessionUndoTests
   {
     var a = _session.AddRoom(new Vector(0, 0));
     var b = _session.AddRoom(new Vector(300, 0));
-    _session.Execute("Connect", () => Connect(a, b));
+    _session.Execute(UiText.Plain("Connect"), () => Connect(a, b));
     var undoDepthMarker = _session.Undo.UndoTitle;
-    undoDepthMarker.ShouldBe("Connect");
+    undoDepthMarker.InWords().ShouldBe("Connect");
 
     _session.Select(a, false, false);
     _session.DeleteSelected();
-    _session.Undo.UndoTitle.ShouldBe("Delete");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Delete");
     RoomCount().ShouldBe(1);
     Project.Current.Elements.OfType<Connection>().ShouldBeEmpty();
 
@@ -120,7 +120,7 @@ public class EditorSessionUndoTests
   {
     var a = _session.AddRoom(new Vector(0, 0));
     var b = _session.AddRoom(new Vector(300, 0));
-    _session.Execute("Connect", () => Connect(a, b));
+    _session.Execute(UiText.Plain("Connect"), () => Connect(a, b));
     _session.SelectAll();
     var json = _session.CopySelected();
     var countBefore = Project.Current.Elements.Count;
@@ -128,12 +128,12 @@ public class EditorSessionUndoTests
     _session.Paste(json, new Vector(1000, 1000));
 
     Project.Current.Elements.Count.ShouldBeGreaterThan(countBefore);
-    _session.Undo.UndoTitle.ShouldBe("Paste");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Paste");
 
     _session.PerformUndo();
 
     Project.Current.Elements.Count.ShouldBe(countBefore);
-    _session.Undo.UndoTitle.ShouldBe("Connect");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Connect");
   }
 
   [Test]
@@ -144,7 +144,7 @@ public class EditorSessionUndoTests
 
     _session.CutSelected();
 
-    _session.Undo.UndoTitle.ShouldBe("Cut");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Cut");
     RoomCount().ShouldBe(0);
     _session.PerformUndo();
     RoomCount().ShouldBe(1);
@@ -159,7 +159,7 @@ public class EditorSessionUndoTests
 
     _session.NudgeSelected(new Vector(10, 20));
 
-    _session.Undo.UndoTitle.ShouldBe("Move");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Move");
     room.Position.ShouldBe(start + new Vector(10, 20));
 
     _session.PerformUndo();
@@ -177,7 +177,7 @@ public class EditorSessionUndoTests
     _session.Undo.Clear();
 
     _session.ResizeSelected(new Vector(grid, 0));
-    _session.Undo.UndoTitle.ShouldBe("Resize");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Resize");
     room.Width.ShouldBe(grid * 5, 0.01f);
 
     // Shrinking below one grid cell leaves the size alone and records nothing.
@@ -194,16 +194,16 @@ public class EditorSessionUndoTests
   {
     var room = _session.AddRoom(new Vector(0, 0));
 
-    _session.Apply("Edit room", room, () =>
+    _session.Apply(UiText.Plain("Edit room"), room, () =>
     {
       room.Name = "Kitchen";
       room.Position = new Vector(64, 64);
     });
 
-    _session.Undo.UndoTitle.ShouldBe("Edit room");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Edit room");
     _session.PerformUndo();
     Project.Current.Elements.OfType<Room>().Single().Name.ShouldNotBe("Kitchen");
-    _session.Undo.UndoTitle.ShouldBe("Add room");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Add room");
   }
 
   [Test]
@@ -212,7 +212,7 @@ public class EditorSessionUndoTests
     var room = _session.AddRoom(new Vector(0, 0));
     _session.Undo.Clear();
 
-    _session.Apply("Edit room", room, () => room.Name = room.Name);
+    _session.Apply(UiText.Plain("Edit room"), room, () => room.Name = room.Name);
 
     _session.Undo.CanUndo.ShouldBeFalse();
     _session.Undo.IsDirty.ShouldBeFalse();
@@ -222,7 +222,7 @@ public class EditorSessionUndoTests
   public void AutomapBatch_OneStep()
   {
     var canvas = new AutomapCanvas();
-    using (_session.BeginTransaction("Automap"))
+    using (_session.BeginTransaction(UiText.Plain("Automap")))
     {
       var first = canvas.CreateRoom(null, "First");
       var second = canvas.CreateRoom(first, "Second");
@@ -268,7 +268,7 @@ public class EditorSessionUndoTests
     var raised = 0;
     _session.Undo.Changed += (_, _) => raised++;
 
-    using (_session.BeginTransaction("Nothing"))
+    using (_session.BeginTransaction(UiText.Plain("Nothing")))
     {
       _session.Undo.IsRecording.ShouldBeTrue();
     }

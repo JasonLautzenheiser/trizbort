@@ -69,9 +69,9 @@ public class RoomBadgeTests
 
     var onSign = TooltipModel.Create(room, sign.Centre);
     onSign.ShouldNotBeNull();
-    onSign.Title.ShouldBe("Don't automap from here");
-    onSign.Body.ShouldContain("Automap maps nothing");
+    onSign.Title.InWords().ShouldBe("Don't automap from here");
+    onSign.Body.InWords().ShouldContain("Automap maps nothing");
 
-    TooltipModel.Create(room, room.InnerBounds.Center)?.Title.ShouldBe("Hedge Maze");
+    TooltipModel.Create(room, room.InnerBounds.Center)?.Title.InWords().ShouldBe("Hedge Maze");
   }
 }

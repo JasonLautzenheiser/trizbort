@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,9 +22,9 @@ public partial class RoomsPropertiesViewModel : ViewModelBase
     public int Count { get; private set; }
 
     /// <summary>Where the room dialog has its name: how many rooms.</summary>
-    public string CountText => $"{Count} rooms selected";
+    public string CountText => Strings.Text("roomsProperties.roomsSelected", "{0} rooms selected", Count);
 
-    public string Heading => "Anything shown as mixed stays as each room has it unless you change it.";
+    public string Heading => Strings.Get("roomsProperties.anythingShownAsMixedStays", "Anything shown as mixed stays as each room has it unless you change it.");
 
     /// <summary>The same tabs as one room's dialog, opening on the one last used there (Lee, 25 Nov 2026).</summary>
     [ObservableProperty] private int _selectedTabIndex;
@@ -46,10 +47,10 @@ public partial class RoomsPropertiesViewModel : ViewModelBase
     public bool CanResetObjectLists => !ResetObjectLists && _placedObjectLists > 0;
 
     public string ObjectListText => ResetObjectLists || _placedObjectLists == 0
-        ? "Automatic: at the map's default spot, or out of the way of joins and other rooms."
+        ? Strings.Get("roomsProperties.automaticAtTheMapsDefault", "Automatic: at the map's default spot, or out of the way of joins and other rooms.")
         : _placedObjectLists == Count
-            ? "Placed by hand in each room (drag them on the map to move them)."
-            : $"Placed by hand in {_placedObjectLists} of the rooms; automatic in the rest.";
+            ? Strings.Get("roomsProperties.placedByHandInEach", "Placed by hand in each room (drag them on the map to move them).")
+            : Strings.Text("roomsProperties.placedByHandInOf", "Placed by hand in {0} of the rooms; automatic in the rest.", _placedObjectLists);
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void ResetObjectListPositions() => ResetObjectLists = true;

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -45,7 +46,7 @@ public partial class MapStatisticsWindow : Window
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save Map Statistics",
+            Title = Strings.Get("statsWindow.saveMapStatistics", "Save Map Statistics"),
             DefaultExtension = "txt",
             SuggestedFileName = "map-statistics.txt",
             ShowOverwritePrompt = true,

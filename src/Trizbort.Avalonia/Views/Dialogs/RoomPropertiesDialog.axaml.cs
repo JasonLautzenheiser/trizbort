@@ -87,7 +87,7 @@ public partial class RoomPropertiesDialog : Window
     private async void OnUnlockClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not RoomPropertiesViewModel vm || !vm.IsAutomapLocked) return;
-        if (!await Prompts.ConfirmAsync(RoomPropertiesViewModel.UnlockQuestion, "Unlock automapped room")) return;
+        if (!await Prompts.ConfirmAsync(RoomPropertiesViewModel.UnlockQuestion, new UiText("roomProperties.unlockTitle"))) return;
         vm.Unlock();
         (ReferenceEquals(sender, DescriptionLock) ? (Control)DescriptionBox : NameBox).Focus();
     }

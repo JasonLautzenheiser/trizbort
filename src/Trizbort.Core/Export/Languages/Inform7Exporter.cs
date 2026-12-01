@@ -13,13 +13,13 @@ namespace Trizbort.Export.Languages;
 
 public class Inform7Exporter : CodeExporter
 {
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("Inform 7 Projects", ".inform"),
-    new KeyValuePair<string, string>("Inform 7 Source Files", ".ni"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.inform7Projects"), ".inform"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.inform7SourceFiles"), ".ni"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export Inform 7 Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportInform7SourceCode");
 
   protected override IEnumerable<string> ReservedWords => new[]
     { "object", "objects", "thing", "things", "door", "doors", "is", "are", "in", "on", "and", "outside", "inside" };

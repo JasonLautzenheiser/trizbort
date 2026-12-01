@@ -6,7 +6,7 @@ using Trizbort.Domain.Application;
 namespace Trizbort.Export;
 
 /// <summary>The outcome of one export flag: Error is null on success.</summary>
-public sealed record HeadlessExportResult(string Flag, ExportLanguage Language, string File, string Error);
+public sealed record HeadlessExportResult(string Flag, ExportLanguage Language, string File, UiText Error);
 
 /// <summary>Runs the code export command-line flags (--inform6, --inform7, --tads and so on) without any UI.</summary>
 public static class HeadlessExport
@@ -25,18 +25,18 @@ public static class HeadlessExport
 
     foreach (var (flag, language, file) in Plan(options))
     {
-      string error = null;
+      UiText error = null;
       try
       {
-        if (project == null) throw new InvalidOperationException("No map is loaded.");
+        if (project == null) throw new UiTextException(new UiText("cli.noMap"));
         var directory = Path.GetDirectoryName(Path.GetFullPath(file));
         if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-          throw new DirectoryNotFoundException("Folder not found: " + directory);
+          throw new UiTextException(new UiText("cli.folderNotFound", directory));
         CodeExportService.ExportToFile(language, project, file);
       }
       catch (Exception ex)
       {
-        error = ex.Message;
+        error = UiTextException.Of(ex);
       }
       results.Add(new HeadlessExportResult(flag, language, file, error));
     }

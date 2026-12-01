@@ -102,7 +102,7 @@ public class NewAreaTests : IsolatedProjectTests
     branch.Via.ShouldBe(foyer);
     branch.First.ShouldBe(living);
     branch.Rooms.ShouldBe(new[] { living, dining, study }, ignoreOrder: true);
-    branch.Description.ShouldBe("Living Room and 2 more rooms");
+    branch.Description.InWords().ShouldBe("Living Room and 2 more rooms");
   }
 
   [Test]

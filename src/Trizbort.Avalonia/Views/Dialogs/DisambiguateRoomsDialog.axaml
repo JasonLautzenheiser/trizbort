@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         x:Class="Trizbort.Avalonia.Views.Dialogs.DisambiguateRoomsDialog"
         x:DataType="vm:DisambiguateRoomsViewModel"
-        Title="Disambiguate Rooms"
+        Title="{l:T whichRoom.disambiguateRooms}"
         Width="620" Height="560"
         MinWidth="520" MinHeight="420"
         ShowInTaskbar="False"
@@ -12,15 +13,15 @@
     <Grid RowDefinitions="Auto,12,Auto,4,*,12,Auto,4,2*,12,Auto" Margin="16">
         <TextBlock Grid.Row="0" Text="{Binding IntroText}" TextWrapping="Wrap" />
 
-        <Label Grid.Row="2" Classes="field-label" Content="When the transcript says:" Target="{Binding #ContextBox}" />
+        <Label Grid.Row="2" Classes="field-label" Content="{l:T whichRoom.whenTheTranscriptSays}" Target="{Binding #ContextBox}" />
         <TextBox Grid.Row="4" x:Name="ContextBox" Text="{Binding ContextText, Mode=OneWay}" IsReadOnly="True"
                  AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
                  ScrollViewer.VerticalScrollBarVisibility="Auto" />
 
-        <Label Grid.Row="6" Classes="field-label" Content="Which room does it mean?" />
+        <Label Grid.Row="6" Classes="field-label" Content="{l:T whichRoom.whichRoomDoesItMean}" />
 
         <Grid Grid.Row="8" ColumnDefinitions="*,12,*" RowDefinitions="Auto,4,*">
-            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Room" Target="{Binding #RoomList}" />
+            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T whichRoom.room}" Target="{Binding #RoomList}" />
             <ListBox Grid.Row="2" Grid.Column="0" x:Name="RoomList" ItemsSource="{Binding Choices}"
                      SelectedItem="{Binding Selected}">
                 <ListBox.ItemTemplate>
@@ -48,14 +49,14 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Label Grid.Row="0" Grid.Column="2" Classes="field-label" Content="_Description" Target="{Binding #DescriptionBox}" />
+            <Label Grid.Row="0" Grid.Column="2" Classes="field-label" Content="{l:T whichRoom.description}" Target="{Binding #DescriptionBox}" />
             <Grid Grid.Row="2" Grid.Column="2" RowDefinitions="*,Auto">
                 <TextBox Grid.Row="0" x:Name="DescriptionBox" Text="{Binding SelectedDescription, Mode=OneWay}"
                          IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
                          ScrollViewer.VerticalScrollBarVisibility="Auto" />
                 <!-- the objects side by side as pills, so a room with many (long) ones takes few lines -->
                 <StackPanel Grid.Row="1" Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasSelectedObjects}">
-                    <Label Classes="field-label" Content="Objects" />
+                    <Label Classes="field-label" Content="{l:T whichRoom.objects}" />
                     <ScrollViewer x:Name="ObjectsBox" MaxHeight="92" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding SelectedObjects}">
@@ -83,16 +84,16 @@
         <Grid Grid.Row="10" ColumnDefinitions="*,Auto">
             <StackPanel VerticalAlignment="Center" Spacing="2">
                 <CheckBox x:Name="DontAskAgainBox"
-                          Content="Don't ask again: make a best guess"
+                          Content="{l:T whichRoom.dontAskAgainMakeA}"
                           IsChecked="{Binding DontAskAgain}"
                           ToolTip.Tip="{Binding DontAskAgainTip}" />
                 <TextBlock x:Name="DontAskAgainNote" FontSize="11" Opacity="0.75" TextWrapping="Wrap" Margin="28,0,0,0"
-                           Text="You can turn this back off in Automap Settings (the ⚙ on the automap panel)." />
+                           Text="{l:T whichRoom.youCanTurnThisBack}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Classes="dialog-button" Content="OK" IsDefault="True" Command="{Binding OkCommand}" />
-                <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Command="{Binding CancelCommand}"
-                        ToolTip.Tip="Map nothing for this: automap carries on from the next room it can place" />
+                <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Command="{Binding OkCommand}" />
+                <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Command="{Binding CancelCommand}"
+                        ToolTip.Tip="{l:T whichRoom.mapNothingForThisAutomap}" />
             </StackPanel>
         </Grid>
     </Grid>

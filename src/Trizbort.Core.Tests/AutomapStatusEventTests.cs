@@ -29,7 +29,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
   {
     var parser = new Parser();
     var statuses = new List<string>();
-    parser.StatusChanged += statuses.Add;
+    parser.StatusChanged += s => statuses.Add(s);
 
     await parser.StartCl(
       new AutomapCanvas(null, parser),
@@ -41,7 +41,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
       "Automapping is processing the transcript.",
       "Automapping has completed."
     });
-    parser.Status.ShouldBe(statuses[statuses.Count - 1]);
+    parser.Status.InWords().ShouldBe(statuses[statuses.Count - 1]);
   }
 
   [Test]
@@ -49,7 +49,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
   {
     var parser = new Parser();
     var statuses = new List<string>();
-    parser.StatusChanged += statuses.Add;
+    parser.StatusChanged += s => statuses.Add(s);
 
     var run = parser.Start(new AutomapCanvas(null, parser), SettingsFor(string.Empty));
     parser.Stop();
@@ -66,7 +66,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
   {
     var parser = new Parser();
     var statuses = new List<string>();
-    parser.StatusChanged += statuses.Add;
+    parser.StatusChanged += s => statuses.Add(s);
 
     var run = parser.Start(new AutomapCanvas(null, parser), SettingsFor(string.Empty));
     await Task.Delay(100);
@@ -81,7 +81,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
   {
     var parser = new Parser();
     var statuses = new List<string>();
-    parser.StatusChanged += statuses.Add;
+    parser.StatusChanged += s => statuses.Add(s);
     var settings = SettingsFor("Example Game\n\nFirst Room\nA small room.\n\n>e\n");
     settings.SingleStep = true;
 
@@ -101,7 +101,7 @@ public class AutomapStatusEventTests : IsolatedProjectTests
   {
     var parser = new Parser();
     var statuses = new List<string>();
-    parser.StatusChanged += statuses.Add;
+    parser.StatusChanged += s => statuses.Add(s);
 
     await parser.Start(new AutomapCanvas(null, parser), SettingsFor("x") with { FileName = Files.File("missing.txt") });
 

@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         x:Class="Trizbort.Avalonia.Views.TranscriptWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Transcript"
+        Title="{l:T transcript.transcript}"
         Width="760" Height="580"
         MinWidth="360" MinHeight="240"
         Background="#081208"
@@ -23,23 +24,23 @@
                            TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
                             IsVisible="{Binding IsAutomapActive}">
-                    <Button Content="Current Room"
+                    <Button Content="{l:T transcript.currentRoom}"
                             Command="{Binding GoToAutomapRoomCommand}"
-                            ToolTip.Tip="Select the room automap thinks you're in, and centre the map on it"
+                            ToolTip.Tip="{l:T transcript.selectTheRoomAutomapThinks}"
                             Padding="12,4" FontSize="12" />
-                    <Button Content="Previous Move"
+                    <Button Content="{l:T transcript.previousMove}"
                             Command="{Binding GoBackAutomapCommand}"
-                            ToolTip.Tip="Go back a move in the transcript, leaving the map as it is; Next Move plays it again (F9)"
+                            ToolTip.Tip="{l:T transcript.goBackAMoveIn}"
                             Padding="12,4" FontSize="12" />
-                    <Button Content="Next Move"
+                    <Button Content="{l:T transcript.nextMove}"
                             IsVisible="{Binding IsAutomapMoveByMove}"
                             Command="{Binding PlayNextMoveCommand}"
                             Padding="12,4" FontSize="12" />
-                    <Button Content="Play to End"
+                    <Button Content="{l:T transcript.playToEnd}"
                             IsVisible="{Binding IsAutomapMoveByMove}"
                             Command="{Binding PlayToEndCommand}"
                             Padding="12,4" FontSize="12" />
-                    <Button Content="Pause"
+                    <Button Content="{l:T transcript.pause}"
                             IsVisible="{Binding !IsAutomapMoveByMove}"
                             Command="{Binding PauseAutomapCommand}"
                             Padding="12,4" FontSize="12" />

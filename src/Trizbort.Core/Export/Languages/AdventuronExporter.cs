@@ -14,13 +14,13 @@ public class AdventuronExporter : CodeExporter
   // Adventuron limits headers to 25 characters
   private const int MaximumHeaderLength = 25;
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters =>
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters =>
     new() {
-      new KeyValuePair<string, string>("Adventuron Source Files", ".adv"),
-      new KeyValuePair<string, string>("Text Files", ".txt")
+      new KeyValuePair<UiText, string>(new UiText("export.files.adventuronSourceFiles"), ".adv"),
+      new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
     };
 
-  public override string FileDialogTitle => "Adventuron Source Code (rooms only)";
+  public override UiText FileDialogTitle => new("export.title.adventuronSourceCodeRoomsOnly");
 
   protected override IEnumerable<string> ReservedWords => new[] { "ether", "objects", "inventory", "root", "player" };
 

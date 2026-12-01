@@ -31,7 +31,7 @@ public partial class OpenUrlDialog : Window
     {
         if (!MapUrl.TryParse(UrlText, out var uri, out var error))
         {
-            ErrorText.Text = error;
+            ErrorText.Text = Trizbort.Avalonia.Localisation.Strings.Format(error);
             UrlBox.Focus();
             UrlBox.SelectAll();
             return false;

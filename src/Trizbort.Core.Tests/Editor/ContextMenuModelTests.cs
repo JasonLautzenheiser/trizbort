@@ -60,17 +60,17 @@ public class ContextMenuModelTests
     string Submenu(string id) => _catalogue.Find(id).ContextSubmenu;
     Submenu("edit.properties").ShouldBeNull();
     Submenu("edit.cut").ShouldBeNull();
-    Submenu("room.toggleDark").ShouldBe("Roo_m");
-    Submenu("room.shape.ellipse").ShouldBe("S_hape");
-    Submenu("room.swap.names").ShouldBe("S_wap");
-    Submenu("room.newArea").ShouldBe("Room_s");
-    Submenu("room.toggleAutomapPause").ShouldBe("_Automap");
-    Submenu("automap.imHere").ShouldBe("_Automap");
-    _catalogue.Find("automap.imHere").ContextTitle.ShouldBeNull();
-    Submenu("project.addRoom").ShouldBe("A_dd");
-    _catalogue.Find("project.addRoom").ContextTitle.ShouldBe("_Room");
-    Submenu("connection.reverse").ShouldBe("_Line");
-    Submenu("connection.label.up").ShouldBe("La_bel");
+    Submenu("room.toggleDark").ShouldBe("room");
+    Submenu("room.shape.ellipse").ShouldBe("shape");
+    Submenu("room.swap.names").ShouldBe("swap");
+    Submenu("room.newArea").ShouldBe("rooms");
+    Submenu("room.toggleAutomapPause").ShouldBe("automap");
+    Submenu("automap.imHere").ShouldBe("automap");
+    _catalogue.Find("automap.imHere").ContextTitleKey.ShouldBeNull();
+    Submenu("project.addRoom").ShouldBe("add");
+    _catalogue.Find("project.addRoom").ContextTitleKey.ShouldBe("command.project.addRoom.context");
+    Submenu("connection.reverse").ShouldBe("line");
+    Submenu("connection.label.up").ShouldBe("label");
     Submenu("connection.toggleSplit").ShouldBeNull();
     Ids(ContextTargets.Connection).ShouldContain("connection.bringEnd");
   }
@@ -82,10 +82,10 @@ public class ContextMenuModelTests
     _session.Selection.Set(new Element[] { room });
     var command = _catalogue.Find("room.toggleAutomapPause");
 
-    command.TitleFor(_session).ShouldBe("_Disable Automap on This Room");
+    command.TitleFor(_session).Key.ShouldBe("command.room.toggleAutomapPause");
     command.ExecuteAsync(_session).Wait();
     room.AutomapPause.ShouldBeTrue();
-    command.TitleFor(_session).ShouldBe("_Enable Automap on This Room");
+    command.TitleFor(_session).Key.ShouldBe("command.room.toggleAutomapPause.enable");
   }
 
   [Test]
@@ -149,8 +149,9 @@ public class ContextMenuModelTests
 
     var items = command.DynamicChildren(_session);
     // Lee, 24 Nov 2026: "No Region" rather than NoRegion; and a new region for the rooms, last
-    items.Select(i => i.Title).ShouldBe(new[] { "No Region", "Alpha", "Zebra", "Add New Region..." });
-    items.Where(i => i.IsChecked).Select(i => i.Title).ShouldBe(new[] { "Alpha" });
+    items.Select(i => i.Text).ShouldBe(new[]
+      { new UiText("region.none"), UiText.Plain("Alpha"), UiText.Plain("Zebra"), new UiText("region.addNew") });
+    items.Where(i => i.IsChecked).Select(i => i.Text).ShouldBe(new[] { UiText.Plain("Alpha") });
     var add = items.Last();
     add.IsCheckable.ShouldBeFalse();
     add.SeparatorBefore.ShouldBeTrue();
@@ -164,7 +165,7 @@ public class ContextMenuModelTests
     var b = _session.AddRoom(new Vector(300, 0));
     _session.Selection.Set(new Element[] { a, b });
 
-    var zebra = _catalogue.Find("room.setRegion").DynamicChildren(_session).First(i => i.Title == "Zebra");
+    var zebra = _catalogue.Find("room.setRegion").DynamicChildren(_session).First(i => i.Text == UiText.Plain("Zebra"));
     zebra.Execute(_session);
 
     a.Region.ShouldBe("Zebra");

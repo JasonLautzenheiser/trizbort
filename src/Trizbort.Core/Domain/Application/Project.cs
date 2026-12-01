@@ -11,8 +11,6 @@ namespace Trizbort.Domain.Application;
 
 public class Project : IDisposable
 {
-  public static readonly string FilterString = "Trizbort Map Files|*.trizbort";
-
   public static readonly TrizbortFileWatcher FileWatcher = new();
 
   private static Project _current = new();
@@ -67,7 +65,8 @@ public class Project : IDisposable
   public bool MustHaveSubtitle { get; set; }
   public bool MustHaveUniqueNames { get; set; }
 
-  public string Name => !HasFileName ? "Untitled" : Path.GetFileNameWithoutExtension(FileName);
+  /// <summary>The map's file name without its folder or extension; empty until it's saved (the app says "Untitled").</summary>
+  public string Name => !HasFileName ? string.Empty : Path.GetFileNameWithoutExtension(FileName);
 
   public string Title { get; set; }
 

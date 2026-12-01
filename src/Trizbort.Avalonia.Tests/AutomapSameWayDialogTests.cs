@@ -84,7 +84,7 @@ public class AutomapSameWayDialogTests
         IEditorPrompts prompts = new AvaloniaEditorPrompts(() => null);
         var room = new Room(new Trizbort.Domain.Application.Project()) { Name = "Pantry" };
 
-        var answer = await prompts.ChooseSameWayAsync(room, "east", room, "Kitchen");
+        var answer = await prompts.ChooseSameWayAsync(room, UiText.Plain("east"), room, "Kitchen");
 
         answer.ShouldBe(AutomapSameDirectionResult.SamePlace);
     }

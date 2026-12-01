@@ -50,7 +50,7 @@ public class CodeExportServiceTests : IsolatedProjectTests
   {
     using var exporter = CodeExportService.Create(language);
     exporter.ShouldNotBeNull();
-    CodeExportService.DisplayName(language).ShouldNotBeNullOrEmpty();
+    CodeExportService.DisplayName(language).InWords().ShouldNotBeNullOrEmpty();
     CodeExportService.DefaultExtension(language).ShouldStartWith(".");
   }
 

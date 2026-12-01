@@ -20,10 +20,10 @@ public class AutomapStartStopUxTests
     {
         public bool IsRunning { get; set; }
         public bool SingleStep { get; set; }
-        public string Status { get; set; } = "Automap is not running.";
+        public UiText Status { get; set; } = new("automap.status.notRunning");
         public int Steps { get; private set; }
 
-        public event Action<string>? StatusChanged;
+        public event Action<UiText>? StatusChanged;
         public event Action<Exception>? AutomapFailed;
 
         public void Step() => Steps++;
@@ -40,7 +40,7 @@ public class AutomapStartStopUxTests
         {
         }
 
-        public void RaiseStatus(string status) => StatusChanged?.Invoke(status);
+        public void RaiseStatus(string status) => StatusChanged?.Invoke(UiText.Plain(status));
 
         public void RaiseFailed(Exception exception) => AutomapFailed?.Invoke(exception);
     }

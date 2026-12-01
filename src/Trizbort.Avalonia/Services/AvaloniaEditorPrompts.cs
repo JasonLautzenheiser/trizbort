@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Trizbort.Avalonia.Controls;
@@ -27,7 +28,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
     /// </summary>
     public Task<AutomapSameDirectionResult> ChooseSameWayAsync(
         Room from,
-        string way,
+        UiText way,
         Room existing,
         string newRoomName,
         CancellationToken token = default)
@@ -40,7 +41,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
         return Dispatcher.UIThread.InvokeAsync(() => ShowSameWayAsync(from, way, existing, newRoomName));
     }
 
-    private async Task<AutomapSameDirectionResult> ShowSameWayAsync(Room? from, string way, Room? existing,
+    private async Task<AutomapSameDirectionResult> ShowSameWayAsync(Room? from, UiText way, Room? existing,
         string newRoomName)
     {
         var owner = _getOwner();
@@ -49,7 +50,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
             return AutomapSameDirectionResult.SamePlace;
         }
 
-        var viewModel = new AutomapSameWayViewModel(from?.Name, way, existing?.Name, newRoomName);
+        var viewModel = new AutomapSameWayViewModel(from?.Name, Strings.Format(way), existing?.Name, newRoomName);
         var dialog = new AutomapSameWayDialog { DataContext = viewModel };
         await dialog.ShowDialog(owner);
         return viewModel.Result;
@@ -89,14 +90,14 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
     }
 
     /// <summary>Shows a message box and completes when it is dismissed.</summary>
-    public Task ShowMessageAsync(string title, string message, CancellationToken token = default)
+    public Task ShowMessageAsync(UiText title, UiText message, CancellationToken token = default)
     {
         if (Dispatcher.UIThread.CheckAccess())
         {
-            return ShowMessageCoreAsync(title, message);
+            return ShowMessageCoreAsync(Strings.Format(title), Strings.Format(message));
         }
 
-        return Dispatcher.UIThread.InvokeAsync(() => ShowMessageCoreAsync(title, message));
+        return Dispatcher.UIThread.InvokeAsync(() => ShowMessageCoreAsync(Strings.Format(title), Strings.Format(message)));
     }
 
     private async Task ShowMessageCoreAsync(string title, string message)
@@ -319,7 +320,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
     ///     behind the dialog, zoomed out to show them all; the map can be looked around but not changed meanwhile. The
     ///     view and selection go back as they were afterwards. Without a window, all of them.
     /// </summary>
-    public Task<IReadOnlyList<AreaBranch>> ChooseAreaBranchesAsync(string title, IReadOnlyList<Room> moving,
+    public Task<IReadOnlyList<AreaBranch>> ChooseAreaBranchesAsync(UiText title, IReadOnlyList<Room> moving,
         IReadOnlyList<AreaBranch> branches, CancellationToken token = default)
     {
         return OnUiThreadAsync(async () =>
@@ -327,7 +328,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
             var owner = _getOwner();
             if (owner == null) return branches;
 
-            var viewModel = new AreaBranchesViewModel(title, moving, branches);
+            var viewModel = new AreaBranchesViewModel(Strings.Format(title), moving, branches);
             var dialog = new AreaBranchesDialog { DataContext = viewModel };
             var session = App.Services?.GetService<ICommandService>()?.Session;
             if (session == null)
@@ -428,7 +429,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
     ///     cancels it; the app stays responsive (repaints, the dialog moves) while it runs.
     /// </summary>
     public Task<T> RunWithProgressAsync<T>(
-        string title, string message, int expectedMs, Func<CancellationToken, T> work, CancellationToken token = default)
+        UiText title, UiText message, int expectedMs, Func<CancellationToken, T> work, CancellationToken token = default)
     {
         return OnUiThreadAsync(async () =>
         {
@@ -442,7 +443,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
             }
 
             var dialog = new ProgressDialog();
-            dialog.Configure(title, message, expectedMs);
+            dialog.Configure(Strings.Format(title), Strings.Format(message), expectedMs);
             dialog.Cancelled += (_, _) => cancel.Cancel();
             var shown = dialog.ShowDialog(owner);
             T result;
@@ -483,7 +484,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
         });
     }
 
-    public Task<string?> PromptUrlAsync(string title, string label, CancellationToken token = default)
+    public Task<string?> PromptUrlAsync(UiText title, UiText label, CancellationToken token = default)
     {
         return OnUiThreadAsync(async () =>
         {
@@ -493,28 +494,28 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
                 return null;
             }
 
-            var dialog = new OpenUrlDialog { Title = title };
+            var dialog = new OpenUrlDialog { Title = Strings.Format(title) };
             return await dialog.ShowDialog<string?>(owner);
         });
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
     {
         return OnUiThreadAsync(async () =>
         {
             var service = _dialogService ?? App.Services?.GetService<IDialogService>();
-            return service != null && await service.ShowConfirmationAsync(_getOwner(), title, message);
+            return service != null && await service.ShowConfirmationAsync(_getOwner(), Strings.Format(title), Strings.Format(message));
         });
     }
 
-    public Task ShowTextReportAsync(string title, string text, CancellationToken token = default)
+    public Task ShowTextReportAsync(UiText title, string text, CancellationToken token = default)
     {
         return OnUiThreadAsync<object?>(async () =>
         {
             var owner = _getOwner();
             if (owner != null)
             {
-                var window = new MapStatisticsWindow { Title = title, ReportText = text };
+                var window = new MapStatisticsWindow { Title = Strings.Format(title), ReportText = text };
                 await window.ShowDialog(owner);
             }
 
@@ -522,7 +523,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
         });
     }
 
-    public Task<string?> PickSaveFileAsync(string title, string suggestedPath, string extension, CancellationToken token = default)
+    public Task<string?> PickSaveFileAsync(UiText title, string suggestedPath, string extension, CancellationToken token = default)
     {
         return OnUiThreadAsync(async () =>
         {
@@ -534,13 +535,13 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
 
             var options = new global::Avalonia.Platform.Storage.FilePickerSaveOptions
             {
-                Title = title,
+                Title = Strings.Format(title),
                 DefaultExtension = extension.TrimStart('.'),
                 SuggestedFileName = Path.GetFileName(suggestedPath),
                 ShowOverwritePrompt = true,
                 FileTypeChoices =
                 [
-                    new global::Avalonia.Platform.Storage.FilePickerFileType("Log files") { Patterns = ["*" + extension] },
+                    new global::Avalonia.Platform.Storage.FilePickerFileType(Strings.Get("prompts.logFiles", "Log files")) { Patterns = ["*" + extension] },
                     global::Avalonia.Platform.Storage.FilePickerFileTypes.All
                 ]
             };
@@ -562,14 +563,14 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
         });
     }
 
-    public Task MessageAsync(string message, string title, CancellationToken token = default)
+    public Task MessageAsync(UiText message, UiText title, CancellationToken token = default)
     {
         return OnUiThreadAsync<object?>(async () =>
         {
             var service = _dialogService ?? App.Services?.GetService<IDialogService>();
             if (service != null)
             {
-                await service.ShowMessageAsync(_getOwner(), title, message);
+                await service.ShowMessageAsync(_getOwner(), Strings.Format(title), Strings.Format(message));
             }
 
             return null;
@@ -631,14 +632,14 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
     {
         // shown as people know them ("No Region"); chosen by the name in the file
         var names = regions.ToList();
-        var shown = names.Select(Region.DisplayName).ToList();
+        var shown = names.Select(name => Strings.Format(Region.DisplayName(name))).ToList();
         var at = names.FindIndex(n => string.Equals(n, string.IsNullOrEmpty(current) ? Region.DefaultRegion : current,
             StringComparison.OrdinalIgnoreCase));
         var list = new ListBox { ItemsSource = shown, SelectedIndex = at, MinHeight = 160 };
         var ok = new Button { Content = "_OK", IsDefault = true, MinWidth = 80 };
         var cancel = new Button { Content = "_Cancel", IsCancel = true, MinWidth = 80 };
         // Lee, 24 Nov 2026: a new region for these rooms, made in Map Settings
-        var add = new Button { Content = "_New Region...", Name = "NewRegionButton" };
+        var add = new Button { Content = Strings.Get("prompts.newRegion", "_New Region..."), Name = "NewRegionButton" };
         var buttons = new DockPanel { Children = { add } };
         var right = new StackPanel
         {
@@ -656,7 +657,7 @@ public sealed class AvaloniaEditorPrompts(Func<Window?> getOwner, IDialogService
 
         var dialog = new Window
         {
-            Title = "Change Region",
+            Title = Strings.Get("prompts.changeRegion", "Change Region"),
             Width = 320,
             Height = 320,
             CanResize = false,

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -30,10 +31,10 @@ public partial class MainWindowViewModel : ViewModelBase
     private string _windowTitle = "Untitled - Trizbort";
 
     [ObservableProperty]
-    private string _statusText = "Ready";
+    private string _statusText = Strings.Get("mainWindow.ready", "Ready");
 
     [ObservableProperty]
-    private string _elementCount = "Rooms: 0 | Connections: 0";
+    private string _elementCount = Strings.Get("mainWindow.rooms0Connections0", "Rooms: 0 | Connections: 0");
 
     [ObservableProperty]
     private string _zoomText = "100%";
@@ -54,7 +55,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool IsGameMonitorVisible => IsAutomapActive && IsGameMonitorShown;
 
     [ObservableProperty]
-    private string _automapStatusText = "Automap is not running.";
+    private string _automapStatusText = Strings.Get("mainWindow.automapIsNotRunning", "Automap is not running.");
 
     private Task? _automapTask;
     private object? _currentRunToken;
@@ -231,14 +232,14 @@ public partial class MainWindowViewModel : ViewModelBase
         var room = engine.CurrentRoom;
         var notOnMap = room == null ? engine.RoomNotOnMap : null;
         AutomapRoomName = room?.Name ??
-                          (notOnMap != null ? $"{notOnMap} (not on the map)" : "Somewhere automap doesn't know");
+                          (notOnMap != null ? Strings.Text("mainWindow.notOnTheMap", "{0} (not on the map)", notOnMap) : Strings.Get("mainWindow.somewhereAutomapDoesntKnow", "Somewhere automap doesn't know"));
         if (engine.CanAddCurrentRoom != _canAddAutomapRoom)
         {
             _canAddAutomapRoom = engine.CanAddCurrentRoom;
             OnPropertyChanged(nameof(CanAddAutomapRoom));
             AddAutomapRoomCommand.NotifyCanExecuteChanged();
         }
-        AutomapAssumption = engine.ArrivalAssumption ?? string.Empty;
+        AutomapAssumption = engine.ArrivalAssumption is { } assumption ? Strings.Format(assumption) : string.Empty;
         // directions from where you are follow you as you play
         FollowDirections(room);
         IsAutomapMoveByMove = engine.MoveByMove;
@@ -248,7 +249,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var (played, total) = engine.MoveCount();
         AutomapMoveCount = total == 0
             ? string.Empty
-            : string.Format(System.Globalization.CultureInfo.CurrentCulture, "Move {0:N0} of {1:N0}", played, total);
+            : string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.Get("mainWindow.moveOf", "Move {0:N0} of {1:N0}"), played, total);
         var canGoBack = engine.CanGoBack;
         var hasNext = played < total;
         if (canGoBack != _canGoBackAutomap || hasNext != _hasNextAutomapMove)
@@ -266,37 +267,37 @@ public partial class MainWindowViewModel : ViewModelBase
         IsAutomapGameLive = engine.MoveByMove && engine.GameWentOn;
         IsAutomapAwaitingCommand = engine.MoveByMove && engine.NextCommand != null;
         AutomapTranscriptNote = !engine.MoveByMove
-            ? "Playing: following the game as it goes on."
+            ? Strings.Get("mainWindow.playingFollowingTheGameAs", "Playing: following the game as it goes on.")
             : IsAutomapGameLive
                 ? string.IsNullOrWhiteSpace(engine.NextCommand)
-                    ? "The game has gone on: paused before its next move."
-                    : $"The game has gone on: paused before \"{engine.NextCommand}\"."
+                    ? Strings.Get("mainWindow.theGameHasGoneOn", "The game has gone on: paused before its next move.")
+                    : Strings.Text("mainWindow.theGameHasGoneOn2", "The game has gone on: paused before \"{0}\".", engine.NextCommand)
             : string.IsNullOrWhiteSpace(engine.NextCommand)
-                ? "Paused before the next move."
-                : $"Paused before \"{engine.NextCommand}\".";
+                ? Strings.Get("mainWindow.pausedBeforeTheNextMove", "Paused before the next move.")
+                : Strings.Text("mainWindow.pausedBefore", "Paused before \"{0}\".", engine.NextCommand);
         if (engine.Suspended)
         {
-            AutomapMappingNote = "Tracking only: following where you are, without changing the map.";
+            AutomapMappingNote = Strings.Get("mainWindow.trackingOnlyFollowingWhereYou", "Tracking only: following where you are, without changing the map.");
             AutomapStateBrush = _notMappingBrush;
         }
         else if (notOnMap != null)
         {
-            AutomapMappingNote = $"{notOnMap} isn't on the map: Add Current Room puts it there.";
+            AutomapMappingNote = Strings.Text("mainWindow.isntOnTheMapAdd", "{0} isn't on the map: Add Current Room puts it there.", notOnMap);
             AutomapStateBrush = _notMappingBrush;
         }
         else if (engine.InDark)
         {
-            AutomapMappingNote = "In the dark: the room will be mapped when it can be seen.";
+            AutomapMappingNote = Strings.Get("mainWindow.inTheDarkTheRoom", "In the dark: the room will be mapped when it can be seen.");
             AutomapStateBrush = global::Avalonia.Media.Brushes.Gray;
         }
         else if (room?.AutomapPause == true)
         {
-            AutomapMappingNote = $"Not mapping in {room.Name}: mapping carries on where you come out.";
+            AutomapMappingNote = Strings.Text("mainWindow.notMappingInMappingCarries", "Not mapping in {0}: mapping carries on where you come out.", room.Name);
             AutomapStateBrush = _notMappingBrush;
         }
         else
         {
-            AutomapMappingNote = "Mapping: adding rooms and joins as you go.";
+            AutomapMappingNote = Strings.Get("mainWindow.mappingAddingRoomsAndJoins", "Mapping: adding rooms and joins as you go.");
             AutomapStateBrush = _mappingBrush;
         }
     }
@@ -346,7 +347,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private Trizbort.Domain.Misc.Vector? _lastCursorPosition;
 
     [ObservableProperty]
-    private string _activeTool = "Select";
+    private string _activeTool = Strings.Get("mainWindow.select", "Select");
 
     public ICommandService CommandService => _commandService;
 
@@ -370,7 +371,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (_commandService.Session != null)
         {
-            _commandService.Session.StatusMessagePosted += message => StatusText = message;
+            _commandService.Session.StatusMessagePosted += message => StatusText = Strings.Format(message);
             // status text and failures come from the engine's events, not from polling it
             _commandService.Session.AutomapStatusChanged += OnAutomapStatusChanged;
             _commandService.Session.AutomapFailed += OnAutomapFailed;
@@ -442,7 +443,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _lastCursorPosition = position;
         // "+ 0.0" turns a rounded -0 into 0 so the readout never shows "-0".
         CursorPositionText = position is { } p
-            ? $"X: {Math.Round(p.X) + 0.0:0}, Y: {Math.Round(p.Y) + 0.0:0}"
+            ? Strings.Text("mainWindow.xY", "X: {0:0}, Y: {1:0}", Math.Round(p.X) + 0.0, Math.Round(p.Y) + 0.0)
             : string.Empty;
     }
 
@@ -454,7 +455,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private void OnZoomChanged(object? sender, float zoom)
     {
         ZoomFactor = zoom;
-        ZoomText = $"{(int)Math.Round(zoom * 100)}%";
+        ZoomText = Strings.Text("mainWindow.zoomPercent", "{0}%", (int)Math.Round(zoom * 100));
     }
 
     partial void OnZoomFactorChanged(double value)
@@ -478,7 +479,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var connectionCount = project.Elements.OfType<Connection>().Count();
         var labelCount = project.Elements.OfType<MapLabel>().Count();
 
-        ElementCount = $"Rooms: {roomCount} | Connections: {connectionCount}" + (labelCount > 0 ? $" | Labels: {labelCount}" : "");
+        ElementCount = Strings.Text("mainWindow.roomsConnections", "Rooms: {0} | Connections: {1}", roomCount, connectionCount) + (labelCount > 0 ? Strings.Text("mainWindow.labels", " | Labels: {0}", labelCount) : "");
     }
 
     private void UpdateSelectionState()
@@ -492,15 +493,15 @@ public partial class MainWindowViewModel : ViewModelBase
         if (selected.Count == 1)
         {
             var el = selected[0];
-            StatusText = $"Selected: {el.GetType().Name} '{el.Name}'";
+            StatusText = Strings.Text("mainWindow.selected", "Selected: {0} '{1}'", el.GetType().Name, el.Name);
         }
         else if (selected.Count > 1)
         {
-            StatusText = $"Selected {selected.Count} elements";
+            StatusText = Strings.Text("mainWindow.selectedElements", "Selected {0} elements", selected.Count);
         }
         else
         {
-            StatusText = "Ready";
+            StatusText = Strings.Get("mainWindow.ready", "Ready");
         }
     }
 
@@ -522,7 +523,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var result = await _dialogService.ShowSaveDiscardCancelAsync(
             GetActiveWindow(),
             AppInfo.ProductName,
-            "Save changes to current map before continuing?");
+            Strings.Get("mainWindow.saveChangesToCurrentMap", "Save changes to current map before continuing?"));
 
         return result switch
         {
@@ -543,7 +544,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         _commandService.NewMap();
         UpdateState();
-        StatusText = "New map created";
+        StatusText = Strings.Get("mainWindow.newMapCreated", "New map created");
     }
 
     [RelayCommand]
@@ -558,7 +559,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 StopAutomap();
             }
             UpdateState();
-            StatusText = $"Opened map: {Path.GetFileName(Project.Current.FileName)}";
+            StatusText = Strings.Text("mainWindow.openedMap", "Opened map: {0}", Path.GetFileName(Project.Current.FileName));
         }
     }
 
@@ -573,7 +574,7 @@ public partial class MainWindowViewModel : ViewModelBase
             StopAutomap();
         }
         UpdateState();
-        StatusText = $"Opened map: {Path.GetFileName(path)}";
+        StatusText = Strings.Text("mainWindow.openedMap", "Opened map: {0}", Path.GetFileName(path));
     }
 
     [RelayCommand]
@@ -583,7 +584,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (success)
         {
             UpdateState();
-            StatusText = $"Map saved: {Path.GetFileName(Project.Current.FileName)}";
+            StatusText = Strings.Text("mainWindow.mapSaved", "Map saved: {0}", Path.GetFileName(Project.Current.FileName));
         }
     }
 
@@ -594,7 +595,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (success)
         {
             UpdateState();
-            StatusText = $"Map saved as: {Path.GetFileName(Project.Current.FileName)}";
+            StatusText = Strings.Text("mainWindow.mapSavedAs", "Map saved as: {0}", Path.GetFileName(Project.Current.FileName));
         }
     }
 
@@ -608,11 +609,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         var format = ImageFormats.FromExtension(
             Path.GetExtension(ApplicationSettingsController.AppSettings.LastExportImageFileName), ImageFormat.Png);
-        StatusText = $"Exported map image ({ImageFormats.DisplayName(format)})";
+        StatusText = Strings.Text("mainWindow.exportedMapImage", "Exported map image ({0})", ImageFormats.DisplayName(format));
         if (ApplicationSettingsController.AppSettings.DefaultImageType == ImageFormats.EmfSettingValue && !_emfNoteShown)
         {
             _emfNoteShown = true;
-            StatusText += ". EMF is not supported on this platform; PNG is the default instead.";
+            StatusText += Strings.Get("mainWindow.emfIsNotSupportedOn", ". EMF is not supported on this platform; PNG is the default instead.");
         }
     }
 
@@ -620,63 +621,63 @@ public partial class MainWindowViewModel : ViewModelBase
     public async Task ExportPdfAsync()
     {
         var success = await _storageService.ExportPdfAsync(GetActiveTopLevel());
-        if (success) StatusText = "Exported PDF";
+        if (success) StatusText = Strings.Get("mainWindow.exportedPdf", "Exported PDF");
     }
 
     [RelayCommand]
     public async Task ExportInform7Async()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new Inform7Exporter());
-        if (success) StatusText = "Exported Inform 7 source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedInform7SourceCode", "Exported Inform 7 source code");
     }
 
     [RelayCommand]
     public async Task ExportInform6Async()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new Inform6Exporter());
-        if (success) StatusText = "Exported Inform 6 source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedInform6SourceCode", "Exported Inform 6 source code");
     }
 
     [RelayCommand]
     public async Task ExportTadsAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new TadsExporter());
-        if (success) StatusText = "Exported TADS source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedTadsSourceCode", "Exported TADS source code");
     }
 
     [RelayCommand]
     public async Task ExportHugoAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new HugoExporter());
-        if (success) StatusText = "Exported Hugo source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedHugoSourceCode", "Exported Hugo source code");
     }
 
     [RelayCommand]
     public async Task ExportZilAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new ZilExporter());
-        if (success) StatusText = "Exported ZIL source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedZilSourceCode", "Exported ZIL source code");
     }
 
     [RelayCommand]
     public async Task ExportQuestAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new QuestExporter());
-        if (success) StatusText = "Exported Quest source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedQuestSourceCode", "Exported Quest source code");
     }
 
     [RelayCommand]
     public async Task ExportAlanAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new AlanExporter());
-        if (success) StatusText = "Exported Alan source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedAlanSourceCode", "Exported Alan source code");
     }
 
     [RelayCommand]
     public async Task ExportAdventuronAsync()
     {
         var success = await _storageService.ExportCodeAsync(GetActiveTopLevel(), new AdventuronExporter());
-        if (success) StatusText = "Exported Adventuron source code";
+        if (success) StatusText = Strings.Get("mainWindow.exportedAdventuronSourceCode", "Exported Adventuron source code");
     }
 
     [RelayCommand]
@@ -708,7 +709,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _commandService.SelectAll();
         var count = Project.Current.GetSelectedElements().Count;
-        StatusText = count > 0 ? $"Selected all {count} elements" : "No elements to select";
+        StatusText = count > 0 ? Strings.Text("mainWindow.selectedAllElements", "Selected all {0} elements", count) : Strings.Get("mainWindow.noElementsToSelect", "No elements to select");
     }
 
     [RelayCommand]
@@ -718,11 +719,11 @@ public partial class MainWindowViewModel : ViewModelBase
         if (count > 0)
         {
             UpdateState();
-            StatusText = $"Deleted {count} element(s)";
+            StatusText = Strings.Text("mainWindow.deletedElementS", "Deleted {0} element(s)", count);
         }
         else
         {
-            StatusText = "Nothing selected to delete";
+            StatusText = Strings.Get("mainWindow.nothingSelectedToDelete", "Nothing selected to delete");
         }
     }
 
@@ -760,8 +761,8 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             await _dialogService.ShowMessageAsync(
                 GetActiveWindow(),
-                "Automap Error",
-                "Please specify a transcript file to start automapping.");
+                Strings.Get("mainWindow.automapError", "Automap Error"),
+                Strings.Get("mainWindow.pleaseSpecifyATranscriptFile", "Please specify a transcript file to start automapping."));
             return;
         }
 
@@ -796,7 +797,7 @@ public partial class MainWindowViewModel : ViewModelBase
         AutomapEngine.Instance.Stop();
         AutomapEngine.Instance.ScreenChanged -= OnAutomapScreenChanged;
         IsAutomapActive = false;
-        AutomapStatusText = "Automap is not running.";
+        AutomapStatusText = Strings.Get("automap.status.notRunning");
         StopAutomapPanelUpdates();
     }
 
@@ -964,7 +965,7 @@ public partial class MainWindowViewModel : ViewModelBase
         IsAutomapMoveByMove = settings.MoveByMove;
         IsAutomapAutoTidy = settings.AutoTidy;
         IsAutomapBestGuess = settings.BestGuessWhichRoom;
-        AutomapStatusText = "Automapping has started.";
+        AutomapStatusText = Strings.Get("automap.status.started");
         ResetAutomapScreen();
         AutomapEngine.Instance.ScreenChanged += OnAutomapScreenChanged;
         StartAutomapPanelUpdates();
@@ -988,7 +989,7 @@ public partial class MainWindowViewModel : ViewModelBase
             if (ReferenceEquals(_currentRunToken, runToken))
             {
                 AutomapEngine.Instance.ScreenChanged -= OnAutomapScreenChanged;
-                AutomapStatusText = AutomapEngine.Instance.Status;
+                AutomapStatusText = Strings.Format(AutomapEngine.Instance.Status);
                 IsAutomapActive = false;
                 StopAutomapPanelUpdates();
                 UpdateState();
@@ -1009,11 +1010,11 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private void OnAutomapStatusChanged(string status)
+    private void OnAutomapStatusChanged(UiText status)
     {
         RunOnUiThread(() =>
         {
-            AutomapStatusText = status;
+            AutomapStatusText = Strings.Format(status);
             if (IsAutomapActive)
             {
                 RefreshAutomapPanel();
@@ -1036,7 +1037,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 return;
             }
 
-            AutomapStatusText = AutomapEngine.Instance.Status;
+            AutomapStatusText = Strings.Format(AutomapEngine.Instance.Status);
             IsAutomapActive = false;
             UpdateState();
             _commandService.InvalidateCanvas();
@@ -1063,7 +1064,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             UpdateState();
             _commandService.InvalidateCanvas();
-            StatusText = "Updated map settings";
+            StatusText = Strings.Get("mainWindow.updatedMapSettings", "Updated map settings");
         }
     }
 
@@ -1075,7 +1076,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             UpdateState();
             _commandService.InvalidateCanvas();
-            StatusText = "Applied map theme";
+            StatusText = Strings.Get("mainWindow.appliedMapTheme", "Applied map theme");
         }
     }
 
@@ -1087,7 +1088,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             UpdateWindowTitle();
             _commandService.InvalidateCanvas();
-            StatusText = "Updated application settings";
+            StatusText = Strings.Get("mainWindow.updatedApplicationSettings", "Updated application settings");
         }
     }
 
@@ -1103,7 +1104,7 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 UpdateState();
                 _commandService.InvalidateCanvas();
-                StatusText = $"Updated properties for {element.Name}";
+                StatusText = Strings.Text("mainWindow.updatedPropertiesFor", "Updated properties for {0}", element.Name);
             }
         }
     }

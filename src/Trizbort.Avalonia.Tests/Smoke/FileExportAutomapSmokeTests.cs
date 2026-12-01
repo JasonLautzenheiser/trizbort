@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Xml.Linq;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
@@ -39,7 +40,7 @@ public class FileExportAutomapSmokeTests
     private bool _previousLoadLast;
     private string? _previousLastProject;
     private bool _previousSaveAt100;
-    private Action<string, string>? _previousErrorReporter;
+    private Action<UiText, UiText>? _previousErrorReporter;
     private IEditorPrompts? _previousPrompts;
     private MainWindowViewModel? _lastVm;
     private string _tempDir = string.Empty;
@@ -566,12 +567,12 @@ public class FileExportAutomapSmokeTests
     public void S6_49_ExportMenu_HasOneItemPerLanguage()
     {
         var languageItems = Trizbort.Avalonia.Services.AppCommands.CreateCatalogue(null).All
-            .Where(c => c.MenuPath == "File/Export" && c.Id != "file.export.png" && c.Id != "file.export.pdf")
+            .Where(c => c.MenuPath == "file/export" && c.Id != "file.export.png" && c.Id != "file.export.pdf")
             .ToList();
 
         languageItems.Count.ShouldBe(8);
         // Strip access-key underscores ("A_dventuron") before matching.
-        var headers = string.Join("|", languageItems.Select(c => c.Title.Replace("_", "")));
+        var headers = string.Join("|", languageItems.Select(c => Strings.Get(c.TitleKey).Replace("_", "")));
         foreach (var language in new[] { "Alan", "Adventuron", "Hugo", "Quest", "TADS", "ZIL", "Inform 6", "Inform 7" })
         {
             headers.ShouldContain(language);
@@ -670,7 +671,8 @@ public class FileExportAutomapSmokeTests
 
         // Status bar indicator and the automap panel are both visibility-bound to IsAutomapActive.
         var xaml = LoadMainWindowXaml();
-        xaml.Descendants(Ui + "TextBlock").Any(t => (string?)t.Attribute("Text") == "Automap Running").ShouldBeTrue();
+        xaml.Descendants(Ui + "TextBlock").Any(t => (string?)t.Attribute("Text") == "{l:T mainWindow.automapRunning}").ShouldBeTrue();
+        Strings.Get("mainWindow.automapRunning").ShouldBe("Automap Running");
         var bar = xaml.Descendants().First(e => e.Name.LocalName == "AutomapPanel");
         ((string?)bar.Attribute("IsVisible")).ShouldBe("{Binding IsAutomapActive}");
 
@@ -705,8 +707,8 @@ public class FileExportAutomapSmokeTests
         var catalogue = Trizbort.Avalonia.Services.AppCommands.CreateCatalogue(null);
         var start = catalogue.Find("project.startAutomap")!;
         var stop = catalogue.Find("project.stopAutomap")!;
-        start.Title.ShouldBe("_Start Automap...");
-        stop.Title.ShouldBe("Sto_p Automap");
+        Strings.Get(start.TitleKey).ShouldBe("_Start Automap...");
+        Strings.Get(stop.TitleKey).ShouldBe("Sto_p Automap");
         catalogue.Find("project.toggleAutomap").ShouldBeNull();
 
         var settings = AutomapSettings.Default;

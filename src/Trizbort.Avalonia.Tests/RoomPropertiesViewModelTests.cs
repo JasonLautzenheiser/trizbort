@@ -157,7 +157,7 @@ public class RoomPropertiesViewModelTests
         vm.IsDark = true;
         vm.Shape = RoomShape.Ellipse;
 
-        session.Apply("Edit room properties", room, () => vm.ApplyTo(room));
+        session.Apply(UiText.Plain("Edit room properties"), room, () => vm.ApplyTo(room));
         var edited = Project.Current.Elements.OfType<Room>().Single();
         edited.Name.ShouldBe("Grotto");
 
@@ -180,7 +180,7 @@ public class RoomPropertiesViewModelTests
         public Task<RoomDisambiguation> DisambiguateRoomAsync(string transcriptLine, string roomDescription, IReadOnlyList<Room> candidates, CancellationToken token = default)
             => NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
 
-        public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+        public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
         {
             Asked++;
             LastMessage = message;

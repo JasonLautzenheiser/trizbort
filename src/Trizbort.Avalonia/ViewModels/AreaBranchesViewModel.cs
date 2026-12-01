@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Trizbort.Domain.Elements;
@@ -15,7 +16,7 @@ public sealed partial class AreaBranchItem : ObservableObject
 
     public AreaBranch Branch { get; }
 
-    public string Description => Branch.Description + " (off " + Branch.Via.Name + ")";
+    public string Description => Strings.Format(new UiText("area.branchVia", Branch.Description, Branch.Via.Name));
 
     /// <summary>The rooms in the branch, for the tooltip.</summary>
     public string RoomNames => string.Join(", ", Branch.Rooms.Select(room => room.Name).Distinct().OrderBy(name => name));
@@ -57,9 +58,8 @@ public sealed partial class AreaBranchesViewModel : ViewModelBase
     public IReadOnlyList<AreaBranchItem> Branches { get; }
 
     public string IntroText =>
-        (Branches.Count == 1 ? "This part of the map is" : "These parts of the map are") +
-        " joined to the rest only through the rooms you're moving. Ticked ones go too, keeping their layout; " +
-        "joins to rooms left behind are split.";
+        (Branches.Count == 1 ? Strings.Get("areaBranches.thisPartOfTheMap", "This part of the map is") : Strings.Get("areaBranches.thesePartsOfTheMap", "These parts of the map are")) +
+        Strings.Get("areaBranches.joinedToTheRestOnly", " joined to the rest only through the rooms you're moving. Ticked ones go too, keeping their layout; joins to rooms left behind are split.");
 
     /// <summary>"12 rooms will move": highlighted on the map.</summary>
     public string Summary
@@ -67,7 +67,7 @@ public sealed partial class AreaBranchesViewModel : ViewModelBase
         get
         {
             var count = RoomsToMove().Count;
-            return count == 1 ? "1 room will move (highlighted on the map)." : count + " rooms will move (highlighted on the map).";
+            return count == 1 ? Strings.Get("areaBranches.1RoomWillMoveHighlighted", "1 room will move (highlighted on the map).") : count + Strings.Get("areaBranches.roomsWillMoveHighlightedOn", " rooms will move (highlighted on the map).");
         }
     }
 

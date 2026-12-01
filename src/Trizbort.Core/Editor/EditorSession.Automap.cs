@@ -20,7 +20,7 @@ public sealed partial class EditorSession
   }
 
   /// <summary>Re-exposes the engine's status text changes. May be raised off the UI thread.</summary>
-  public event Action<string> AutomapStatusChanged
+  public event Action<UiText> AutomapStatusChanged
   {
     add => Automap.StatusChanged += value;
     remove => Automap.StatusChanged -= value;

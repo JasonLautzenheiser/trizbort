@@ -24,7 +24,7 @@ public static class MapStatistics
         StringComparer.InvariantCultureIgnoreCase);
       var keysAndNums = roomNames.Where(p => p.Count > 1).ToList();
       if (!keysAndNums.Any())
-        return "None";
+        return string.Empty;
 
       var totalDupes = string.Join(", ", keysAndNums.Select(x => x.Name + "(" + x.Count + ")"));
       return totalDupes;
@@ -36,7 +36,6 @@ public static class MapStatistics
       var endRoomName = string.Join(
         ", ",
         Project.Current.Elements.OfType<Room>().Where(p => p.IsEndRoom).Select(p => p.Name));
-      if (endRoomName.Length == 0) return "(None)";
       return endRoomName;
     }
   }
@@ -181,7 +180,7 @@ public static class MapStatistics
   public static string StartRoomName {
     get {
       var room = Project.Current.Elements.OfType<Room>().FirstOrDefault(p => p.IsStartRoom);
-      return room != null ? room.Name : "(None)";
+      return room?.Name ?? string.Empty;
     }
   }
 
@@ -249,13 +248,13 @@ public static class MapStatistics
     );
   }
 
-  public static string DupConnectionList(string dupString)
+  /// <summary>"Rooms with duplicate in exits: ..." for <paramref name="dupString" /> (in, out, up or down).</summary>
+  public static UiText DupConnectionList(string dupString)
   {
     var myList = Project.Current.Elements.OfType<Room>().OrderBy(p => p.Name)
                         .Where(p => RoomHasDupConnection(p, dupString)).ToArray();
-    if (!myList.Any()) return "No rooms with duplicate " + dupString + " exits.";
-    return "Rooms with duplicate " + dupString + " exits: " + string.Join(", ", myList.Select(x => x.Name).ToArray()) +
-           ".";
+    if (!myList.Any()) return new UiText("stats.noDuplicateExits", dupString);
+    return new UiText("stats.duplicateExits", dupString, string.Join(", ", myList.Select(x => x.Name).ToArray()));
   }
 
   public static int NumberOfRoomsInRegion(string pRegion)

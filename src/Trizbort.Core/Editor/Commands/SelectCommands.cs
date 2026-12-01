@@ -59,8 +59,7 @@ public static class SelectCommands
     catalogue.Register(new EditorCommand
     {
       Id = "edit.selectAll",
-      Title = "Select _All",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "1-select",
       Gestures = new[] { new KeyGesture(InputKey.A, ModifierKeys.Primary) },
       CanExecuteFunc = s => s.Selection.Count < s.Project.Elements.Count,
@@ -69,8 +68,7 @@ public static class SelectCommands
     catalogue.Register(new EditorCommand
     {
       Id = "edit.selectNone",
-      Title = "Select _None",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "1-select",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.Escape, ModifierKeys.None) },
@@ -78,22 +76,21 @@ public static class SelectCommands
       ExecuteAsyncFunc = s => Run(() => s.ClearSelection())
     });
 
-    RegisterSpecial(catalogue, "select.special.rooms", "All _Rooms", SelectSpecialKind.Rooms);
-    RegisterSpecial(catalogue, "select.special.unconnectedRooms", "_Unconnected Rooms", SelectSpecialKind.UnconnectedRooms);
-    RegisterSpecial(catalogue, "select.special.roomsWithObjects", "Rooms with _Objects", SelectSpecialKind.RoomsWithObjects);
-    RegisterSpecial(catalogue, "select.special.roomsWithoutObjects", "Rooms _without Objects", SelectSpecialKind.RoomsWithoutObjects);
-    RegisterSpecial(catalogue, "select.special.connections", "All _Connections", SelectSpecialKind.Connections);
-    RegisterSpecial(catalogue, "select.special.danglingConnections", "_Dangling Connections", SelectSpecialKind.DanglingConnections);
-    RegisterSpecial(catalogue, "select.special.selfLoopingConnections", "_Self Looping Connections", SelectSpecialKind.SelfLoopingConnections);
+    RegisterSpecial(catalogue, "select.special.rooms", SelectSpecialKind.Rooms);
+    RegisterSpecial(catalogue, "select.special.unconnectedRooms", SelectSpecialKind.UnconnectedRooms);
+    RegisterSpecial(catalogue, "select.special.roomsWithObjects", SelectSpecialKind.RoomsWithObjects);
+    RegisterSpecial(catalogue, "select.special.roomsWithoutObjects", SelectSpecialKind.RoomsWithoutObjects);
+    RegisterSpecial(catalogue, "select.special.connections", SelectSpecialKind.Connections);
+    RegisterSpecial(catalogue, "select.special.danglingConnections", SelectSpecialKind.DanglingConnections);
+    RegisterSpecial(catalogue, "select.special.selfLoopingConnections", SelectSpecialKind.SelfLoopingConnections);
   }
 
-  private static void RegisterSpecial(CommandCatalogue catalogue, string id, string title, SelectSpecialKind kind)
+  private static void RegisterSpecial(CommandCatalogue catalogue, string id, SelectSpecialKind kind)
   {
     catalogue.Register(new EditorCommand
     {
       Id = id,
-      Title = title,
-      MenuPath = "Edit/Select Special",
+      MenuPath = "edit/selectSpecial",
       Group = "1-select",
       CanExecuteFunc = s => Find(s.Project, kind).Count > 0,
       ExecuteAsyncFunc = s => Run(() => s.SelectSpecial(kind))

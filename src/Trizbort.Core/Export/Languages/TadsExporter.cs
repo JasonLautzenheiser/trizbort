@@ -16,12 +16,12 @@ public class TadsExporter : CodeExporter
   private const char SingleQuote = '\'';
   private const char DoubleQuote = '"';
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("TADS Source Files", ".t"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.tadsSourceFiles"), ".t"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export TADS Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportTadsSourceCode");
 
   protected override IEnumerable<string> ReservedWords => new[] {
     "Room", "Actor", "Thing", "Object", "Door", "Chair", "Heavy", "Fixture", "OpenableContainer", "Food", "GameMainDef",

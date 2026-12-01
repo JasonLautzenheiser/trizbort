@@ -21,31 +21,31 @@ public sealed partial class CommandCatalogue
     var hidden = !DebugOptions.Enabled;
     KeyGesture? noGesture = null;
     // Ctrl+F1..F3 are taken by macOS (menu bar, Dock): there the toggles live in the Developer menu only.
-    var menu = macOS ? "Developer" : "View/Debug";
+    var menu = macOS ? "developer" : "view/debug";
 
     catalogue.Register(DebugToggle(
-      "debug.fps", "Show _FPS", menu, hidden,
+      "debug.fps", menu, hidden,
       macOS ? noGesture : new KeyGesture(InputKey.F1, ModifierKeys.Control),
       s => ApplicationSettingsController.AppSettings.DebugShowFps,
       s => s.ToggleDebugFps()));
     catalogue.Register(DebugToggle(
-      "debug.mouseCoords", "Show _Mouse Coordinates", menu, hidden,
+      "debug.mouseCoords", menu, hidden,
       macOS ? noGesture : new KeyGesture(InputKey.F1, ModifierKeys.Shift),
       s => ApplicationSettingsController.AppSettings.DebugShowMouseCoordinates,
       s => s.ToggleDebugMouseCoordinates()));
     catalogue.Register(DebugToggle(
-      "debug.elementRendering", "Draw _Elements", menu, hidden,
+      "debug.elementRendering", menu, hidden,
       macOS ? noGesture : new KeyGesture(InputKey.F2, ModifierKeys.Control),
       s => !ApplicationSettingsController.AppSettings.DebugDisableElementRendering,
       s => s.ToggleDebugElementRendering()));
     catalogue.Register(DebugToggle(
-      "debug.lineRendering", "Draw _Lines", menu, hidden,
+      "debug.lineRendering", menu, hidden,
       macOS ? noGesture : new KeyGesture(InputKey.F3, ModifierKeys.Control),
       s => !ApplicationSettingsController.AppSettings.DebugDisableLineRendering,
       s => s.ToggleDebugLineRendering()));
     // Ctrl+F5 is Start Room, so the grid polyline toggle has no key.
     catalogue.Register(DebugToggle(
-      "debug.gridPolyline", "Draw Grid _Polyline", menu, hidden,
+      "debug.gridPolyline", menu, hidden,
       noGesture,
       s => !ApplicationSettingsController.AppSettings.DebugDisableGridPolyline,
       s => s.ToggleDebugGridPolyline()));
@@ -54,8 +54,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.run",
-      Title = "_Play to the End",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/2-transcript",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.F5, none) },
@@ -66,8 +65,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.pause",
-      Title = "P_ause",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/2-transcript",
       CanExecuteFunc = s => s.Automap.IsRunning && !s.Automap.MoveByMove,
       ExecuteAsyncFunc = s => Run(() => s.Automap.Pause())
@@ -75,8 +73,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.nextMove",
-      Title = "_Next Move",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/2-transcript",
       Scope = CommandScope.Canvas,
       // Alt+Right (Option on a Mac), as Forward in a browser; F5 plays to the end. Not F10: Windows and Linux use it
@@ -88,8 +85,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.back",
-      Title = "P_revious Move",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/2-transcript",
       Scope = CommandScope.Canvas,
       // Alt+Left, as Back in a browser: read the transcript again from the move before, map left as it is
@@ -100,8 +96,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.suspend",
-      Title = "_Tracking Only",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/3-mapping",
       CanExecuteFunc = s => s.Automap.IsRunning,
       IsCheckedFunc = s => s.Automap.Suspended,
@@ -115,9 +110,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "automap.imHere",
       ContextOrder = 64, ContextGroup = "5-room",
-      Title = "_I'm Here",
-      ContextTitle = "Automap: I'm _Here",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/4-where",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Automap.IsRunning && s.PrimaryRoom != null && s.Selection.Count == 1,
@@ -127,8 +120,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.currentRoom",
-      Title = "_Centre on Current Room",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/4-where",
       Scope = CommandScope.Canvas,
       CanExecuteFunc = s => s.Automap.IsRunning && s.Automap.CurrentRoom != null,
@@ -137,8 +129,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "automap.step",
-      Title = "Single _Step (debug)",
-      MenuPath = "Project/Automap",
+      MenuPath = "project/automap",
       Group = "2-automap/9-debug",
       Hidden = hidden,
       Scope = CommandScope.Canvas,
@@ -164,10 +155,7 @@ public sealed partial class CommandCatalogue
     {
       var moves = automap.MovesAhead();
       if (moves >= ConfirmPlayToEndMoves &&
-          !await session.Prompts.ConfirmAsync(
-            $"There are {moves} moves left in the transcript. Play them all without pausing?\n\n" +
-            "Automap maps each move as it goes, then keeps following the game. Pause stops it at any point.",
-            "Play to the End"))
+          !await session.Prompts.ConfirmAsync(new UiText("automap.playToEnd", moves), new UiText("automap.playToEndTitle")))
         return;
     }
 
@@ -185,7 +173,6 @@ public sealed partial class CommandCatalogue
 
   private static EditorCommand DebugToggle(
     string id,
-    string title,
     string menuPath,
     bool hidden,
     KeyGesture? gesture,
@@ -195,7 +182,6 @@ public sealed partial class CommandCatalogue
     return new EditorCommand
     {
       Id = id,
-      Title = title,
       MenuPath = menuPath,
       Group = "1-debug",
       Hidden = hidden,

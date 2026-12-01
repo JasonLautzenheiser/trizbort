@@ -228,7 +228,7 @@ public class AutomapScenarioTests : IsolatedProjectTests
       return Task.FromResult(described != null ? RoomDisambiguation.Choose(described) : RoomDisambiguation.CreateNew());
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, System.Threading.CancellationToken token = default)
+    public Task<bool> ConfirmAsync(UiText message, UiText title, System.Threading.CancellationToken token = default)
       => NonInteractiveEditorPrompts.Instance.ConfirmAsync(message, title, token);
   }
 

@@ -51,20 +51,20 @@ public class MapStatisticsReportTests
       return NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
     }
 
-    public Task ShowTextReportAsync(string title, string text, CancellationToken token = default)
+    public Task ShowTextReportAsync(UiText title, string text, CancellationToken token = default)
     {
       ReportTitle = title;
       ReportText = text;
       return Task.CompletedTask;
     }
 
-    public Task<string> PickSaveFileAsync(string title, string suggestedPath, string extension, CancellationToken token = default)
+    public Task<string> PickSaveFileAsync(UiText title, string suggestedPath, string extension, CancellationToken token = default)
     {
       SuggestedPath = suggestedPath;
       return Task.FromResult(PickedPath);
     }
 
-    public Task MessageAsync(string message, string title, CancellationToken token = default)
+    public Task MessageAsync(UiText message, UiText title, CancellationToken token = default)
     {
       Messages.Add(title + "|" + message);
       return Task.CompletedTask;
@@ -108,7 +108,7 @@ public class MapStatisticsReportTests
   [Test]
   public void EmptyMap_SaysThereAreNoRooms()
   {
-    MapStatisticsReport.Build(_dimensions).ShouldBe("No rooms to take stats of.");
+    MapStatisticsReport.Text(_dimensions).ShouldBe("No rooms to take stats of.");
   }
 
   [Test]
@@ -118,7 +118,7 @@ public class MapStatisticsReportTests
     start.IsStartRoom = true;
     AddRoom("Cellar", 200, 0).IsDark = true;
 
-    var report = MapStatisticsReport.Build(_dimensions);
+    var report = MapStatisticsReport.Text(_dimensions);
 
     report.ShouldStartWith("# of Rooms: 2\n# of Dark Rooms: 1\n# of Unconnected Rooms: 2\n\nStart room = Hall\nNo end room.\n\n");
     report.ShouldContain("Dimensions with margins: height 100, width 200\nDimensions without margins: height 40, width 140\n");
@@ -132,7 +132,7 @@ public class MapStatisticsReportTests
   {
     AddRoom("Hall");
 
-    var report = MapStatisticsReport.Build(_dimensions);
+    var report = MapStatisticsReport.Text(_dimensions);
 
     report.ShouldContain("0 doors, 0 locked");
     report.ShouldContain("0 up-down connections\n");
@@ -144,7 +144,7 @@ public class MapStatisticsReportTests
     AddRoom("Hall");
     AddRoom("hall", 200, 0);
 
-    MapStatisticsReport.Build(_dimensions).ShouldContain("Duplicate rooms: Hall(2).\n");
+    MapStatisticsReport.Text(_dimensions).ShouldContain("Duplicate rooms: Hall(2).\n");
   }
 
   [Test]
@@ -161,7 +161,7 @@ public class MapStatisticsReportTests
     AddRoom("Coal store", 200, 0).Region = "Cellars";
     AddRoom("Box room", 400, 0).Region = "Attic";
 
-    var report = MapStatisticsReport.Build(_dimensions);
+    var report = MapStatisticsReport.Text(_dimensions);
 
     report.ShouldContain("# of Regions: 3\n# of Rooms without a region: 0\nRegions:\nAttic (1 room)\nCellars (2 rooms)\nGarden (0 rooms)\n");
     report.ShouldContain("Only room in Attic: Box room\n");
@@ -177,7 +177,7 @@ public class MapStatisticsReportTests
     await MapStatisticsCommands.ShowAsync(_session, _dimensions);
 
     _prompts.ReportTitle.ShouldBe("Map Statistics");
-    _prompts.ReportText.ShouldBe(MapStatisticsReport.Build(_dimensions));
+    _prompts.ReportText.ShouldBe(MapStatisticsReport.Text(_dimensions));
   }
 
   [Test]
@@ -205,7 +205,7 @@ public class MapStatisticsReportTests
     await MapStatisticsCommands.ExportAsync(_session, _dimensions);
 
     _prompts.SuggestedPath.ShouldBe(Path.Combine(_tempFolder, "cave.log"));
-    File.ReadAllText(target).ShouldBe(MapStatisticsReport.Build(_dimensions));
+    File.ReadAllText(target).ShouldBe(MapStatisticsReport.Text(_dimensions));
     _prompts.Messages.ShouldBe(new[] { "Log file written|Wrote log to " + target });
   }
 

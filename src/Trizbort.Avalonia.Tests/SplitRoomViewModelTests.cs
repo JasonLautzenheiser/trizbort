@@ -123,7 +123,7 @@ public class SplitRoomViewModelTests
         other.Shown.ShouldBeEmpty();
         var wayOut = vm.Joins.Single(join => !join.Exit.Inward);
         wayOut.Exit.Way.ShouldBe("south");
-        wayOut.Exit.Other.ShouldBe("Hall");
+        wayOut.Exit.Other.InWords().ShouldBe("Hall");
 
         wayOut.ToggleCommand.Execute(null);
 

@@ -60,7 +60,7 @@ public class AvoidRouteTests : IsolatedProjectTests
 
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "east", "north", "east" });
     directions.Avoiding.ShouldHaveSingleItem().Command.ShouldBe("xyzzy");
-    directions.Status.ShouldContain("Avoiding");
+    directions.Status.InWords().ShouldContain("Avoiding");
 
     // still avoided going there again
     directions.Stop();
@@ -85,7 +85,7 @@ public class AvoidRouteTests : IsolatedProjectTests
     directions.Avoid(west);
 
     directions.Steps.ShouldBeEmpty();
-    directions.Status.ShouldContain("without the ways avoided");
+    directions.Status.InWords().ShouldContain("without the ways avoided");
     directions.Allow(west);
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "west", "south", "west" });
   }

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -45,7 +46,7 @@ public partial class ImageExportOptionsDialog : Window
     /// <summary>Sets the current zoom shown on its radio button and whether there is a selection to export.</summary>
     public void Configure(double zoom, bool hasSelection)
     {
-        CurrentZoomRadio.Content = $"Whole map at current _zoom ({zoom:P0})";
+        CurrentZoomRadio.Content = Strings.Text("exportImage.wholeMapAtZoom", "Whole map at current _zoom ({0:P0})", zoom);
         SelectionOnlyCheck.IsEnabled = hasSelection;
         NoSelectionHint.IsVisible = !hasSelection;
     }

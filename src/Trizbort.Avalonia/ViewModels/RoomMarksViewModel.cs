@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Trizbort.Domain.Application;
 using Trizbort.Setup;
@@ -78,7 +79,7 @@ public partial class RoomMarksViewModel : ObservableObject
             if (SelectedProperty is not { } property || property.IsDark || value == property.Name) return;
             var problem = RoomProperties.NameProblem(value,
                 Properties.Where(p => !ReferenceEquals(p, property)).Select(p => p.Name));
-            PropertyNameError = problem ?? string.Empty;
+            PropertyNameError = problem == null ? string.Empty : Strings.Format(problem);
             if (problem == null) ChangeProperty(p => p.Name = value.Trim());
             else OnPropertyChanged(nameof(PropertyNameError));
             OnPropertyChanged(nameof(HasPropertyNameError));
@@ -130,9 +131,9 @@ public partial class RoomMarksViewModel : ObservableObject
     /// <summary>What −/+ changes for this mark.</summary>
     public string SizeCaption => Mark switch
     {
-        PropertyMark.EdgeBand => "Thickness",
-        PropertyMark.Pattern => "Spacing",
-        _ => "Size"
+        PropertyMark.EdgeBand => Strings.Text("mapSettings.markThickness", "Thickness"),
+        PropertyMark.Pattern => Strings.Text("mapSettings.markSpacing", "Spacing"),
+        _ => Strings.Text("mapSettings.markSize", "Size")
     };
 
     /// <summary>Dark's corner is the theme's dark corner, sized in Map Theme; every other mark is sized here.</summary>
@@ -157,8 +158,9 @@ public partial class RoomMarksViewModel : ObservableObject
     public void AddProperty()
     {
         var names = Properties.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var name = "New property";
-        for (var n = 2; names.Contains(name); n++) name = $"New property {n}";
+        var stem = Strings.Text("mapSettings.newPropertyName", "New property");
+        var name = stem;
+        for (var n = 2; names.Contains(name); n++) name = $"{stem} {n}";
         Properties.Add(new RoomProperty
         {
             Name = name, Mark = PropertyMark.Badge, BadgeText = "?", Corner = MarkCorner.TopLeft, Size = 14, Color = "#5B6475"

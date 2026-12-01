@@ -159,8 +159,8 @@ public class AutomapJoinDirectionsTests : IsolatedProjectTests
     var canvas = new AutomapCanvas(null, null, session);
     var junction = AddRoomAt("South Junction", 0, 0);
     var east = canvas.CreateRoom(junction, MappableDirection.East, "Southeast Junction", "Southeast Junction");
-    session.Execute("Automap", () => canvas.Connect(junction, MappableDirection.East, east, true));
-    session.Execute("Add room", () => AddRoomAt("Elsewhere", 0, 600));
+    session.Execute(UiText.Plain("Automap"), () => canvas.Connect(junction, MappableDirection.East, east, true));
+    session.Execute(UiText.Plain("Add room"), () => AddRoomAt("Elsewhere", 0, 600));
     session.PerformUndo();
 
     canvas.Connect(canvas.ResolveRoom(east), MappableDirection.South, canvas.ResolveRoom(junction), true);
@@ -483,8 +483,8 @@ public class AutomapJoinDirectionsTests : IsolatedProjectTests
     var canvas = new AutomapCanvas(null, null, session);
     var a = AddRoomAt("A", 0, 0);
     var b = canvas.CreateRoom(a, MappableDirection.East, "B", "B");
-    session.Execute("Automap: B", () => canvas.Connect(a, MappableDirection.East, b, true));
-    session.Execute("Automap: A", () => canvas.Connect(b, MappableDirection.South, a, true));
+    session.Execute(UiText.Plain("Automap: B"), () => canvas.Connect(a, MappableDirection.East, b, true));
+    session.Execute(UiText.Plain("Automap: A"), () => canvas.Connect(b, MappableDirection.South, a, true));
     session.PerformUndo();
 
     canvas.Connect(canvas.ResolveRoom(b), MappableDirection.South, canvas.ResolveRoom(a), true);
@@ -536,7 +536,7 @@ public class AutomapJoinDirectionsTests : IsolatedProjectTests
     var canvas = new AutomapCanvas(null, null, session);
     var hall = AddRoomAt("Hall", 0, 0);
 
-    session.Execute("Rename room", () => hall.Name = "Great Hall");
+    session.Execute(UiText.Plain("Rename room"), () => hall.Name = "Great Hall");
     session.PerformUndo();
 
     var restored = Project.Current.Elements.OfType<Room>().ShouldHaveSingleItem();

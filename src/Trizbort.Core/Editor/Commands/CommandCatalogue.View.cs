@@ -15,32 +15,28 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoom50",
-      Title = "Zoom _50%",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "1-zoom-presets",
       ExecuteAsyncFunc = s => Run(() => s.Viewport.SetZoom(0.5))
     });
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoom200",
-      Title = "Zoom _200%",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "1-zoom-presets",
       ExecuteAsyncFunc = s => Run(() => s.Viewport.SetZoom(2.0))
     });
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoomMicroIn",
-      Title = "Zoom In 1%",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "1-zoom-presets",
       ExecuteAsyncFunc = s => Run(() => s.Viewport.ZoomMicroIn())
     });
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoomMicroOut",
-      Title = "Zoom Out 1%",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "1-zoom-presets",
       ExecuteAsyncFunc = s => Run(() => s.Viewport.ZoomMicroOut())
     });
@@ -50,7 +46,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoomIn.key",
-      Title = "Zoom In (key)",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[]
@@ -65,7 +60,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.zoomOut.key",
-      Title = "Zoom Out (key)",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[]
@@ -81,8 +75,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.resetOrigin",
-      Title = "Reset _View",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "1-zoom",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.Home, none) },
@@ -91,8 +84,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.toggleMiniMap",
-      Title = "_Mini Map",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "2-display",
       IsCheckedFunc = s => s.ShowMiniMap,
       ExecuteAsyncFunc = s => Run(() => s.ShowMiniMap = !s.ShowMiniMap)
@@ -100,8 +92,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "view.toggleGameMonitor",
-      Title = "Automap Game Mo_nitor",
-      MenuPath = "View",
+      MenuPath = "view",
       Group = "2-display",
       IsCheckedFunc = s => s.ShowGameMonitor,
       ExecuteAsyncFunc = s => Run(() => s.ShowGameMonitor = !s.ShowGameMonitor)
@@ -119,7 +110,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "selection.move." + name,
-      Title = "Move or Pan " + name,
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(key, ModifierKeys.None) },
@@ -128,7 +118,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "selection.resize." + name,
-      Title = "Resize " + name,
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(key, ModifierKeys.Primary | ModifierKeys.Alt) },

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -66,7 +67,17 @@ public class MapThemePreview : Control
     private const double SampleTopRoom = 40;
 
     // the Lighthouse's objects: enough to show columns inside it (Lee, 30 Nov 2026)
-    private static readonly string[] SampleObjects = ["lamp", "brass key", "sword", "leaflet"];
+    private static string[] SampleObjects => Strings.Text("mapTheme.sample.objects", "lamp|brass key|sword|leaflet").Split('|');
+
+    // the sample's words, in the app's language
+    private static string Lighthouse_ => Strings.Text("mapTheme.sample.lighthouse", "Lighthouse");
+    private static string Subtitle_ => Strings.Text("mapTheme.sample.subtitle", "top of the stairs");
+    private static string Cellar_ => Strings.Text("mapTheme.sample.cellar", "Cellar");
+    private static string East_ => Strings.Text("mapTheme.sample.east", "east");
+    private static string EndRoom_ => Strings.Text("mapTheme.sample.endRoom", "End Room");
+    private static string SelectedRoom_ => Strings.Text("mapTheme.sample.selectedRoom", "Selected Room");
+    private static string HoverOver_ => Strings.Text("mapTheme.sample.hoverOver", "Hover over");
+    private static string Key_ => Strings.Text("mapTheme.sample.key", "Key:");
 
     /// <summary>The Lighthouse as drawn: taller when its objects are inside and rooms grow to fit them.</summary>
     private CoreRect _lighthouse = Lighthouse;
@@ -260,19 +271,19 @@ public class MapThemePreview : Control
             if (!Compact)
             {
                 // the name and subtitle, centred in the room or above an object list inside it
-                var nameText = Format("Lighthouse", theme.RoomFont, roomText);
-                var subText = Format("top of the stairs", theme.SubtitleFont, Named("subTitle", roomText));
+                var nameText = Format(Lighthouse_, theme.RoomFont, roomText);
+                var subText = Format(Subtitle_, theme.SubtitleFont, Named("subTitle", roomText));
                 var listAt = ListBounds(list!.Spot, theme.ObjectListOffset, list.Size);
                 var nameBottom = list.Inside ? listAt.Y - 2 : _lighthouse.Bottom - 5;
                 var stackTop = _lighthouse.Y + 5 + Math.Max(0, (nameBottom - _lighthouse.Y - 5 - nameText.Height - subText.Height) / 2);
-                _bounds[ThemeSampleElement.RoomName] = ToControl(DrawText(context, "Lighthouse", theme.RoomFont, roomText,
+                _bounds[ThemeSampleElement.RoomName] = ToControl(DrawText(context, Lighthouse_, theme.RoomFont, roomText,
                     new CoreRect(_lighthouse.X, (float)stackTop, _lighthouse.Width, (float)nameText.Height), 0));
-                _bounds[ThemeSampleElement.Subtitle] = ToControl(DrawText(context, "top of the stairs", theme.SubtitleFont,
+                _bounds[ThemeSampleElement.Subtitle] = ToControl(DrawText(context, Subtitle_, theme.SubtitleFont,
                     Named("subTitle", roomText), new CoreRect(_lighthouse.X, (float)(stackTop + nameText.Height), _lighthouse.Width,
                         (float)subText.Height), 0));
-                _also[ThemeSampleElement.RoomName] = ToControl(DrawText(context, "Cellar", theme.RoomFont, roomText, Cellar, 0.5));
+                _also[ThemeSampleElement.RoomName] = ToControl(DrawText(context, Cellar_, theme.RoomFont, roomText, Cellar, 0.5));
                 var mid = new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2);
-                var label = Format("east", theme.LineFont, Named("lineText", line));
+                var label = Format(East_, theme.LineFont, Named("lineText", line));
                 var labelAt = new Point(mid.X - label.Width / 2 + 8, mid.Y - theme.TextOffset - label.Height - 2);
                 context.DrawText(label, labelAt);
                 _bounds[ThemeSampleElement.JoinLabel] = ToControl(new Rect(labelAt, new Size(label.Width, label.Height)));
@@ -292,17 +303,17 @@ public class MapThemePreview : Control
                 context.DrawGeometry(endColor.ToBrush(), null, Shape(theme, Inflate(Beach, 5), 7));
                 DrawRoom(context, theme, Beach, fill, border, lineWidth, false, 7);
                 // the rooms are named for what they show (Lee, 30 Nov 2026)
-                DrawText(context, "End Room", theme.RoomFont, roomText, Beach, 0.5);
+                DrawText(context, EndRoom_, theme.RoomFont, roomText, Beach, 0.5);
 
                 var selected = Named("selectedLine", CoreColor.Gold);
                 context.DrawGeometry(CoreColor.FromArgb(120, selected.R, selected.G, selected.B).ToBrush(), null,
                     Shape(theme, Inflate(Pier, 10), 8));
                 DrawRoom(context, theme, Pier, fill, border, lineWidth, false, 8);
-                DrawText(context, "Selected Room", theme.RoomFont, roomText, Pier, 0.5);
+                DrawText(context, SelectedRoom_, theme.RoomFont, roomText, Pier, 0.5);
 
                 DrawRoom(context, theme, Jetty, fill, border, lineWidth, false, 9);
                 context.DrawGeometry(null, new Pen(Named("hoverLine", CoreColor.DarkOrange).ToBrush(), lineWidth + 1), Shape(theme, Jetty, 9));
-                DrawText(context, "Hover over", theme.RoomFont, roomText, Jetty, 0.5);
+                DrawText(context, HoverOver_, theme.RoomFont, roomText, Jetty, 0.5);
 
                 // the key explains the marks: clicking it chooses them
                 _also[ThemeSampleElement.DarkCorner] = ToControl(DrawKey(context, theme, fill, border));
@@ -359,7 +370,7 @@ public class MapThemePreview : Control
         double needed = 0;
         if (spot.Inside)
         {
-            var nameHeight = Format("Lighthouse", theme.RoomFont, color).Height + Format("top", theme.SubtitleFont, color).Height;
+            var nameHeight = Format(Lighthouse_, theme.RoomFont, color).Height + Format(Subtitle_, theme.SubtitleFont, color).Height;
             var gap = Math.Max(5, theme.ObjectListOffset);
             var free = Lighthouse.Height - 5 - gap - nameHeight - 4;
             count = ObjectListPlacement.ColumnsFor(SampleObjects.Length, columnWidth, lineHeight, Lighthouse.Width - 10, free,
@@ -406,7 +417,7 @@ public class MapThemePreview : Control
     private static Rect DrawKey(DrawingContext context, MapTheme theme, CoreColor fill, CoreColor border)
     {
         var grey = new SolidColorBrush(Color.FromRgb(0x6b, 0x72, 0x80));
-        var title = new FormattedText("Key:", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, grey);
+        var title = new FormattedText(Key_, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11, grey);
         context.DrawText(title, new Point(40, KeyTop + 2));
         var x = 40 + title.Width + 10;
         var left = x;

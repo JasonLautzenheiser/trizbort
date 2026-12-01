@@ -95,7 +95,7 @@ public class AddRoomTests : RoomTestBase
   {
     Session.AddRoom(new Vector(500, 300));
 
-    Session.Undo.UndoTitle.ShouldBe("Add room");
+    Session.Undo.UndoTitle.InWords().ShouldBe("Add room");
     Session.PerformUndo();
     RoomCount().ShouldBe(0);
     Session.Undo.CanUndo.ShouldBeFalse();

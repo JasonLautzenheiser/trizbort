@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -94,15 +95,15 @@ public static class CrashReporter
     {
         // The .NET message is only in the log: it means nothing to the player.
         const string issues = "https://github.com/leeoades/trizbort/issues";
-        var message = $"Something went wrong and {AppInfo.ProductName} couldn't finish what it was doing.";
+        var message = Strings.Text("crash.somethingWentWrongAndCouldnt", "Something went wrong and {0} couldn't finish what it was doing.", AppInfo.ProductName);
         message += capture.Work switch
         {
-            UnsavedWork.Kept => " A copy of your unsaved changes has been kept.",
-            UnsavedWork.NotKept => " Please save your map now.",
+            UnsavedWork.Kept => Strings.Get("crash.aCopyOfYourUnsaved", " A copy of your unsaved changes has been kept."),
+            UnsavedWork.NotKept => Strings.Get("crash.pleaseSaveYourMapNow", " Please save your map now."),
             _ => string.Empty
         };
         if (capture.LogPath != null)
-            message += $"\n\nThe details are saved in:\n{capture.LogPath}\n\nPlease send that file to {issues} so it can be fixed.";
+            message += Strings.Text("crash.theDetailsAreSavedIn", "\n\nThe details are saved in:\n{0}\n\nPlease send that file to {1} so it can be fixed.", capture.LogPath, issues);
         return message;
     }
 

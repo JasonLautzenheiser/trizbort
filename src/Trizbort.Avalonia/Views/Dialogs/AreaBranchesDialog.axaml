@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         x:Class="Trizbort.Avalonia.Views.Dialogs.AreaBranchesDialog"
         x:DataType="vm:AreaBranchesViewModel"
@@ -28,9 +29,9 @@
         <TextBlock Grid.Row="4" x:Name="SummaryText" Text="{Binding Summary}" Opacity="0.8" TextWrapping="Wrap" />
 
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Command="{Binding OkCommand}" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Command="{Binding CancelCommand}"
-                    ToolTip.Tip="Move nothing" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Command="{Binding OkCommand}" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Command="{Binding CancelCommand}"
+                    ToolTip.Tip="{l:T areaBranches.moveNothing}" />
         </StackPanel>
     </Grid>
 </Window>

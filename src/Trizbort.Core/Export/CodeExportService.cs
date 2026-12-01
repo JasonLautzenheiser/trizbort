@@ -25,7 +25,7 @@ public static class CodeExportService
 {
   private sealed class LanguageInfo
   {
-    public LanguageInfo(Func<CodeExporter> factory, string displayName, string defaultExtension)
+    public LanguageInfo(Func<CodeExporter> factory, UiText displayName, string defaultExtension)
     {
       Factory = factory;
       DisplayName = displayName;
@@ -33,20 +33,20 @@ public static class CodeExportService
     }
 
     public Func<CodeExporter> Factory { get; }
-    public string DisplayName { get; }
+    public UiText DisplayName { get; }
     public string DefaultExtension { get; }
   }
 
   private static readonly Dictionary<ExportLanguage, LanguageInfo> _languages = new() {
-    [ExportLanguage.Alan] = new LanguageInfo(() => new AlanExporter(), "Alan", ".i"),
-    [ExportLanguage.Adventuron] = new LanguageInfo(() => new AdventuronExporter(), "Adventuron", ".adv"),
-    [ExportLanguage.Hugo] = new LanguageInfo(() => new HugoExporter(), "Hugo", ".hug"),
-    [ExportLanguage.Inform6] = new LanguageInfo(() => new Inform6Exporter(), "Inform 6", ".inf"),
-    [ExportLanguage.Inform7] = new LanguageInfo(() => new Inform7Exporter(), "Inform 7", ".inform"),
-    [ExportLanguage.Tads] = new LanguageInfo(() => new TadsExporter(), "TADS", ".t"),
-    [ExportLanguage.Quest] = new LanguageInfo(() => new QuestExporter(), "Quest", ".aslx"),
-    [ExportLanguage.QuestRooms] = new LanguageInfo(() => new QuestRoomsExporter(), "Quest (rooms only)", ".aslx"),
-    [ExportLanguage.Zil] = new LanguageInfo(() => new ZilExporter(), "ZIL", ".zil")
+    [ExportLanguage.Alan] = new LanguageInfo(() => new AlanExporter(), UiText.Plain("Alan"), ".i"),
+    [ExportLanguage.Adventuron] = new LanguageInfo(() => new AdventuronExporter(), UiText.Plain("Adventuron"), ".adv"),
+    [ExportLanguage.Hugo] = new LanguageInfo(() => new HugoExporter(), UiText.Plain("Hugo"), ".hug"),
+    [ExportLanguage.Inform6] = new LanguageInfo(() => new Inform6Exporter(), UiText.Plain("Inform 6"), ".inf"),
+    [ExportLanguage.Inform7] = new LanguageInfo(() => new Inform7Exporter(), UiText.Plain("Inform 7"), ".inform"),
+    [ExportLanguage.Tads] = new LanguageInfo(() => new TadsExporter(), UiText.Plain("TADS"), ".t"),
+    [ExportLanguage.Quest] = new LanguageInfo(() => new QuestExporter(), UiText.Plain("Quest"), ".aslx"),
+    [ExportLanguage.QuestRooms] = new LanguageInfo(() => new QuestRoomsExporter(), new UiText("export.language.questRooms"), ".aslx"),
+    [ExportLanguage.Zil] = new LanguageInfo(() => new ZilExporter(), UiText.Plain("ZIL"), ".zil")
   };
 
   public static IEnumerable<ExportLanguage> AllLanguages => _languages.Keys;
@@ -56,7 +56,7 @@ public static class CodeExportService
     return Get(language).Factory();
   }
 
-  public static string DisplayName(ExportLanguage language)
+  public static UiText DisplayName(ExportLanguage language)
   {
     return Get(language).DisplayName;
   }

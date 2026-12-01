@@ -22,9 +22,9 @@ public abstract class CodeExporter : IDisposable
     RegionsInExportOrder = new List<ExportRegion>();
   }
 
-  public abstract List<KeyValuePair<string, string>> FileDialogFilters { get; }
+  public abstract List<KeyValuePair<UiText, string>> FileDialogFilters { get; }
 
-  public abstract string FileDialogTitle { get; }
+  public abstract UiText FileDialogTitle { get; }
 
   protected List<Location> LocationsInExportOrder { get; }
 

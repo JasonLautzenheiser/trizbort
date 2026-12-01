@@ -107,7 +107,7 @@ public class DebugCommandTests
     var catalogue = CommandCatalogue.CreateDefault();
 
     foreach (var id in _ids) catalogue.Find(id).Hidden.ShouldBeFalse(id);
-    catalogue.Menu(System.OperatingSystem.IsMacOS() ? "Developer" : "View").Select(c => c.Id).ShouldContain("debug.fps");
+    catalogue.Menu(System.OperatingSystem.IsMacOS() ? "developer" : "view").Select(c => c.Id).ShouldContain("debug.fps");
   }
 
   [Test]

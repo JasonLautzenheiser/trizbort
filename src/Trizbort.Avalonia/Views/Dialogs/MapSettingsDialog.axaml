@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:sys="using:System"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:conv="using:Trizbort.Avalonia.Converters"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         x:Class="Trizbort.Avalonia.Views.Dialogs.MapSettingsDialog"
         x:DataType="vm:MapSettingsViewModel"
-        Title="Map Settings"
+        Title="{l:T mapSettings.mapSettings}"
         Width="720" Height="700"
         MinWidth="544" MinHeight="240"
         WindowStartupLocation="CenterOwner"
@@ -15,26 +16,26 @@
     <Grid RowDefinitions="*,Auto" Margin="16" Grid.IsSharedSizeScope="True">
         <TabControl Grid.Row="0" x:Name="Tabs" SelectedIndex="{Binding SelectedTabIndex}">
             <!-- Map Details -->
-            <TabItem Header="Map Details">
+            <TabItem Header="{l:T mapSettings.mapDetails}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="8" Grid.IsSharedSizeScope="True">
-                        <HeaderedContentControl Classes="group" Header="Map">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.map}">
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="hint" Text="These details help identify your map to others." />
+                                <TextBlock Classes="hint" Text="{l:T mapSettings.theseDetailsHelpIdentifyYour}" />
                                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                         <ColumnDefinition Width="12" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Title:" Target="{Binding #TitleBox}" />
+                                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.title}" Target="{Binding #TitleBox}" />
                                     <TextBox Grid.Row="0" Grid.Column="2" x:Name="TitleBox" Text="{Binding Title}" />
-                                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Author:" Target="{Binding #AuthorBox}" />
+                                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.author}" Target="{Binding #AuthorBox}" />
                                     <TextBox Grid.Row="1" Grid.Column="2" x:Name="AuthorBox" Text="{Binding Author}" />
-                                    <Label Grid.Row="2" Grid.ColumnSpan="3" Classes="field-label" Content="_Description:" Target="{Binding #DescriptionBox}" />
+                                    <Label Grid.Row="2" Grid.ColumnSpan="3" Classes="field-label" Content="{l:T mapSettings.description}" Target="{Binding #DescriptionBox}" />
                                     <TextBox Grid.Row="3" Grid.ColumnSpan="3" x:Name="DescriptionBox" Text="{Binding Description}"
                                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Height="80" />
-                                    <Label Grid.Row="4" Grid.ColumnSpan="3" Classes="field-label" Content="_History:" Target="{Binding #HistoryBox}" />
+                                    <Label Grid.Row="4" Grid.ColumnSpan="3" Classes="field-label" Content="{l:T mapSettings.history}" Target="{Binding #HistoryBox}" />
                                     <TextBox Grid.Row="5" Grid.ColumnSpan="3" x:Name="HistoryBox" Text="{Binding History}"
                                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Height="80" />
                                 </Grid>
@@ -45,63 +46,63 @@
             </TabItem>
 
             <!-- Lines & Grid -->
-            <TabItem Header="Lines &amp; Grid">
+            <TabItem Header="{l:T mapSettings.linesGrid}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8" Grid.IsSharedSizeScope="True">
-                        <HeaderedContentControl Classes="group" Header="Lines">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.lines}">
                         <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Preferred Distance Between Rooms:" Target="{Binding #PreferredDistanceBox}" />
+                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.preferredDistanceBetweenRooms}" Target="{Binding #PreferredDistanceBox}" />
                             <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="PreferredDistanceBox" Value="{Binding PreferredDistanceBetweenRooms}" Minimum="16" Maximum="512" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
                             <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Classes="hint" TextWrapping="Wrap"
-                                       Text="Line thickness, arrows, colours, fonts and the hand-drawn style are in Edit &gt; Map Theme." />
+                                       Text="{l:T mapSettings.lineThicknessArrowsColoursFonts}" />
                         </Grid>
                         </HeaderedContentControl>
-                        <HeaderedContentControl Classes="group" Header="Join labels">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.joinLabels}">
                         <Grid ColumnDefinitions="*,12,Auto">
                             <StackPanel Grid.Column="0" Spacing="8">
                                 <CheckBox x:Name="LabelCompassBox"
-                                          Content="Always _label N, E, S, W"
-                                          ToolTip.Tip="Write the direction at each end of a join that leaves a room from its north, east, south or west side, unless the end has a label already"
+                                          Content="{l:T mapSettings.alwaysLabelNES}"
+                                          ToolTip.Tip="{l:T mapSettings.writeTheDirectionAtEach}"
                                           IsChecked="{Binding LabelCompassExits}" />
                                 <CheckBox x:Name="LabelDiagonalBox"
-                                          Content="Always label N_E, SE, SW, NW"
-                                          ToolTip.Tip="Write the direction at each end of a join that leaves a room from a corner, unless the end has a label already"
+                                          Content="{l:T mapSettings.alwaysLabelNeSeSw}"
+                                          ToolTip.Tip="{l:T mapSettings.writeTheDirectionAtEach2}"
                                           IsChecked="{Binding LabelDiagonalExits}" />
                                 <CheckBox x:Name="LabelUpDownBox"
-                                          Content="Always label _Up, Down"
-                                          ToolTip.Tip="Show up and down in join labels. The side of a room can't show them, so automap writes them on the join; untick to leave them off the map"
+                                          Content="{l:T mapSettings.alwaysLabelUpDown}"
+                                          ToolTip.Tip="{l:T mapSettings.showUpAndDownIn}"
                                           IsChecked="{Binding LabelUpDownExits}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Label Classes="field-label" Content="Direction wor_ds:" Target="{Binding #DirectionWordsBox}" VerticalAlignment="Center" />
+                                    <Label Classes="field-label" Content="{l:T mapSettings.directionWords}" Target="{Binding #DirectionWordsBox}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="DirectionWordsBox" SelectedIndex="{Binding DirectionWordsIndex}" MinWidth="170"
-                                              ToolTip.Tip="How directions are written in join labels. Only the drawing changes: the labels themselves are kept as they were written">
-                                        <ComboBoxItem Content="As written" />
-                                        <ComboBoxItem Content="Abbreviated (n, u)" />
-                                        <ComboBoxItem Content="Full words (north, up)" />
+                                              ToolTip.Tip="{l:T mapSettings.howDirectionsAreWrittenIn}">
+                                        <ComboBoxItem Content="{l:T mapSettings.asWritten}" />
+                                        <ComboBoxItem Content="{l:T mapSettings.abbreviatedNU}" />
+                                        <ComboBoxItem Content="{l:T mapSettings.fullWordsNorthUp}" />
                                     </ComboBox>
                                 </StackPanel>
                             </StackPanel>
                             <Border Grid.Column="2" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" VerticalAlignment="Top">
-                                <controls:JoinLabelsPreview x:Name="JoinLabelsPreview" AutomationProperties.Name="Join labels preview" />
+                                <controls:JoinLabelsPreview x:Name="JoinLabelsPreview" AutomationProperties.Name="{l:T mapSettings.joinLabelsPreview}" />
                             </Border>
                         </Grid>
                         </HeaderedContentControl>
-                        <HeaderedContentControl Classes="group" Header="Grid">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.grid}">
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Content="_Visible" IsChecked="{Binding IsGridVisible}" />
-                            <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Content="Show _Origin" IsChecked="{Binding ShowOrigin}" />
-                            <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Content="S_nap To" IsChecked="{Binding SnapToGrid}" />
-                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Size:" Target="{Binding #GridSizeBox}" />
+                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Content="{l:T mapSettings.visible}" IsChecked="{Binding IsGridVisible}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Content="{l:T mapSettings.showOrigin}" IsChecked="{Binding ShowOrigin}" />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Content="{l:T mapSettings.snapTo}" IsChecked="{Binding SnapToGrid}" />
+                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.size}" Target="{Binding #GridSizeBox}" />
                             <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="GridSizeBox" Value="{Binding GridSize}" Minimum="4" Maximum="256" FormatString="0.0" Increment="0.5" HorizontalAlignment="Left" Width="120" />
                         </Grid>
                         </HeaderedContentControl>
@@ -110,60 +111,60 @@
             </TabItem>
 
             <!-- Rooms & Editing -->
-            <TabItem Header="Rooms &amp; Editing">
+            <TabItem Header="{l:T mapSettings.roomsEditing}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8" Grid.IsSharedSizeScope="True">
-                        <HeaderedContentControl Classes="group" Header="Room">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.room}">
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Default Room _Text:" Target="{Binding #DefaultRoomNameBox}" />
+                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.defaultRoomText}" Target="{Binding #DefaultRoomNameBox}" />
                             <TextBox Grid.Row="0" Grid.Column="2" x:Name="DefaultRoomNameBox" Text="{Binding DefaultRoomName}" />
                             <TextBlock Grid.Row="1" Grid.Column="2" Classes="error" Text="{Binding DefaultRoomNameError}" IsVisible="{Binding HasDefaultRoomNameError}" />
                             <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Classes="hint" TextWrapping="Wrap"
-                                       Text="The room shape, the dark-room corner and where object lists go are in Edit &gt; Map Theme." />
+                                       Text="{l:T mapSettings.theRoomShapeTheDark}" />
                             <!-- an object list inside a room (Lee, 30 Nov 2026): each room can choose for itself too -->
                             <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Spacing="6">
-                                <CheckBox x:Name="ObjectsGrowRoomsBox" Content="Rooms _grow to fit objects inside them"
+                                <CheckBox x:Name="ObjectsGrowRoomsBox" Content="{l:T mapSettings.roomsGrowToFitObjects}"
                                           IsChecked="{Binding ObjectsGrowRooms}"
-                                          ToolTip.Tip="A room is drawn taller when its object list is inside it and doesn't fit; its size stays as you set it" />
-                                <CheckBox x:Name="ObjectsInColumnsBox" Content="Long object lists inside rooms go in _columns"
+                                          ToolTip.Tip="{l:T mapSettings.aRoomIsDrawnTaller}" />
+                                <CheckBox x:Name="ObjectsInColumnsBox" Content="{l:T mapSettings.longObjectListsInsideRooms}"
                                           IsChecked="{Binding ObjectsInColumns}"
-                                          ToolTip.Tip="Up to three columns, as the room's width allows" />
+                                          ToolTip.Tip="{l:T mapSettings.upToThreeColumnsAs}" />
                             </StackPanel>
                         </Grid>
                         </HeaderedContentControl>
-                        <HeaderedContentControl Classes="group" Header="Advanced">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.advanced}">
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="hint" Text="These settings adjust the ease of clicking and dragging." />
+                                <TextBlock Classes="hint" Text="{l:T mapSettings.theseSettingsAdjustTheEase}" />
                         <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Resize/Drag _Handle Size:" Target="{Binding #HandleSizeBox}" />
+                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.resizeDragHandleSize}" Target="{Binding #HandleSizeBox}" />
                             <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="HandleSizeBox" Value="{Binding HandleSize}" Minimum="2" Maximum="64" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="S_nap to Element Distance:" Target="{Binding #SnapDistanceBox}" />
+                            <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.snapToElementDistance}" Target="{Binding #SnapDistanceBox}" />
                             <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="SnapDistanceBox" Value="{Binding SnapToElementDistance}" Minimum="0" Maximum="128" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
                         </Grid>
                             </StackPanel>
                         </HeaderedContentControl>
-                        <HeaderedContentControl Classes="group" Header="Margins">
+                        <HeaderedContentControl Classes="group" Header="{l:T mapSettings.margins}">
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Content="_Wrap Text at Dashes" IsChecked="{Binding WrapTextAtDashes}" />
-                            <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" x:Name="DocMarginsBox" Content="Document-Specific _Margins" IsChecked="{Binding DocumentSpecificMargins}" />
-                            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="Hori_zontal margins:" Target="{Binding #HorizontalMarginBox}" />
+                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Content="{l:T mapSettings.wrapTextAtDashes}" IsChecked="{Binding WrapTextAtDashes}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" x:Name="DocMarginsBox" Content="{l:T mapSettings.documentSpecificMargins}" IsChecked="{Binding DocumentSpecificMargins}" />
+                            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.horizontalMargins}" Target="{Binding #HorizontalMarginBox}" />
                             <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="HorizontalMarginBox" Value="{Binding DocHorizontalMargin}" Minimum="0" Maximum="1000" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" IsEnabled="{Binding DocumentSpecificMargins}" />
-                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Vertical margins:" Target="{Binding #VerticalMarginBox}" />
+                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.verticalMargins}" Target="{Binding #VerticalMarginBox}" />
                             <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="VerticalMarginBox" Value="{Binding DocVerticalMargin}" Minimum="0" Maximum="1000" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" IsEnabled="{Binding DocumentSpecificMargins}" />
                         </Grid>
                         </HeaderedContentControl>
@@ -174,13 +175,13 @@
 
 
             <!-- Regions -->
-            <TabItem Header="Regions">
+            <TabItem Header="{l:T mapSettings.regions}">
                 <Grid ColumnDefinitions="*,260" Margin="8">
                     <!-- Region List -->
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                            <Button Content="_Add Region" Command="{Binding AddRegionCommand}" />
-                            <Button Content="_Delete Region" Command="{Binding DeleteSelectedRegionCommand}" />
+                            <Button Content="{l:T mapSettings.addRegion}" Command="{Binding AddRegionCommand}" />
+                            <Button Content="{l:T mapSettings.deleteRegion}" Command="{Binding DeleteSelectedRegionCommand}" />
                         </StackPanel>
                         <ListBox x:Name="RegionList" ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}">
                             <ListBox.ItemTemplate>
@@ -200,26 +201,26 @@
                     </DockPanel>
 
                     <!-- Selected Region Details -->
-                    <HeaderedContentControl Grid.Column="1" Classes="group" Header="Region Properties">
+                    <HeaderedContentControl Grid.Column="1" Classes="group" Header="{l:T mapSettings.regionProperties}">
                         <!-- DataContext is bound here, in the dialog's scope (MapSettingsViewModel.SelectedRegion);
                              the panel inside declares the region type for its own bindings. -->
                         <Panel DataContext="{Binding SelectedRegion}">
                             <StackPanel Spacing="8" x:DataType="vm:RegionItemViewModel">
-                                <Label Classes="field-label" Content="_Name:" Target="{Binding #RegionNameBox}" />
+                                <Label Classes="field-label" Content="{l:T mapSettings.name}" Target="{Binding #RegionNameBox}" />
                                 <TextBox x:Name="RegionNameBox" Text="{Binding Name}" IsVisible="{Binding CanEditName}" />
                                 <TextBox Text="{Binding DisplayName, Mode=OneWay}" IsReadOnly="True" IsVisible="{Binding IsDefaultRegion}" />
                                 <TextBlock Classes="error" Text="{Binding NameError}" IsVisible="{Binding HasNameError}" />
 
-                                <Label Classes="field-label" Content="Background Fill:" />
+                                <Label Classes="field-label" Content="{l:T mapSettings.backgroundFill}" />
                                 <controls:ColorPickerButton SelectedColor="{Binding FillColor}" HorizontalAlignment="Left" />
 
-                                <Label Classes="field-label" Content="Text Colour:" />
+                                <Label Classes="field-label" Content="{l:T mapSettings.textColour}" />
                                 <controls:ColorPickerButton SelectedColor="{Binding TextColor}" HorizontalAlignment="Left" />
 
                                 <Border Padding="8" CornerRadius="2" BorderThickness="1"
                                         BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                                         Background="{Binding FillBrush}">
-                                    <TextBlock x:Name="RegionSample" Text="Sample" Foreground="{Binding TextBrush}"
+                                    <TextBlock x:Name="RegionSample" Text="{l:T mapSettings.sample}" Foreground="{Binding TextBrush}"
                                                HorizontalAlignment="Center" />
                                 </Border>
                             </StackPanel>
@@ -229,16 +230,16 @@
             </TabItem>
 
             <!-- Styles: label styles, each based on another (Lee, 24 Nov 2026) -->
-            <TabItem Header="Styles">
+            <TabItem Header="{l:T mapSettings.styles}">
                 <Grid ColumnDefinitions="220,*" Margin="8">
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock DockPanel.Dock="Top" Classes="hint" Text="Label styles" Margin="0,0,0,4" />
+                        <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{l:T mapSettings.labelStyles}" Margin="0,0,0,4" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                            <Button x:Name="AddStyleButton" Content="New St_yle" Command="{Binding LabelStyles.AddStyleCommand}"
-                                    ToolTip.Tip="A new style based on the one selected" />
-                            <Button x:Name="DeleteStyleButton" Content="Delete" Command="{Binding LabelStyles.DeleteStyleCommand}"
+                            <Button x:Name="AddStyleButton" Content="{l:T mapSettings.newStyle}" Command="{Binding LabelStyles.AddStyleCommand}"
+                                    ToolTip.Tip="{l:T mapSettings.aNewStyleBasedOn}" />
+                            <Button x:Name="DeleteStyleButton" Content="{l:T mapSettings.delete}" Command="{Binding LabelStyles.DeleteStyleCommand}"
                                     IsEnabled="{Binding LabelStyles.CanDelete}"
-                                    ToolTip.Tip="Its labels, and the styles based on it, take the style it's based on" />
+                                    ToolTip.Tip="{l:T mapSettings.itsLabelsAndTheStyles}" />
                         </StackPanel>
                         <ListBox x:Name="StyleList" ItemsSource="{Binding LabelStyles.Styles}" SelectedItem="{Binding LabelStyles.Selected}">
                             <ListBox.ItemTemplate>
@@ -252,10 +253,10 @@
                     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="12">
                             <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,12,*" RowSpacing="8">
-                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Name:" Target="{Binding #StyleNameBox}" />
+                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.name}" Target="{Binding #StyleNameBox}" />
                                 <TextBox Grid.Row="0" Grid.Column="2" x:Name="StyleNameBox" Text="{Binding LabelStyles.Name}"
                                          IsEnabled="{Binding LabelStyles.IsNotDefault}" />
-                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Based o_n:" Target="{Binding #StyleBasedOnCombo}"
+                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.basedOn}" Target="{Binding #StyleBasedOnCombo}"
                                        IsVisible="{Binding LabelStyles.IsNotDefault}" />
                                 <ComboBox Grid.Row="1" Grid.Column="2" x:Name="StyleBasedOnCombo" ItemsSource="{Binding LabelStyles.Bases}"
                                           SelectedItem="{Binding LabelStyles.BasedOn}" HorizontalAlignment="Stretch"
@@ -269,64 +270,64 @@
                             </Grid>
 
                             <TextBlock Classes="hint" TextWrapping="Wrap"
-                                       Text="A style takes everything it doesn't set from the style it's based on. Change a value to set it here; Reset takes it from the base again." />
+                                       Text="{l:T mapSettings.aStyleTakesEverythingIt}" />
 
                             <Grid ColumnDefinitions="Auto,12,Auto,12,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Font:" Target="{Binding #StyleFontButton}" />
+                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.font}" Target="{Binding #StyleFontButton}" />
                                 <controls:FontPickerButton Grid.Row="0" Grid.Column="2" x:Name="StyleFontButton" SelectedFont="{Binding LabelStyles.Font}" HorizontalAlignment="Left" />
                                 <TextBlock Grid.Row="0" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.FontFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.FontFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="0" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="font"
+                                <Button Grid.Row="0" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="font"
                                         IsVisible="{Binding LabelStyles.FontFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Text colour:" Target="{Binding #StyleTextColorButton}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.textColour2}" Target="{Binding #StyleTextColorButton}" />
                                 <controls:ColorPickerButton Grid.Row="1" Grid.Column="2" x:Name="StyleTextColorButton" SelectedColor="{Binding LabelStyles.TextColor}" HorizontalAlignment="Left" />
                                 <TextBlock Grid.Row="1" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.TextColorFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.TextColorFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="1" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="text"
+                                <Button Grid.Row="1" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="text"
                                         IsVisible="{Binding LabelStyles.TextColorFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="_Outline:" Target="{Binding #StyleOutlineCheck}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.outline}" Target="{Binding #StyleOutlineCheck}" />
                                 <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                     <CheckBox x:Name="StyleOutlineCheck" IsChecked="{Binding LabelStyles.HasOutline}" />
                                     <ComboBox ItemsSource="{Binding LabelStyles.AvailableOutlineStyles}" SelectedItem="{Binding LabelStyles.OutlineStyle}"
-                                              IsEnabled="{Binding LabelStyles.HasOutline}" MinWidth="120" AutomationProperties.Name="Outline line style" />
+                                              IsEnabled="{Binding LabelStyles.HasOutline}" MinWidth="120" AutomationProperties.Name="{l:T mapSettings.outlineLineStyle}" />
                                 </StackPanel>
                                 <TextBlock Grid.Row="2" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.OutlineFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.OutlineFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="2" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="outline"
+                                <Button Grid.Row="2" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="outline"
                                         IsVisible="{Binding LabelStyles.OutlineFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="Outline co_lour:" Target="{Binding #StyleOutlineColorButton}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.outlineColour}" Target="{Binding #StyleOutlineColorButton}" />
                                 <controls:ColorPickerButton Grid.Row="3" Grid.Column="2" x:Name="StyleOutlineColorButton" SelectedColor="{Binding LabelStyles.OutlineColor}" HorizontalAlignment="Left"
                                                             IsEnabled="{Binding LabelStyles.HasOutline}" />
                                 <TextBlock Grid.Row="3" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.OutlineColorFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.OutlineColorFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="3" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="outlineColour"
+                                <Button Grid.Row="3" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="outlineColour"
                                         IsVisible="{Binding LabelStyles.OutlineColorFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="_Background:" Target="{Binding #StyleBackgroundCheck}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.background}" Target="{Binding #StyleBackgroundCheck}" />
                                 <CheckBox Grid.Row="4" Grid.Column="2" x:Name="StyleBackgroundCheck" IsChecked="{Binding LabelStyles.HasBackground}" />
                                 <TextBlock Grid.Row="4" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.BackgroundFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.BackgroundFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="4" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="background"
+                                <Button Grid.Row="4" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="background"
                                         IsVisible="{Binding LabelStyles.BackgroundFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="Background colo_ur:" Target="{Binding #StyleBackgroundColorButton}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.backgroundColour}" Target="{Binding #StyleBackgroundColorButton}" />
                                 <controls:ColorPickerButton Grid.Row="5" Grid.Column="2" x:Name="StyleBackgroundColorButton" SelectedColor="{Binding LabelStyles.BackgroundColor}" HorizontalAlignment="Left"
                                                             IsEnabled="{Binding LabelStyles.HasBackground}" />
                                 <TextBlock Grid.Row="5" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.BackgroundColorFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.BackgroundColorFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="5" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="backgroundColour"
+                                <Button Grid.Row="5" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="backgroundColour"
                                         IsVisible="{Binding LabelStyles.BackgroundColorFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="6" Grid.Column="0" Classes="field-label" Content="S_hape:" Target="{Binding #StyleShapeCombo}" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="6" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.shape}" Target="{Binding #StyleShapeCombo}" />
                                 <ComboBox Grid.Row="6" Grid.Column="2" x:Name="StyleShapeCombo" ItemsSource="{Binding LabelStyles.AvailableShapes}"
                                           SelectedItem="{Binding LabelStyles.Shape}" MinWidth="160">
                                     <ComboBox.ItemTemplate>
@@ -335,44 +336,44 @@
                                 </ComboBox>
                                 <TextBlock Grid.Row="6" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.ShapeFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.ShapeFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="6" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="shape"
+                                <Button Grid.Row="6" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="shape"
                                         IsVisible="{Binding LabelStyles.ShapeFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
-                                <Label Grid.Row="7" Grid.Column="0" Classes="field-label" Content="Text _Align:" Target="{Binding #StyleAlignButtons}"
-                                       ToolTip.Tip="None lit: where labels usually have it, centred (or top left for Markdown)" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
+                                <Label Grid.Row="7" Grid.Column="0" Classes="field-label" Content="{l:T mapSettings.textAlign}" Target="{Binding #StyleAlignButtons}"
+                                       ToolTip.Tip="{l:T mapSettings.noneLitWhereLabelsUsually}" />
                                 <controls:LabelAlignButtons Grid.Row="7" Grid.Column="2" x:Name="StyleAlignButtons" Value="{Binding LabelStyles.Align}" />
                                 <TextBlock Grid.Row="7" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.AlignFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.AlignFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="7" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="align"
+                                <Button Grid.Row="7" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="align"
                                         IsVisible="{Binding LabelStyles.AlignFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
                                 <controls:LabelVerticalAlignButtons Grid.Row="8" Grid.Column="2" x:Name="StyleVerticalAlignButtons"
                                                                     Value="{Binding LabelStyles.VerticalAlign}" />
                                 <TextBlock Grid.Row="8" Grid.Column="4" Classes="hint" Text="{Binding LabelStyles.VerticalAlignFrom}" VerticalAlignment="Center"
                                            IsVisible="{Binding LabelStyles.VerticalAlignFrom, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <Button Grid.Row="8" Grid.Column="4" Content="Reset" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="verticalAlign"
+                                <Button Grid.Row="8" Grid.Column="4" Content="{l:T mapSettings.reset}" Command="{Binding LabelStyles.ResetCommand}" CommandParameter="verticalAlign"
                                         IsVisible="{Binding LabelStyles.VerticalAlignFrom, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                         IsEnabled="{Binding LabelStyles.IsNotDefault}" Padding="6,2"
-                                        ToolTip.Tip="Take this from the style it's based on again" />
+                                        ToolTip.Tip="{l:T mapSettings.takeThisFromTheStyle}" />
                             </Grid>
 
-                            <HeaderedContentControl Classes="group" Header="Preview">
+                            <HeaderedContentControl Classes="group" Header="{l:T mapSettings.preview}">
                                 <controls:LabelStylePreview x:Name="StylePreview" Look="{Binding LabelStyles.Look}" Height="96"
-                                                            AutomationProperties.Name="Label style preview" />
+                                                            AutomationProperties.Name="{l:T mapSettings.labelStylePreview}" />
                             </HeaderedContentControl>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
             </TabItem>
             <!-- Room properties: the map's own (Lee, 30 Nov 2026); a theme only gives the look the samples are drawn in -->
-            <TabItem Header="Room properties">
+            <TabItem Header="{l:T mapSettings.roomProperties}">
                 <Grid ColumnDefinitions="*,Auto" Margin="8" DataContext="{Binding RoomMarks}" x:DataType="vm:RoomMarksViewModel">
                     <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,12,0" Spacing="10">
                             <TextBlock Classes="hint" TextWrapping="Wrap"
-                                       Text="This map's room properties. Each one's mark is drawn over its rooms, never changing their fill or border. Click one to change how it shows. Tick properties for a room in its Room Properties." />
+                                       Text="{l:T mapSettings.thisMapsRoomPropertiesEach}" />
                             <ItemsControl x:Name="PropertyTiles" ItemsSource="{Binding PropertyTiles}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -389,86 +390,86 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button x:Name="AddPropertyButton" Content="+ _New property" Click="OnAddPropertyClick" />
+                            <Button x:Name="AddPropertyButton" Content="{l:T mapSettings.newProperty}" Click="OnAddPropertyClick" />
                         </StackPanel>
                     </ScrollViewer>
 
                     <Border Grid.Column="1" Width="260" BorderBrush="#40808080" BorderThickness="1,0,0,0">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="10" Margin="16,0,8,0">
-                                <Label Classes="field-label" Content="_Name" Target="{Binding #PropertyNameBox}" />
+                                <Label Classes="field-label" Content="{l:T mapSettings.name2}" Target="{Binding #PropertyNameBox}" />
                                 <TextBox x:Name="PropertyNameBox" Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}"
                                          IsEnabled="{Binding CanRenameProperty}" />
                                 <TextBlock Classes="error" Text="{Binding PropertyNameError}" IsVisible="{Binding HasPropertyNameError}" TextWrapping="Wrap" />
 
-                                <TextBlock Classes="caption" Text="How it shows" />
+                                <TextBlock Classes="caption" Text="{l:T mapSettings.howItShows}" />
                                 <WrapPanel ItemSpacing="10">
-                                    <RadioButton GroupName="mark" Content="Corner" IsChecked="{Binding IsCornerMark}" />
-                                    <RadioButton GroupName="mark" Content="Edge band" IsChecked="{Binding IsEdgeMark}" />
-                                    <RadioButton GroupName="mark" Content="Pattern" IsChecked="{Binding IsPatternMark}" />
-                                    <RadioButton GroupName="mark" Content="Badge" IsChecked="{Binding IsBadgeMark}" />
+                                    <RadioButton GroupName="mark" Content="{l:T mapSettings.corner}" IsChecked="{Binding IsCornerMark}" />
+                                    <RadioButton GroupName="mark" Content="{l:T mapSettings.edgeBand}" IsChecked="{Binding IsEdgeMark}" />
+                                    <RadioButton GroupName="mark" Content="{l:T mapSettings.pattern}" IsChecked="{Binding IsPatternMark}" />
+                                    <RadioButton GroupName="mark" Content="{l:T mapSettings.badge}" IsChecked="{Binding IsBadgeMark}" />
                                 </WrapPanel>
 
                                 <StackPanel Spacing="6" IsVisible="{Binding ShowsCorner}">
-                                    <TextBlock Classes="caption" Text="Corner" />
+                                    <TextBlock Classes="caption" Text="{l:T mapSettings.corner}" />
                                     <controls:CornerPicker x:Name="CornerPicker" HorizontalAlignment="Left"
-                                                           Corner="{Binding ChosenCorner}" AutomationProperties.Name="Corner" />
+                                                           Corner="{Binding ChosenCorner}" AutomationProperties.Name="{l:T mapSettings.corner}" />
                                 </StackPanel>
 
                                 <StackPanel Spacing="6" IsVisible="{Binding IsEdgeMark}">
-                                    <TextBlock Classes="caption" Text="Edge" />
+                                    <TextBlock Classes="caption" Text="{l:T mapSettings.edge}" />
                                     <WrapPanel ItemSpacing="10">
-                                        <RadioButton GroupName="edge" Content="Top" IsChecked="{Binding IsTopEdge}" />
-                                        <RadioButton GroupName="edge" Content="Bottom" IsChecked="{Binding IsBottomEdge}" />
-                                        <RadioButton GroupName="edge" Content="Left" IsChecked="{Binding IsLeftEdge}" />
-                                        <RadioButton GroupName="edge" Content="Right" IsChecked="{Binding IsRightEdge}" />
+                                        <RadioButton GroupName="edge" Content="{l:T mapSettings.top}" IsChecked="{Binding IsTopEdge}" />
+                                        <RadioButton GroupName="edge" Content="{l:T mapSettings.bottom}" IsChecked="{Binding IsBottomEdge}" />
+                                        <RadioButton GroupName="edge" Content="{l:T mapSettings.left}" IsChecked="{Binding IsLeftEdge}" />
+                                        <RadioButton GroupName="edge" Content="{l:T mapSettings.right}" IsChecked="{Binding IsRightEdge}" />
                                     </WrapPanel>
-                                    <TextBlock Classes="caption" Text="Band" />
+                                    <TextBlock Classes="caption" Text="{l:T mapSettings.band}" />
                                     <WrapPanel ItemSpacing="10">
-                                        <RadioButton GroupName="band" Content="Waves" IsChecked="{Binding IsWaves}" />
-                                        <RadioButton GroupName="band" Content="Solid" IsChecked="{Binding IsSolidBand}" />
-                                        <RadioButton GroupName="band" Content="Dotted" IsChecked="{Binding IsDottedBand}" />
+                                        <RadioButton GroupName="band" Content="{l:T mapSettings.waves}" IsChecked="{Binding IsWaves}" />
+                                        <RadioButton GroupName="band" Content="{l:T mapSettings.solid}" IsChecked="{Binding IsSolidBand}" />
+                                        <RadioButton GroupName="band" Content="{l:T mapSettings.dotted}" IsChecked="{Binding IsDottedBand}" />
                                     </WrapPanel>
                                 </StackPanel>
 
                                 <StackPanel Spacing="6" IsVisible="{Binding IsPatternMark}">
-                                    <TextBlock Classes="caption" Text="Pattern" />
+                                    <TextBlock Classes="caption" Text="{l:T mapSettings.pattern}" />
                                     <WrapPanel ItemSpacing="10">
-                                        <RadioButton GroupName="pattern" Content="Dots" IsChecked="{Binding IsDots}" />
-                                        <RadioButton GroupName="pattern" Content="Hatch" IsChecked="{Binding IsHatch}" />
-                                        <RadioButton GroupName="pattern" Content="Grid" IsChecked="{Binding IsGridPattern}" />
-                                        <RadioButton GroupName="pattern" Content="Stars" IsChecked="{Binding IsStars}" />
+                                        <RadioButton GroupName="pattern" Content="{l:T mapSettings.dots}" IsChecked="{Binding IsDots}" />
+                                        <RadioButton GroupName="pattern" Content="{l:T mapSettings.hatch}" IsChecked="{Binding IsHatch}" />
+                                        <RadioButton GroupName="pattern" Content="{l:T mapSettings.grid}" IsChecked="{Binding IsGridPattern}" />
+                                        <RadioButton GroupName="pattern" Content="{l:T mapSettings.stars}" IsChecked="{Binding IsStars}" />
                                     </WrapPanel>
                                 </StackPanel>
 
                                 <StackPanel Spacing="6" IsVisible="{Binding IsBadgeMark}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Label Classes="field-label" Content="_Letter or symbol" Target="{Binding #BadgeTextBox}" VerticalAlignment="Center" />
+                                        <Label Classes="field-label" Content="{l:T mapSettings.letterOrSymbol}" Target="{Binding #BadgeTextBox}" VerticalAlignment="Center" />
                                         <TextBox x:Name="BadgeTextBox" Text="{Binding BadgeText, UpdateSourceTrigger=LostFocus}" Width="56"
                                                  MaxLength="2" HorizontalContentAlignment="Center" />
                                     </StackPanel>
                                     <WrapPanel ItemSpacing="10">
-                                        <RadioButton GroupName="badge" Content="Round" IsChecked="{Binding IsRoundBadge}" />
-                                        <RadioButton GroupName="badge" Content="Square" IsChecked="{Binding IsSquareBadge}" />
+                                        <RadioButton GroupName="badge" Content="{l:T mapSettings.round}" IsChecked="{Binding IsRoundBadge}" />
+                                        <RadioButton GroupName="badge" Content="{l:T mapSettings.square}" IsChecked="{Binding IsSquareBadge}" />
                                     </WrapPanel>
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSizedHere}">
                                     <TextBlock Text="{Binding SizeCaption}" MinWidth="70" VerticalAlignment="Center" />
-                                    <Button Content="−" Width="30" Click="OnMarkSmallerClick" AutomationProperties.Name="Smaller" />
+                                    <Button Content="−" Width="30" Click="OnMarkSmallerClick" AutomationProperties.Name="{l:T mapSettings.smaller}" />
                                     <TextBlock Text="{Binding MarkSize}" MinWidth="34" TextAlignment="Center" VerticalAlignment="Center" />
-                                    <Button Content="+" Width="30" Click="OnMarkLargerClick" AutomationProperties.Name="Larger" />
+                                    <Button Content="+" Width="30" Click="OnMarkLargerClick" AutomationProperties.Name="{l:T mapSettings.larger}" />
                                 </StackPanel>
                                 <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding IsThemeSized}"
-                                           Text="Dark's corner is sized in Map Theme, with the rest of the map's look." />
+                                           Text="{l:T mapSettings.darksCornerIsSizedIn}" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock Text="Colour" MinWidth="70" VerticalAlignment="Center" />
+                                    <TextBlock Text="{l:T mapSettings.colour}" MinWidth="70" VerticalAlignment="Center" />
                                     <controls:ColorPickerButton SelectedColor="{Binding MarkColor}" NoColorText="Border colour" />
                                 </StackPanel>
 
-                                <Button x:Name="DeletePropertyButton" Content="Delete Propert_y" Click="OnDeletePropertyClick"
+                                <Button x:Name="DeletePropertyButton" Content="{l:T mapSettings.deleteProperty}" Click="OnDeletePropertyClick"
                                         IsEnabled="{Binding CanRenameProperty}" Margin="0,8,0,8"
-                                        ToolTip.Tip="Its rooms lose it when you choose OK" />
+                                        ToolTip.Tip="{l:T mapSettings.itsRoomsLoseItWhen}" />
                             </StackPanel>
                         </ScrollViewer>
                     </Border>
@@ -478,8 +479,8 @@
 
         <!-- OK / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

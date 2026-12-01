@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Globalization;
 using Trizbort.Domain.Elements;
 using Trizbort.Domain.Enums;
@@ -10,42 +11,42 @@ public static class EnumDisplay
 {
     public static string For(RoomShape shape) => shape switch
     {
-        RoomShape.SquareCorners => "Straight Edges",
-        RoomShape.RoundedCorners => "Rounded Corners",
-        RoomShape.Ellipse => "Ellipse",
-        RoomShape.Octagonal => "Octagonal",
+        RoomShape.SquareCorners => Strings.Get("choices.straightEdges", "Straight Edges"),
+        RoomShape.RoundedCorners => Strings.Get("choices.roundedCorners", "Rounded Corners"),
+        RoomShape.Ellipse => Strings.Get("choices.ellipse", "Ellipse"),
+        RoomShape.Octagonal => Strings.Get("choices.octagonal", "Octagonal"),
         _ => shape.ToString()
     };
 
     public static string For(HandDrawnStyle style) => style switch
     {
-        HandDrawnStyle.MapDefault => Settings.HandDrawn ? "Map setting (hand-drawn)" : "Map setting (straight)",
-        HandDrawnStyle.HandDrawn => "Hand-drawn",
-        HandDrawnStyle.Straight => "Straight",
+        HandDrawnStyle.MapDefault => Settings.HandDrawn ? Strings.Get("choices.mapSettingHandDrawn", "Map setting (hand-drawn)") : Strings.Get("choices.mapSettingStraight", "Map setting (straight)"),
+        HandDrawnStyle.HandDrawn => Strings.Get("choices.handDrawn", "Hand-drawn"),
+        HandDrawnStyle.Straight => Strings.Get("choices.straight", "Straight"),
         _ => style.ToString()
     };
 
     public static string For(BorderDashStyle style) => style switch
     {
-        BorderDashStyle.Solid => "Solid",
-        BorderDashStyle.Dash => "Dash",
-        BorderDashStyle.DashDot => "Dash-dot",
-        BorderDashStyle.DashDotDot => "Dash-dot-dot",
-        BorderDashStyle.Dot => "Dot",
-        BorderDashStyle.None => "None",
+        BorderDashStyle.Solid => Strings.Get("choices.solid", "Solid"),
+        BorderDashStyle.Dash => Strings.Get("choices.dash", "Dash"),
+        BorderDashStyle.DashDot => Strings.Get("choices.dashDot", "Dash-dot"),
+        BorderDashStyle.DashDotDot => Strings.Get("choices.dashDotDot", "Dash-dot-dot"),
+        BorderDashStyle.Dot => Strings.Get("choices.dot", "Dot"),
+        BorderDashStyle.None => Strings.Get("choices.none", "None"),
         _ => style.ToString()
     };
 
     public static string For(LabelAlign align) => align switch
     {
-        LabelAlign.Usual => "Usual (centred; Markdown on the left)",
-        LabelAlign.Centre => "Centre",
+        LabelAlign.Usual => Strings.Get("choices.usualCenteredMarkdownOnThe", "Usual (centered; Markdown on the left)"),
+        LabelAlign.Centre => Strings.Get("choices.center", "Center"),
         _ => align.ToString()
     };
 
     public static string For(LabelVerticalAlign align) => align switch
     {
-        LabelVerticalAlign.Usual => "Usual (middle; Markdown at the top)",
+        LabelVerticalAlign.Usual => Strings.Get("choices.usualMiddleMarkdownAtThe", "Usual (middle; Markdown at the top)"),
         _ => align.ToString()
     };
 

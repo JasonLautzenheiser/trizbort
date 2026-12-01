@@ -20,8 +20,8 @@ internal class PreparationExporter : CodeExporter
 {
   public IReadOnlyList<Location> Locations => LocationsInExportOrder;
   public IReadOnlyList<ExportRegion> Regions => RegionsInExportOrder;
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new();
-  public override string FileDialogTitle => "";
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new();
+  public override UiText FileDialogTitle => UiText.Plain("");
   protected override IEnumerable<string> ReservedWords => new[] { "reserved" };
 
   protected override string GetExportName(Room room, int? suffix)

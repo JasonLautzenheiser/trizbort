@@ -8,7 +8,7 @@ using Trizbort.Editor;
 namespace Trizbort.Automap;
 
 /// <summary>The outcome of a headless automap run: Error is null on success.</summary>
-public sealed record HeadlessAutomapResult(string Transcript, string Error, Exception Failure = null)
+public sealed record HeadlessAutomapResult(string Transcript, UiText Error, Exception Failure = null)
 {
   public bool Succeeded => Error == null;
 
@@ -41,16 +41,16 @@ public static class HeadlessAutomap
   {
     if (project == null) throw new ArgumentNullException(nameof(project));
     if (string.IsNullOrWhiteSpace(transcriptPath))
-      return new HeadlessAutomapResult(transcriptPath, "No transcript file was given.");
+      return new HeadlessAutomapResult(transcriptPath, new UiText("cli.noTranscript"));
     if (!File.Exists(transcriptPath))
-      return new HeadlessAutomapResult(transcriptPath, "Transcript file not found: " + transcriptPath);
+      return new HeadlessAutomapResult(transcriptPath, new UiText("cli.transcriptNotFound", transcriptPath));
 
-    string error = null;
+    UiText error = null;
     Exception failure = null;
     var engine = new Automap((message, title) => error ??= message, prompts ?? NonInteractiveEditorPrompts.Instance);
     engine.AutomapFailed += ex =>
     {
-      error ??= ex.Message;
+      error ??= UiTextException.Of(ex);
       failure ??= ex;
     };
 
@@ -64,7 +64,7 @@ public static class HeadlessAutomap
     }
     catch (Exception ex)
     {
-      error ??= ex.Message;
+      error ??= UiTextException.Of(ex);
       failure ??= ex;
     }
     finally

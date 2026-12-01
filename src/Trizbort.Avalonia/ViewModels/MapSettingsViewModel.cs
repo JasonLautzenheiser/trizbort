@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,7 +21,7 @@ public partial class RegionItemViewModel : ViewModelBase
     private string _name = string.Empty;
 
     /// <summary>As shown: "No Region" for the default region.</summary>
-    public string DisplayName => IsDefaultRegion ? Region.NoRegionDisplayName : Name;
+    public string DisplayName => IsDefaultRegion ? Strings.Get("region.none") : Name;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FillBrush))]
@@ -74,8 +75,8 @@ public partial class RegionItemViewModel : ViewModelBase
 
 public partial class MapSettingsViewModel : ViewModelBase
 {
-    public const string EmptyRoomNameMessage = "The default room name can't be empty. Please put something in there.";
-    public const string NoLetterRoomNameMessage = "The default room name must contain one letter. Please include a letter.";
+    public static string EmptyRoomNameMessage => Strings.Text("mapSettings.defaultRoomNameEmpty", "The default room name can't be empty. Please put something in there.");
+    public static string NoLetterRoomNameMessage => Strings.Text("mapSettings.defaultRoomNameNoLetter", "The default room name must contain one letter. Please include a letter.");
 
     [ObservableProperty]
     private int _selectedTabIndex;

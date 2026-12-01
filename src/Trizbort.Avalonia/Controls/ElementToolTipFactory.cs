@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -27,19 +28,22 @@ internal static class ElementToolTipFactory
     internal static Control Build(TooltipModel model)
     {
         var panel = new StackPanel { Spacing = 2, MaxWidth = MaxTextWidth };
-        if (model.Title.Length > 0)
+        var title = Strings.Format(model.Title);
+        var body = Strings.Format(model.Body);
+        var footer = Strings.Format(model.Footer);
+        if (title.Length > 0)
         {
-            panel.Children.Add(CreateText(model.Title, FontWeight.Bold, FontStyle.Normal, 0));
+            panel.Children.Add(CreateText(title, FontWeight.Bold, FontStyle.Normal, 0));
         }
 
-        if (model.Body.Length > 0)
+        if (body.Length > 0)
         {
-            panel.Children.Add(CreateText(model.Body, FontWeight.Normal, FontStyle.Normal, 0));
+            panel.Children.Add(CreateText(body, FontWeight.Normal, FontStyle.Normal, 0));
         }
 
-        if (model.Footer.Length > 0)
+        if (footer.Length > 0)
         {
-            panel.Children.Add(CreateText(model.Footer, FontWeight.Normal, FontStyle.Italic, -1));
+            panel.Children.Add(CreateText(footer, FontWeight.Normal, FontStyle.Italic, -1));
         }
 
         return new Border

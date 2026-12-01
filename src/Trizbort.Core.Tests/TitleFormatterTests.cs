@@ -19,7 +19,7 @@ public class TitleFormatterTests
   [TestCase(true, true, "Untitled* - Trizbort - 2.4.0")]
   public void Unsaved_UsesUntitledWithOptionalDirtyMarker(bool isDirty, bool showFullPath, string expected)
   {
-    var title = TitleFormatter.Format("Untitled", string.Empty, isDirty, showFullPath, AppName, Version);
+    string title = TitleFormatter.Format("Untitled", string.Empty, isDirty, showFullPath, AppName, Version);
 
     title.ShouldBe(expected);
   }
@@ -28,7 +28,7 @@ public class TitleFormatterTests
   [TestCase(true, "basics* - Trizbort - 2.4.0")]
   public void Saved_ShowsProjectNameWhenFullPathIsOff(bool isDirty, string expected)
   {
-    var title = TitleFormatter.Format("basics", FilePath, isDirty, false, AppName, Version);
+    string title = TitleFormatter.Format("basics", FilePath, isDirty, false, AppName, Version);
 
     title.ShouldBe(expected);
   }
@@ -37,7 +37,7 @@ public class TitleFormatterTests
   [TestCase(true, @"C:\maps\basics.trizbort* - Trizbort - 2.4.0")]
   public void Saved_ShowsFullPathWhenEnabled(bool isDirty, string expected)
   {
-    var title = TitleFormatter.Format("basics", FilePath, isDirty, true, AppName, Version);
+    string title = TitleFormatter.Format("basics", FilePath, isDirty, true, AppName, Version);
 
     title.ShouldBe(expected);
   }
@@ -46,7 +46,7 @@ public class TitleFormatterTests
   [TestCase(true, "https://example.com/maps/basics.trizbort* - Trizbort - 2.4.0")]
   public void UrlFileName_IsShownWhole_WhenFullPathIsEnabled(bool isDirty, string expected)
   {
-    var title = TitleFormatter.Format("basics", UrlFile, isDirty, true, AppName, Version);
+    string title = TitleFormatter.Format("basics", UrlFile, isDirty, true, AppName, Version);
 
     title.ShouldBe(expected);
   }
@@ -54,7 +54,7 @@ public class TitleFormatterTests
   [Test]
   public void UrlFileName_UsesProjectName_WhenFullPathIsOff()
   {
-    var title = TitleFormatter.Format("basics", UrlFile, false, false, AppName, Version);
+    string title = TitleFormatter.Format("basics", UrlFile, false, false, AppName, Version);
 
     title.ShouldBe("basics - Trizbort - 2.4.0");
   }
@@ -62,7 +62,7 @@ public class TitleFormatterTests
   [Test]
   public void FullPathEnabled_WithoutFile_StillShowsUntitled()
   {
-    var title = TitleFormatter.Format("Untitled", null, true, true, AppName, Version);
+    string title = TitleFormatter.Format("Untitled", null, true, true, AppName, Version);
 
     title.ShouldBe("Untitled* - Trizbort - 2.4.0");
   }
@@ -70,7 +70,7 @@ public class TitleFormatterTests
   [Test]
   public void EmptyProjectName_WithFile_FallsBackToUntitled()
   {
-    var title = TitleFormatter.Format(string.Empty, FilePath, false, false, AppName, Version);
+    string title = TitleFormatter.Format(string.Empty, FilePath, false, false, AppName, Version);
 
     title.ShouldBe("Untitled - Trizbort - 2.4.0");
   }
@@ -78,7 +78,7 @@ public class TitleFormatterTests
   [Test]
   public void BuildMetadata_IsStrippedFromVersion()
   {
-    var title = TitleFormatter.Format("basics", FilePath, false, false, AppName, "2.4.0+abc1234");
+    string title = TitleFormatter.Format("basics", FilePath, false, false, AppName, "2.4.0+abc1234");
 
     title.ShouldBe("basics - Trizbort - 2.4.0");
   }
@@ -86,7 +86,7 @@ public class TitleFormatterTests
   [Test]
   public void EmptyVersion_OmitsVersionSegment()
   {
-    var title = TitleFormatter.Format("basics", FilePath, true, false, AppName, string.Empty);
+    string title = TitleFormatter.Format("basics", FilePath, true, false, AppName, string.Empty);
 
     title.ShouldBe("basics* - Trizbort");
   }

@@ -35,7 +35,7 @@ public class LabelledWayThroughTests : IsolatedProjectTests
       return Task.FromResult(RoomDisambiguation.CreateNew());
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       Task.FromResult(true);
   }
 

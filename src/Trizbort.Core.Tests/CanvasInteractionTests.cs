@@ -333,7 +333,7 @@ public class CanvasInteractionTests
     Release(new Vector(132, 82));
 
     _session.Undo.CanUndo.ShouldBeTrue();
-    _session.Undo.UndoTitle.ShouldBe("Move");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Move");
     FindRoom(id).Position.X.ShouldBe(100f, 0.5f);
 
     _session.PerformUndo();
@@ -521,7 +521,7 @@ public class CanvasInteractionTests
     var connection = _session.Project.Elements.OfType<Connection>().Single();
     connection.VertexList[1].Port.ShouldNotBeNull();
     _session.Selection.Contains(connection).ShouldBeTrue();
-    _session.Undo.UndoTitle.ShouldBe("Add connection");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Add connection");
 
     _session.PerformUndo();
     _session.Project.Elements.OfType<Connection>().ShouldBeEmpty();

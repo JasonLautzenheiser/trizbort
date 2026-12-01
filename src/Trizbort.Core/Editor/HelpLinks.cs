@@ -8,7 +8,7 @@ public static class HelpLinks
   /// <summary>The user guide website (GitHub Pages, built from Docs/ at each release).</summary>
   public const string UserGuide = "https://leeoades.github.io/trizbort/";
 
-  public const string Title = "Online Help";
+  public static readonly UiText Title = new("help.title");
 
   /// <summary>Opens <paramref name="uri" /> through the session prompts; shows a message when that fails.</summary>
   public static async Task OpenAsync(EditorSession session, string uri)
@@ -16,6 +16,6 @@ public static class HelpLinks
     var opened = await session.Prompts.OpenUriAsync(uri);
     if (opened) return;
 
-    await session.Prompts.MessageAsync($"Unable to open the link:\n\n{uri}", Title);
+    await session.Prompts.MessageAsync(new UiText("help.cantOpen", uri), Title);
   }
 }

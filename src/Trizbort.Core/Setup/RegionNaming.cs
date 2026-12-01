@@ -10,8 +10,8 @@ namespace Trizbort.Setup;
 /// </summary>
 public static class RegionNaming
 {
-  public const string EmptyMessage = "You can't have an empty region name.";
-  public const string InvalidCharacterMessage = "Region names can't contain '_' or ':'.";
+  public static readonly UiText EmptyMessage = new("region.emptyName");
+  public static readonly UiText InvalidCharacterMessage = new("region.badCharacter");
 
   /// <summary>Trims the name and replaces double quotes with single quotes.</summary>
   public static string Sanitize(string name)
@@ -19,27 +19,27 @@ public static class RegionNaming
     return (name ?? string.Empty).Trim().Replace("\"", "'");
   }
 
-  public static string DuplicateMessage(string name)
+  public static UiText DuplicateMessage(object name)
   {
-    return $"A region already exists with the name '{name}'.";
+    return new UiText("region.exists", name);
   }
 
   /// <summary>
-  ///   Returns an error message for the name, or an empty string when it is valid. <paramref name="existing" />
+  ///   Returns an error message for the name, or null when it is valid. <paramref name="existing" />
   ///   holds the names to clash with; a name equal (ignoring case) to <paramref name="current" />, the region's own
   ///   name, never counts as a duplicate.
   /// </summary>
-  public static string Validate(string name, IEnumerable<string> existing, string current)
+  public static UiText Validate(string name, IEnumerable<string> existing, string current)
   {
     var sanitized = Sanitize(name);
     if (sanitized.Length == 0) return EmptyMessage;
     if (sanitized.IndexOfAny(new[] { '_', ':' }) >= 0) return InvalidCharacterMessage;
-    if (current != null && sanitized.Equals(current, StringComparison.OrdinalIgnoreCase)) return string.Empty;
+    if (current != null && sanitized.Equals(current, StringComparison.OrdinalIgnoreCase)) return null;
     // "No Region" is what the default region is called on screen
     if (Trizbort.Domain.Misc.Region.LooksLikeDefault(sanitized))
-      return DuplicateMessage(Trizbort.Domain.Misc.Region.NoRegionDisplayName);
+      return DuplicateMessage(new UiText("region.none"));
     if (existing != null && existing.Any(p => p != null && p.Equals(sanitized, StringComparison.OrdinalIgnoreCase)))
       return DuplicateMessage(sanitized);
-    return string.Empty;
+    return null;
   }
 }

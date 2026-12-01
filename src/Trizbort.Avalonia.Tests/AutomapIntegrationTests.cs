@@ -18,7 +18,7 @@ namespace Trizbort.Avalonia.Tests;
 public class AutomapIntegrationTests
 {
     private Project? _previousProject;
-    private Action<string, string>? _previousErrorReporter;
+    private Action<UiText, UiText>? _previousErrorReporter;
     private IEditorPrompts? _previousPrompts;
     private string? _tempTranscriptPath;
     private MainWindowViewModel? _lastVm;

@@ -36,7 +36,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       return Task.FromResult(Answer);
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       Task.FromResult(true);
   }
 
@@ -79,7 +79,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       engine.CanCorrectArrival.ShouldBeTrue();
 
       engine.CurrentRoom.ShouldBe(rod);
-      engine.ArrivalAssumption.ShouldBe("East from Maze was unexplored, and led somewhere with the same name and " +
+      engine.ArrivalAssumption.InWords().ShouldBe("East from Maze was unexplored, and led somewhere with the same name and " +
                                         "description, so it looks like it loops back: automap kept you there.");
 
       (await engine.CorrectArrivalAsync()).ShouldBeTrue();
@@ -155,7 +155,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       return Task.FromResult(RoomDisambiguation.CreateNew());
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       Task.FromResult(true);
   }
 
@@ -185,7 +185,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       await WaitFor(() => engine.CurrentRoom == gold, "in the gold room");
       // the only Maze on the map: taken for it without asking
       engine.CanCorrectArrival.ShouldBeTrue();
-      engine.ArrivalAssumption.ShouldBe("North from Hall was unexplored. Automap took you to be in Maze, " +
+      engine.ArrivalAssumption.InWords().ShouldBe("North from Hall was unexplored. Automap took you to be in Maze, " +
                                         "already on the map, as it has the same name and description.");
 
       (await engine.CorrectArrivalAsync()).ShouldBeTrue();
@@ -239,7 +239,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       var made = engine.CurrentRoom;
       made.ShouldNotBe(pit);
       engine.CanCorrectArrival.ShouldBeTrue();
-      engine.ArrivalAssumption.ShouldBe("Down from Hall led somewhere new to the map, so automap added In West Pit. " +
+      engine.ArrivalAssumption.InWords().ShouldBe("Down from Hall led somewhere new to the map, so automap added In West Pit. " +
                                         "Another room on the map has its name: it may be that one, described differently.");
       answers.Answer = RoomDisambiguation.Choose(pit);
 
@@ -293,7 +293,7 @@ public class CorrectArrivalTests : IsolatedProjectTests
       await WaitFor(() => engine.CurrentRoom == keys, "taken back to the keys room");
 
       engine.CanCorrectArrival.ShouldBeTrue();
-      engine.ArrivalAssumption.ShouldBe("West from Maze (coins) leads to Maze (keys) on the map, so automap took you " +
+      engine.ArrivalAssumption.InWords().ShouldBe("West from Maze (coins) leads to Maze (keys) on the map, so automap took you " +
                                         "there. Two other rooms on the map are also called Maze, so it may be " +
                                         "one of them.");
 

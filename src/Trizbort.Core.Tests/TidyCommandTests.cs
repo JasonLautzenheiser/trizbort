@@ -62,7 +62,7 @@ public class TidyCommandTests
       return Task.FromResult(Answer);
     }
 
-    public Task<T> RunWithProgressAsync<T>(string title, string message, int expectedMs, System.Func<CancellationToken, T> work, CancellationToken token = default)
+    public Task<T> RunWithProgressAsync<T>(UiText title, UiText message, int expectedMs, System.Func<CancellationToken, T> work, CancellationToken token = default)
     {
       ProgressTitle = title;
       if (!CancelProgress) return Task.Run(() => work(token));

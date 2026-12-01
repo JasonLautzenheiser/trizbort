@@ -82,7 +82,7 @@ public class WaypointInteractionTests : CanvasGestureTestBase
     remaining.Id.ShouldBe(id);
     remaining.GetCurveWaypoint(CurveWaypoint.Middle).ShouldBeNull();
     Session.SelectedWaypoint.ShouldBeNull();
-    Session.Undo.UndoTitle.ShouldBe("Delete waypoint");
+    Session.Undo.UndoTitle.InWords().ShouldBe("Delete waypoint");
 
     // With no waypoint selected, the next Delete removes the connection.
     Session.DeleteSelected();

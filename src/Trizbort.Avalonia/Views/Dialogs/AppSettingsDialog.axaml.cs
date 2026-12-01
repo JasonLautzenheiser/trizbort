@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -40,11 +41,11 @@ public partial class AppSettingsDialog : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Your Token",
+            Title = Strings.Get("appSettings.yourToken", "Your Token"),
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Pictures (PNG, SVG)") { Patterns = new[] { "*.png", "*.svg" } }
+                new FilePickerFileType(Strings.Get("appSettings.picturesPngSvg", "Pictures (PNG, SVG)")) { Patterns = new[] { "*.png", "*.svg" } }
             }
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) viewModel.UseOwnToken(path);

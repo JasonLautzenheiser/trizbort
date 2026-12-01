@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -259,7 +260,7 @@ public partial class MapThemeDialog : Window
         }
         catch (Exception ex)
         {
-            _ = ShowErrorAsync("Duplicate Theme Error", $"Failed to copy the theme:\n{ex.Message}");
+            _ = ShowErrorAsync(Strings.Text("mapTheme.duplicateError", "Duplicate Theme Error"), Strings.Text("mapTheme.duplicateFailed", "Failed to copy the theme:\n{0}", ex.Message));
         }
     }
 
@@ -278,7 +279,7 @@ public partial class MapThemeDialog : Window
         }
         catch (Exception ex)
         {
-            await ShowErrorAsync("Import Theme Error", $"Failed to import theme:\n{ex.Message}");
+            await ShowErrorAsync(Strings.Text("mapTheme.importError", "Import Theme Error"), Strings.Text("mapTheme.importFailed", "Failed to import theme:\n{0}", ex.Message));
         }
     }
 
@@ -296,7 +297,7 @@ public partial class MapThemeDialog : Window
         }
         catch (Exception ex)
         {
-            await ShowErrorAsync("Export Theme Error", $"Failed to export theme:\n{ex.Message}");
+            await ShowErrorAsync(Strings.Text("mapTheme.exportError", "Export Theme Error"), Strings.Text("mapTheme.exportFailed", "Failed to export theme:\n{0}", ex.Message));
         }
     }
 
@@ -305,8 +306,8 @@ public partial class MapThemeDialog : Window
         if (_vm?.SelectedEntry is not { IsMine: true } entry) return;
         var dialogService = App.Services?.GetService<IDialogService>();
         if (dialogService != null &&
-            !await dialogService.ShowConfirmationAsync(this, "Delete Theme",
-                $"Delete the theme '{entry.Name}'? Maps that use its look keep it; it just leaves this list."))
+            !await dialogService.ShowConfirmationAsync(this, Strings.Text("mapTheme.deleteTitle", "Delete Theme"),
+                Strings.Text("mapTheme.deleteQuestion", "Delete the theme '{0}'? Maps that use its look keep it; it just leaves this list.", entry.Name)))
             return;
         try
         {
@@ -314,7 +315,7 @@ public partial class MapThemeDialog : Window
         }
         catch (Exception ex)
         {
-            await ShowErrorAsync("Delete Theme Error", $"Failed to delete theme:\n{ex.Message}");
+            await ShowErrorAsync(Strings.Text("mapTheme.deleteError", "Delete Theme Error"), Strings.Text("mapTheme.deleteFailed", "Failed to delete theme:\n{0}", ex.Message));
         }
     }
 
@@ -333,7 +334,7 @@ public partial class MapThemeDialog : Window
         if (vm.HasIndividualStyles)
         {
             // only asked when some rooms or lines have styling a theme would otherwise leave alone
-            var answer = await AskAsync(MapThemeViewModel.ReplaceQuestion, "_Change Them", "_Keep Them");
+            var answer = await AskAsync(MapThemeViewModel.ReplaceQuestion, Strings.Text("mapTheme.changeThem", "_Change Them"), Strings.Text("mapTheme.keepThem", "_Keep Them"));
             if (answer == null) return;
             vm.ReplaceIndividualStyles = answer.Value;
         }
@@ -345,7 +346,7 @@ public partial class MapThemeDialog : Window
     {
         if (_vm?.HasChanges == true)
         {
-            var answer = await AskAsync("Throw away the changes you've made to these themes?", "_Throw Away", "_Keep Editing");
+            var answer = await AskAsync(Strings.Text("mapTheme.throwAwayQuestion", "Throw away the changes you've made to these themes?"), Strings.Text("mapTheme.throwAway", "_Throw Away"), Strings.Text("mapTheme.keepEditing", "_Keep Editing"));
             if (answer != true) return;
         }
 
@@ -358,7 +359,7 @@ public partial class MapThemeDialog : Window
         bool? answer = null;
         var ask = new Window
         {
-            Title = "Map Theme",
+            Title = Strings.Text("mapTheme.mapTheme", "Map Theme"),
             Width = 460,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
@@ -367,7 +368,7 @@ public partial class MapThemeDialog : Window
         };
         var first = new Button { Content = yes, IsDefault = true };
         var second = new Button { Content = no };
-        var cancel = new Button { Content = "Cancel", IsCancel = true };
+        var cancel = new Button { Content = Strings.Text("common.cancel", "Cancel"), IsCancel = true };
         first.Click += (_, _) => { answer = true; ask.Close(); };
         second.Click += (_, _) => { answer = false; ask.Close(); };
         cancel.Click += (_, _) => ask.Close();

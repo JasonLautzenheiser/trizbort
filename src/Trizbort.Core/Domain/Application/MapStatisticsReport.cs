@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using System.Text;
+using System.Collections.Generic;
 using Trizbort.Domain.Elements;
 using Trizbort.Setup;
 
@@ -17,78 +17,86 @@ public readonly record struct MapDimensions(
 /// <summary>Builds the Map Statistics report text (ticket 087). Reads <see cref="Project.Current" />.</summary>
 public static class MapStatisticsReport
 {
-  private const string NoRooms = "No rooms to take stats of.";
-
-  public static string Build(MapDimensions dimensions)
+  /// <summary>The report, a line at a time (null for a blank line); the app words it.</summary>
+  public static IReadOnlyList<UiText> Build(MapDimensions dimensions)
   {
-    if (MapStatistics.NumberOfRooms == 0) return NoRooms;
+    var lines = new List<UiText>();
+    if (MapStatistics.NumberOfRooms == 0)
+    {
+      lines.Add(new UiText("stats.noRooms"));
+      return lines;
+    }
 
-    var sb = new StringBuilder();
-    void Line(string text = "") => sb.Append(text).Append('\n');
+    void Line(string key = null, params object[] values) => lines.Add(key == null ? null : new UiText(key, values));
+    // "1 door", "2 doors"
+    void Count(string key, string one, int count, params object[] more) =>
+      Line(count == 1 ? one : key, new object[] { count }.Concat(more).ToArray());
 
-    Line($"# of Rooms: {MapStatistics.NumberOfRooms}");
-    Line($"# of Dark Rooms: {MapStatistics.NumberOfDarkRooms}");
-    Line($"# of Unconnected Rooms: {MapStatistics.NumberOfFloatingRooms}");
+    Line("stats.rooms", MapStatistics.NumberOfRooms);
+    Line("stats.darkRooms", MapStatistics.NumberOfDarkRooms);
+    Line("stats.unconnectedRooms", MapStatistics.NumberOfFloatingRooms);
     Line();
 
-    if (MapStatistics.NumberOfStartRooms == 1) Line($"Start room = {MapStatistics.StartRoomName}");
-    else if (MapStatistics.NumberOfStartRooms > 1) Line("More than one start room.");
-    else Line("No start room.");
+    if (MapStatistics.NumberOfStartRooms == 1) Line("stats.startRoom", MapStatistics.StartRoomName);
+    else if (MapStatistics.NumberOfStartRooms > 1) Line("stats.manyStartRooms");
+    else Line("stats.noStartRoom");
 
-    if (MapStatistics.NumberOfEndRooms == 1) Line($"End room = {MapStatistics.EndRoomName}");
-    else if (MapStatistics.NumberOfEndRooms > 1) Line($"End rooms = ({MapStatistics.EndRoomName})");
-    else Line("No end room.");
-
-    Line();
-    Line($"Dimensions with margins: height {Num(dimensions.WithMarginsHeight)}, width {Num(dimensions.WithMarginsWidth)}");
-    Line($"Dimensions without margins: height {Num(dimensions.WithoutMarginsHeight)}, width {Num(dimensions.WithoutMarginsWidth)}");
+    if (MapStatistics.NumberOfEndRooms == 1) Line("stats.endRoom", MapStatistics.EndRoomName);
+    else if (MapStatistics.NumberOfEndRooms > 1) Line("stats.endRooms", MapStatistics.EndRoomName);
+    else Line("stats.noEndRoom");
 
     Line();
-    Line($"# of Connections: {MapStatistics.NumberOfConnections} total, {MapStatistics.UnlabeledConnections} unlabeled, " +
-         $"{MapStatistics.NumberOfOneWayConnections} one-way, {MapStatistics.NumberOfDottedConnections} dashed/dotted, " +
-         $"{MapStatistics.UpDown} up/down, {MapStatistics.InOut} in/out.");
-    Line($"# of Dangling Connections: {MapStatistics.NumberOfDanglingConnections}");
-    Line($"# of Self Looping Connections: {MapStatistics.NumberOfLoopingConnections}");
-    Line($"# of Dead Ends: {MapStatistics.NumberOfDeadEnds}");
+    Line("stats.withMargins", Num(dimensions.WithMarginsHeight), Num(dimensions.WithMarginsWidth));
+    Line("stats.withoutMargins", Num(dimensions.WithoutMarginsHeight), Num(dimensions.WithoutMarginsWidth));
 
     Line();
-    Line($"{MapStatistics.NumberOfDoors} door{Plural(MapStatistics.NumberOfDoors)}, {MapStatistics.NumberOfLockedDoors} locked, " +
-         $"{MapStatistics.NumberOfLockableDoors} lockable, {MapStatistics.NumberOfOpenDoors} open, {MapStatistics.NumberOfOpenableDoors} openable");
+    Line("stats.connections", MapStatistics.NumberOfConnections, MapStatistics.UnlabeledConnections,
+      MapStatistics.NumberOfOneWayConnections, MapStatistics.NumberOfDottedConnections, MapStatistics.UpDown,
+      MapStatistics.InOut);
+    Line("stats.danglingConnections", MapStatistics.NumberOfDanglingConnections);
+    Line("stats.loopingConnections", MapStatistics.NumberOfLoopingConnections);
+    Line("stats.deadEnds", MapStatistics.NumberOfDeadEnds);
+
+    Line();
+    Count("stats.doors", "stats.doorsOne", MapStatistics.NumberOfDoors, MapStatistics.NumberOfLockedDoors, MapStatistics.NumberOfLockableDoors,
+      MapStatistics.NumberOfOpenDoors, MapStatistics.NumberOfOpenableDoors);
 
     var regions = Settings.Regions.OrderBy(p => p.RegionName)
                           .Where(p => p.RegionName != Misc.Region.DefaultRegion).ToList();
 
     Line();
-    Line($"# of Regions: {MapStatistics.NumberOfRegions}");
-    Line($"# of Rooms without a region: {MapStatistics.NumberOfRoomsWithoutRegion()}");
+    Line("stats.regions", MapStatistics.NumberOfRegions);
+    Line("stats.roomsWithoutRegion", MapStatistics.NumberOfRoomsWithoutRegion());
     if (MapStatistics.NumberOfRegions > 0)
     {
-      Line("Regions:");
+      Line("stats.regionsHeading");
       foreach (var region in regions)
       {
         var count = MapStatistics.NumberOfRoomsInRegion(region.RegionName);
-        Line($"{region.RegionName} ({count} {(count == 1 ? "room" : "rooms")})");
+        Line(count == 1 ? "stats.regionRoomsOne" : "stats.regionRooms", region.RegionName, count);
       }
     }
 
     Line();
-    Line($"Total # Objects in All Rooms: {MapStatistics.NumberOfTotalObjectsInRooms}");
-    Line($"Total # Rooms with Objects: {MapStatistics.NumberOfRoomsWithObjects}, {MapStatistics.NumberOfRoomsWithXObjects(1, false)} with 1, " +
-         $"{MapStatistics.NumberOfRoomsWithXObjects(2, false)} with 2, {MapStatistics.NumberOfRoomsWithXObjects(3, true)} with 3+");
+    Line("stats.objects", MapStatistics.NumberOfTotalObjectsInRooms);
+    Line("stats.roomsWithObjects", MapStatistics.NumberOfRoomsWithObjects, MapStatistics.NumberOfRoomsWithXObjects(1, false),
+      MapStatistics.NumberOfRoomsWithXObjects(2, false), MapStatistics.NumberOfRoomsWithXObjects(3, true));
 
     Line();
-    Line($"Total # of Rooms with subtitles: {MapStatistics.NumberOfRoomsWithSubtitles}");
-    Line($"Total # of Rooms with descriptions: {MapStatistics.NumberOfDescribedRooms}");
+    Line("stats.subtitles", MapStatistics.NumberOfRoomsWithSubtitles);
+    Line("stats.descriptions", MapStatistics.NumberOfDescribedRooms);
 
     Line();
-    Line($"{new string('=', 30)}Odd stuff below here");
+    Line("stats.oddStuff");
 
     Line();
-    Line($"Duplicate rooms: {MapStatistics.DuplicateNamedRooms}.");
+    var duplicates = MapStatistics.DuplicateNamedRooms;
+    if (duplicates.Length == 0) Line("stats.noDuplicateRooms");
+    else Line("stats.duplicateRooms", duplicates);
 
     Line();
-    Line($"Room shapes: {MapStatistics.NumberOfRectangularRooms} rectangular, {MapStatistics.NumberOfEllipticalRooms} elliptical, " +
-         $"{MapStatistics.NumberOfRoundCornerRooms} round cornered, {MapStatistics.NumberOfOctagonalRooms} octagonal.");
+    Line("stats.shapes", MapStatistics.NumberOfRectangularRooms, MapStatistics.NumberOfEllipticalRooms,
+      MapStatistics.NumberOfRoundCornerRooms, MapStatistics.NumberOfOctagonalRooms);
 
     Line();
     if (MapStatistics.NumberOfRegions > 0)
@@ -100,34 +108,34 @@ public static class MapStatisticsReport
           ", ",
           Project.Current.Elements.OfType<Room>().OrderBy(p => p.Name).Where(p => p.Region == region.RegionName)
                  .Select(p => p.Name));
-        if (count == 0) Line($"{region.RegionName} has no rooms.");
-        else if (count == 1) Line($"Only room in {region.RegionName}: {names}");
-        else Line($"List of rooms in {region.RegionName}: {names}");
+        if (count == 0) Line("stats.regionEmpty", region.RegionName);
+        else if (count == 1) Line("stats.regionOnlyRoom", region.RegionName, names);
+        else Line("stats.regionRoomList", region.RegionName, names);
       }
       Line();
     }
 
     var bent = MapStatistics.BentConnections(true);
-    Line($"{MapStatistics.UpDown} up-down connection{Plural(MapStatistics.UpDown)}");
-    Line($"{MapStatistics.InOut} in-out connection{Plural(MapStatistics.InOut)}");
-    Line($"{MapStatistics.CustomConnections} custom connection{Plural(MapStatistics.CustomConnections)}");
-    Line($"{MapStatistics.DiagonalConnections(2)} diagonal connection{Plural(MapStatistics.DiagonalConnections(2))} (2-way)");
-    Line($"{MapStatistics.DiagonalConnections(1)} diagonal connection{Plural(MapStatistics.DiagonalConnections(1))} (1-way)");
-    Line($"{MapStatistics.HasMiddleText} connection{Plural(MapStatistics.HasMiddleText)} with middle text");
-    Line($"{bent} bent connection{Plural(bent)}, {MapStatistics.BentConnections(false)} with no text");
+    Count("stats.upDown", "stats.upDownOne", MapStatistics.UpDown);
+    Count("stats.inOut", "stats.inOutOne", MapStatistics.InOut);
+    Count("stats.custom", "stats.customOne", MapStatistics.CustomConnections);
+    Count("stats.diagonal2", "stats.diagonal2One", MapStatistics.DiagonalConnections(2));
+    Count("stats.diagonal1", "stats.diagonal1One", MapStatistics.DiagonalConnections(1));
+    Count("stats.middleText", "stats.middleTextOne", MapStatistics.HasMiddleText);
+    Count("stats.bent", "stats.bentOne", bent, MapStatistics.BentConnections(false));
     Line();
 
-    Line(MapStatistics.DupConnectionList("in"));
-    Line(MapStatistics.DupConnectionList("out"));
-    Line(MapStatistics.DupConnectionList("up"));
-    Line(MapStatistics.DupConnectionList("down"));
+    foreach (var exit in new[] { "in", "out", "up", "down" }) lines.Add(MapStatistics.DupConnectionList(exit));
 
-    return sb.ToString();
+    return lines;
   }
 
-  private static string Plural(int count)
+  /// <summary>The report in the app's language (<see cref="UiText.Words" />), as shown and saved.</summary>
+  public static string Text(MapDimensions dimensions)
   {
-    return count == 1 ? string.Empty : "s";
+    var lines = Build(dimensions);
+    if (lines.Count == 1) return lines[0].InWords();
+    return string.Concat(lines.Select(line => (line?.InWords() ?? string.Empty) + "\n"));
   }
 
   private static string Num(float value)

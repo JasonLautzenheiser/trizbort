@@ -150,7 +150,7 @@ public class MoreCommandTests
     var stepBefore = _session.Undo.UndoTitle;
     await Run("room.changeRegion");
 
-    _session.Undo.UndoTitle.ShouldBe(stepBefore);
+    _session.Undo.UndoTitle.InWords().ShouldBe(stepBefore);
     a.Region.ShouldBe(regionBefore);
   }
 
@@ -204,7 +204,7 @@ public class MoreCommandTests
     await _session.AddRegionForSelectedRoomsAsync();
 
     a.Region.ShouldBe(before);
-    _session.Undo.UndoTitle.ShouldBe(lastStep);
+    _session.Undo.UndoTitle.InWords().ShouldBe(lastStep);
     _session.SelectedRooms.ShouldBe(new[] { a, b }, ignoreOrder: true);
   }
 
@@ -225,14 +225,14 @@ public class MoreCommandTests
   [Test]
   public void TheDefaultRegion_IsCalledNoRegion_OnScreen_AndNoOtherRegionCanBe()
   {
-    Region.DisplayName(Region.DefaultRegion).ShouldBe("No Region");
-    Region.DisplayName(null).ShouldBe("No Region");
-    Region.DisplayName("Cellars").ShouldBe("Cellars");
+    Region.DisplayName(Region.DefaultRegion).InWords().ShouldBe("No Region");
+    Region.DisplayName(null).InWords().ShouldBe("No Region");
+    Region.DisplayName("Cellars").InWords().ShouldBe("Cellars");
     // the file keeps the name the original Trizbort knows
     Region.DefaultRegion.ShouldBe("NoRegion");
-    RegionNaming.Validate("No Region", new string[0], null).ShouldNotBeEmpty();
-    RegionNaming.Validate("noregion", new string[0], null).ShouldNotBeEmpty();
-    RegionNaming.Validate("Cellars", new string[0], null).ShouldBeEmpty();
+    RegionNaming.Validate("No Region", new string[0], null).InWords().ShouldNotBeEmpty();
+    RegionNaming.Validate("noregion", new string[0], null).InWords().ShouldNotBeEmpty();
+    RegionNaming.Validate("Cellars", new string[0], null).ShouldBeNull();
   }
 
   [Test]
@@ -254,11 +254,11 @@ public class MoreCommandTests
 
     _session.CyclePortDetail();
     ApplicationSettingsController.AppSettings.PortAdjustDetail.ShouldBe(2);
-    _session.StatusMessage.ShouldBe("Port adjust detail: 16 ports");
+    _session.StatusMessage.InWords().ShouldBe("Port adjust detail: 16 ports");
 
     _session.CyclePortDetail();
     ApplicationSettingsController.AppSettings.PortAdjustDetail.ShouldBe(0);
-    _session.StatusMessage.ShouldBe("Port adjust detail: 4 ports");
+    _session.StatusMessage.InWords().ShouldBe("Port adjust detail: 4 ports");
   }
 
   [Test]

@@ -66,7 +66,7 @@ public class HeadlessAutomapTests : IsolatedProjectTests
       Project.Current, Files.File("missing.txt"), Settings(), NonInteractiveEditorPrompts.Instance);
 
     result.Succeeded.ShouldBeFalse();
-    result.Error.ShouldContain("not found");
+    result.Error.InWords().ShouldContain("not found");
     Project.Current.Elements.OfType<Room>().ShouldBeEmpty();
   }
 
@@ -89,7 +89,7 @@ public class HeadlessAutomapTests : IsolatedProjectTests
   {
     var problem = HeadlessSave.QuickSave(Project.Current, Files.File("nope/out.trizbort"));
 
-    problem.ShouldContain("Folder not found");
+    problem.InWords().ShouldContain("Folder not found");
     Project.Current.FileName.ShouldBeEmpty();
   }
 

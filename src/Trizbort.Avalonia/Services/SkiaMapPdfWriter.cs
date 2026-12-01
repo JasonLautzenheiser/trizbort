@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Skia.Helpers;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
@@ -34,7 +35,7 @@ public sealed class SkiaMapPdfWriter : IMapPdfWriter
             null,
             new ImageExportOptions { Scale = 1.0 },
             ApplicationSettingsController.AppSettings);
-        if (plan.IsEmpty) throw new InvalidOperationException("Cannot export an empty map.");
+        if (plan.IsEmpty) throw new InvalidOperationException(Strings.Get("exportPdf.cannotExportAnEmptyMap", "Cannot export an empty map."));
 
         using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write))
         {
@@ -105,7 +106,7 @@ public sealed class SkiaMapPdfWriter : IMapPdfWriter
         var height = (float)Math.Min(plan.Height, MaxPageSize);
 
         using var document = SKDocument.CreatePdf(stream, pdfMetadata)
-            ?? throw new InvalidOperationException("Skia could not create a PDF document.");
+            ?? throw new InvalidOperationException(Strings.Get("exportPdf.skiaCouldNotCreateA", "Skia could not create a PDF document."));
         var canvas = document.BeginPage(width, height);
         // Avalonia renders a visual straight onto the Skia (PDF) canvas, so the page keeps vectors and uses the
         // same RenderMap as the screen. RenderAsync completes synchronously (immediate renderer).

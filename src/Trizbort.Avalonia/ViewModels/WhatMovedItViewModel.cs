@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Trizbort.Automap;
@@ -27,8 +28,8 @@ public sealed partial class WhatMovedItViewModel : ViewModelBase
         RoomName = roomName;
         ComeOutIn = comeOutIn;
         var options = done.Select(item => new WhatMovedItOption(item.Display, WhatMovedItKind.Command, item.Label)).ToList();
-        options.Add(new WhatMovedItOption("Nothing I did (it moves by itself, or time passed)", WhatMovedItKind.ByItself));
-        options.Add(new WhatMovedItOption("Something else...", WhatMovedItKind.Other));
+        options.Add(new WhatMovedItOption(Strings.Get("whatMovedIt.nothingIDidItMoves", "Nothing I did (it moves by itself, or time passed)"), WhatMovedItKind.ByItself));
+        options.Add(new WhatMovedItOption(Strings.Get("whatMovedIt.somethingElse", "Something else..."), WhatMovedItKind.Other));
         Options = options;
         _selected = suggested >= 0 && suggested < done.Count ? options[suggested] : options[done.Count];
         OkCommand = new RelayCommand(Ok);
@@ -40,8 +41,8 @@ public sealed partial class WhatMovedItViewModel : ViewModelBase
     public string ComeOutIn { get; }
 
     public string IntroText => string.IsNullOrWhiteSpace(ComeOutIn)
-        ? $"'{RoomName}' has moved. What moved it?"
-        : $"'{RoomName}' has moved: you came out in '{ComeOutIn}'. What moved it?";
+        ? Strings.Text("whatMovedIt.hasMovedWhatMovedIt", "'{0}' has moved. What moved it?", RoomName)
+        : Strings.Text("whatMovedIt.hasMovedYouCameOut", "'{0}' has moved: you came out in '{1}'. What moved it?", RoomName, ComeOutIn);
 
     public IReadOnlyList<WhatMovedItOption> Options { get; }
 
@@ -59,11 +60,11 @@ public sealed partial class WhatMovedItViewModel : ViewModelBase
     public string Explanation => Selected?.Kind switch
     {
         WhatMovedItKind.ByItself =>
-            $"The join between the stops is labelled '{Trizbort.Automap.Automap.ByItself}', and automap never follows it. It still works out where '{RoomName}' is from the way you go out.",
+            Strings.Text("whatMovedIt.theJoinBetweenTheStops", "The join between the stops is labelled '{0}', and automap never follows it. It still works out where '{1}' is from the way you go out.", Trizbort.Automap.Automap.ByItself, RoomName),
         WhatMovedItKind.Other =>
-            "Type the command that moved it. The join is labelled with it, and automap follows the join when you type it.",
+            Strings.Get("whatMovedIt.typeTheCommandThatMoved", "Type the command that moved it. The join is labelled with it, and automap follows the join when you type it."),
         _ =>
-            "The join between the stops is labelled with it, and when you type it again automap moves you to the other stop straight away."
+            Strings.Get("whatMovedIt.theJoinBetweenTheStops2", "The join between the stops is labelled with it, and when you type it again automap moves you to the other stop straight away.")
     };
 
     public RelayCommand OkCommand { get; }

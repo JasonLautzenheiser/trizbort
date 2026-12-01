@@ -67,7 +67,7 @@ public class RoomCommandTests : RoomTestBase
     Select(a, b);
 
     Run("room.forceDark");
-    Session.Undo.UndoTitle.ShouldBe("Force darkness");
+    Session.Undo.UndoTitle.InWords().ShouldBe("Force darkness");
     Session.PerformUndo();
 
     Current(a).IsDark.ShouldBeFalse();

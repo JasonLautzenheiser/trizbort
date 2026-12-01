@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Trizbort.Setup;
 using Avalonia;
 using Avalonia.Controls;
@@ -121,7 +122,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
 
         var okButton = new Button
         {
-            Content = "Yes",
+            Content = Strings.Get("dialogs.yes", "Yes"),
             Width = 75,
             IsDefault = true
         };
@@ -196,21 +197,21 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         };
         Grid.SetRow(buttonPanel, 1);
 
-        var saveButton = new Button { Content = "Save", Width = 80, IsDefault = true };
+        var saveButton = new Button { Content = Strings.Get("dialogs.save", "Save"), Width = 80, IsDefault = true };
         saveButton.Click += (_, _) =>
         {
             result = ConfirmationResult.Save;
             dialog.Close();
         };
 
-        var discardButton = new Button { Content = "Don't Save", Width = 95 };
+        var discardButton = new Button { Content = Strings.Get("dialogs.dontSave", "Don't Save"), Width = 95 };
         discardButton.Click += (_, _) =>
         {
             result = ConfirmationResult.Discard;
             dialog.Close();
         };
 
-        var cancelButton = new Button { Content = "Cancel", Width = 80, IsCancel = true };
+        var cancelButton = new Button { Content = Strings.Get("dialogs.cancel", "Cancel"), Width = 80, IsCancel = true };
         cancelButton.Click += (_, _) =>
         {
             result = ConfirmationResult.Cancel;
@@ -285,7 +286,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
             dialog.Close();
         };
 
-        var laterButton = new Button { Content = "_Ask Me Next Time", MinWidth = 110, IsCancel = true };
+        var laterButton = new Button { Content = Strings.Get("dialogs.askMeNextTime", "_Ask Me Next Time"), MinWidth = 110, IsCancel = true };
         laterButton.Click += (_, _) =>
         {
             result = RecoveryChoice.DecideLater;
@@ -331,7 +332,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         if (result)
         {
             // a region made with Add New Region... is kept in the same undo step
-            _commandService.Session.Apply("Edit room properties", room, () =>
+            _commandService.Session.Apply(new UiText("undo.editRoomProperties"), room, () =>
             {
                 viewModel.Regions.Keep();
                 viewModel.ApplyTo(room);
@@ -360,7 +361,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         var result = owner != null ? await dialog.ShowDialog<bool>(owner) : false;
         if (result)
         {
-            _commandService.Session.Apply("Edit connection properties", connection, () => viewModel.ApplyTo(connection));
+            _commandService.Session.Apply(new UiText("undo.editConnectionProperties"), connection, () => viewModel.ApplyTo(connection));
         }
         return result;
     }
@@ -432,7 +433,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         // the label taken off the map while its dialog was open: nothing to change
         if (result && Project.Current.Elements.Contains(label))
         {
-            _commandService.Session.Apply("Edit label properties", label, () =>
+            _commandService.Session.Apply(new UiText("undo.editLabelProperties"), label, () =>
             {
                 viewModel.ApplyTo(label);
                 // new text fits as typed; a new look alone keeps the label's width, and its lines
@@ -453,7 +454,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         if (result)
         {
             var edit = viewModel.ToEdit();
-            _commandService.Session.Execute("Edit room properties", () =>
+            _commandService.Session.Execute(new UiText("undo.editRoomProperties"), () =>
             {
                 viewModel.Regions.Keep();
                 edit.ApplyTo(rooms);
@@ -473,7 +474,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         var result = owner != null && await dialog.ShowDialog<bool>(owner);
         if (result)
         {
-            _commandService.Session.Apply("Edit background properties", background, () => viewModel.ApplyTo(background));
+            _commandService.Session.Apply(new UiText("undo.editBackgroundProperties"), background, () => viewModel.ApplyTo(background));
         }
         return result;
     }
@@ -500,7 +501,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         var result = owner != null ? await dialog.ShowDialog<bool>(owner) : false;
         if (result)
         {
-            _commandService.Session.Execute("Edit map settings", viewModel.ApplyToSettings);
+            _commandService.Session.Execute(new UiText("undo.editMapSettings"), viewModel.ApplyToSettings);
         }
         return result;
     }
@@ -520,7 +521,7 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         var dialog = new MapSettingsDialog { DataContext = viewModel };
         if (!await dialog.ShowDialog<bool>(owner)) return null;
         var selected = viewModel.LabelStyles.SelectedId;
-        _commandService.Session.Execute("Edit map settings", viewModel.ApplyToSettings);
+        _commandService.Session.Execute(new UiText("undo.editMapSettings"), viewModel.ApplyToSettings);
         _commandService.InvalidateCanvas();
         return selected ?? styleId;
     }
@@ -599,16 +600,14 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
     /// </summary>
     private async Task OfferGoingBackAsync(Window? owner, Trizbort.Updates.UpdateCoordinator updates)
     {
-        var choice = await ShowChoiceAsync(owner, "Test Versions",
-            $"You're on a test version of Recast ({updates.CurrentVersion}). Go back to the last full release now, or stay "
-            + "on this version until the next full release?\n\nMaps saved with something new in this version may lose it "
-            + "in the older one.",
-            "_Go Back", "_Stay on This Version");
+        var choice = await ShowChoiceAsync(owner, Strings.Get("dialogs.testVersions", "Test Versions"),
+            Strings.Text("dialogs.youreOnATestVersion", "You're on a test version of Recast ({0}). Go back to the last full release now, or stay on this version until the next full release?\n\nMaps saved with something new in this version may lose it in the older one.", updates.CurrentVersion),
+            Strings.Get("dialogs.goBack", "_Go Back"), Strings.Get("dialogs.stayOnThisVersion", "_Stay on This Version"));
         if (choice != 0) return;
         if (await updates.GoBackAsync()) return; // the bar offers Restart to Go Back
         if (updates.State != Trizbort.Updates.UpdateState.Failed)
-            await ShowMessageAsync(owner, "Test Versions",
-                "There's no full release to go back to yet. You'll get the first one when it's out.");
+            await ShowMessageAsync(owner, Strings.Get("dialogs.testVersions", "Test Versions"),
+                Strings.Get("dialogs.theresNoFullReleaseTo", "There's no full release to go back to yet. You'll get the first one when it's out."));
     }
 
     /// <summary>A question with a button for each answer; the index of the one chosen, or -1 when closed.</summary>

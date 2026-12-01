@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Trizbort.Domain.AppSettings;
 
@@ -29,7 +30,7 @@ public class RecentFilesService(IStorageService storage, IDialogService dialogs)
                 // settings are best effort
             }
 
-            await _dialogs.ShowMessageAsync(owner, "Open Recent Map", $"File not found: {path}");
+            await _dialogs.ShowMessageAsync(owner, Strings.Get("recent.openRecentMap", "Open Recent Map"), Strings.Text("recent.fileNotFound", "File not found: {0}", path));
             return false;
         }
 

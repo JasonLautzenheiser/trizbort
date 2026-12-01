@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,7 @@ namespace Trizbort.Avalonia.Controls;
 /// </summary>
 public partial class FontPickerButton : UserControl
 {
-    private const string NotInstalledSuffix = " (not installed)";
+    private static string NotInstalledSuffix => Strings.Get("fontPicker.notInstalled", " (not installed)");
 
     public static readonly StyledProperty<FontSpec> SelectedFontProperty =
         AvaloniaProperty.Register<FontPickerButton, FontSpec>(
@@ -171,7 +172,7 @@ public partial class FontPickerButton : UserControl
         ButtonText.FontFamily = string.IsNullOrEmpty(font.Family) ? FontFamily.Default : new FontFamily(font.Family);
         ButtonText.FontWeight = font.Bold ? FontWeight.Bold : FontWeight.Normal;
         ButtonText.FontStyle = font.Italic ? FontStyle.Italic : FontStyle.Normal;
-        AutomationProperties.SetName(PickerButton, "Font: " + font.Describe());
+        AutomationProperties.SetName(PickerButton, Strings.Text("fontPicker.named", "Font: {0}", font.Describe()));
     }
 
     private void UpdateSample()

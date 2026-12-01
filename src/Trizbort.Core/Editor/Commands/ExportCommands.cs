@@ -76,7 +76,7 @@ public static class ExportCommands
   ///   clipboard export commands. <paramref name="status" /> is told when a clipboard export has finished or failed.
   /// </summary>
   public static void Register(
-    CommandCatalogue catalogue, Func<ExportLanguage, Task> fileExport, bool isMacOS, Action<string> status = null,
+    CommandCatalogue catalogue, Func<ExportLanguage, Task> fileExport, bool isMacOS, Action<UiText> status = null,
     bool isLinux = false)
   {
     var primary = ModifierKeys.Primary;
@@ -86,31 +86,31 @@ public static class ExportCommands
     // Same order as the Export menu has always had. The PNG image export is registered by the host before this.
     // Linux: Ctrl+Shift with 0 to 9 types special characters, so there these have no key (Ctrl+Alt+6 and 7 copy them
     // to the clipboard) (Lee, 29 Nov 2026)
-    RegisterFile(catalogue, ExportLanguage.Inform7, "Inform _7 Source...", fileExport,
+    RegisterFile(catalogue, ExportLanguage.Inform7, fileExport,
       isLinux ? null : Gesture(InputKey.D7, primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Inform6, "Inform _6 Source...", fileExport,
+    RegisterFile(catalogue, ExportLanguage.Inform6, fileExport,
       isLinux ? null : Gesture(InputKey.D6, primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Tads, "_TADS Source...", fileExport, Gesture(InputKey.T, primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Hugo, "_Hugo Source...", fileExport, Gesture(InputKey.H, primary | shift));
+    RegisterFile(catalogue, ExportLanguage.Tads, fileExport, Gesture(InputKey.T, primary | shift));
+    RegisterFile(catalogue, ExportLanguage.Hugo, fileExport, Gesture(InputKey.H, primary | shift));
     // Primary+Shift+Z is Redo, so ZIL uses I (for Infocom).
-    RegisterFile(catalogue, ExportLanguage.Zil, "_ZIL Source...", fileExport, Gesture(InputKey.I, primary | shift));
+    RegisterFile(catalogue, ExportLanguage.Zil, fileExport, Gesture(InputKey.I, primary | shift));
     // Cmd+Shift+Q logs out on macOS.
-    RegisterFile(catalogue, ExportLanguage.Quest, "_Quest Source...", fileExport,
+    RegisterFile(catalogue, ExportLanguage.Quest, fileExport,
       Gesture(InputKey.Q, isMacOS ? primary | alt | shift : primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Alan, "_Alan Source...", fileExport, Gesture(InputKey.L, primary | shift));
-    RegisterFile(catalogue, ExportLanguage.Adventuron, "A_dventuron Source...", fileExport);
+    RegisterFile(catalogue, ExportLanguage.Alan, fileExport, Gesture(InputKey.L, primary | shift));
+    RegisterFile(catalogue, ExportLanguage.Adventuron, fileExport);
 
-    RegisterClipboard(catalogue, ExportLanguage.Alan, "_Alan", status, Gesture(InputKey.L, primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Adventuron, "A_dventuron", status, Gesture(InputKey.A, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Alan, status, Gesture(InputKey.L, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Adventuron, status, Gesture(InputKey.A, primary | alt));
     // Cmd+Option+H hides other apps on macOS.
-    RegisterClipboard(catalogue, ExportLanguage.Hugo, "_Hugo", status,
+    RegisterClipboard(catalogue, ExportLanguage.Hugo, status,
       Gesture(InputKey.H, isMacOS ? primary | alt | shift : primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Inform7, "Inform _7", status, Gesture(InputKey.D7, primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Inform6, "Inform _6", status, Gesture(InputKey.D6, primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Tads, "_TADS", status, Gesture(InputKey.T, primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Zil, "_ZIL", status, Gesture(InputKey.Z, primary | alt));
-    RegisterClipboard(catalogue, ExportLanguage.Quest, "_Quest (with header)", status);
-    RegisterClipboard(catalogue, ExportLanguage.QuestRooms, "Q_uest (no header)", status, Gesture(InputKey.Q, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Inform7, status, Gesture(InputKey.D7, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Inform6, status, Gesture(InputKey.D6, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Tads, status, Gesture(InputKey.T, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Zil, status, Gesture(InputKey.Z, primary | alt));
+    RegisterClipboard(catalogue, ExportLanguage.Quest, status);
+    RegisterClipboard(catalogue, ExportLanguage.QuestRooms, status, Gesture(InputKey.Q, primary | alt));
   }
 
   private static KeyGesture[] Gesture(InputKey key, ModifierKeys modifiers)
@@ -119,14 +119,13 @@ public static class ExportCommands
   }
 
   private static void RegisterFile(
-    CommandCatalogue catalogue, ExportLanguage language, string title, Func<ExportLanguage, Task> fileExport,
+    CommandCatalogue catalogue, ExportLanguage language, Func<ExportLanguage, Task> fileExport,
     KeyGesture[] gestures = null)
   {
     catalogue.Register(new EditorCommand
     {
       Id = FileId(language),
-      Title = title,
-      MenuPath = "File/Export",
+      MenuPath = "file/export",
       // "<group in File menu>/<group in Export submenu>"
       Group = "2-export/2-code",
       Gestures = gestures ?? Array.Empty<KeyGesture>(),
@@ -136,14 +135,13 @@ public static class ExportCommands
   }
 
   private static void RegisterClipboard(
-    CommandCatalogue catalogue, ExportLanguage language, string title, Action<string> status,
+    CommandCatalogue catalogue, ExportLanguage language, Action<UiText> status,
     KeyGesture[] gestures = null)
   {
     catalogue.Register(new EditorCommand
     {
       Id = ClipboardId(language),
-      Title = title,
-      MenuPath = "File/Export/To _Clipboard",
+      MenuPath = "file/export/toClipboard",
       Group = "2-export/3-clipboard",
       Gestures = gestures ?? Array.Empty<KeyGesture>(),
       CanExecuteFunc = HasRooms,
@@ -151,16 +149,16 @@ public static class ExportCommands
     });
   }
 
-  private static async Task RunClipboardAsync(EditorSession session, ExportLanguage language, Action<string> status)
+  private static async Task RunClipboardAsync(EditorSession session, ExportLanguage language, Action<UiText> status)
   {
     try
     {
       if (await ExportToClipboardAsync(session, language))
-        status?.Invoke($"Copied {CodeExportService.DisplayName(language)} source code to the clipboard");
+        status?.Invoke(new UiText("status.copiedSource", CodeExportService.DisplayName(language)));
     }
     catch (Exception ex)
     {
-      status?.Invoke($"Could not copy {CodeExportService.DisplayName(language)} source code: {ex.Message}");
+      status?.Invoke(new UiText("status.couldntCopySource", CodeExportService.DisplayName(language), UiTextException.Of(ex)));
     }
   }
 }

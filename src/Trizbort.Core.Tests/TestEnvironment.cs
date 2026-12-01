@@ -27,6 +27,7 @@ public class TestEnvironment
     Directory.CreateDirectory(AppPaths.OverrideConfigFolder);
     File.WriteAllText(AppPaths.SettingsFilePath, "{}");
     ApplicationSettingsController.ResetSettings();
+    EnglishWords.Use();
   }
 
   [OneTimeTearDown]

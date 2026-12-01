@@ -9,11 +9,11 @@ namespace Trizbort.Editor;
 /// <summary>Handlers for the Map Statistics and Map Statistic Export commands (ticket 087).</summary>
 public static class MapStatisticsCommands
 {
-  public const string StatisticsTitle = "Map Statistics";
+  public static readonly UiText StatisticsTitle = new("stats.title");
 
-  public const string ExportTitle = "Map Statistic Export";
+  public static readonly UiText ExportTitle = new("stats.exportTitle");
 
-  public const string WrittenTitle = "Log file written";
+  public static readonly UiText WrittenTitle = new("stats.writtenTitle");
 
   /// <summary>
   ///   The suggested log path: the map's path with a <c>.log</c> extension, or <c>trizbort.log</c> in the user's
@@ -28,12 +28,12 @@ public static class MapStatisticsCommands
 
   public static Task ShowAsync(EditorSession session, MapDimensions dimensions)
   {
-    return session.Prompts.ShowTextReportAsync(StatisticsTitle, MapStatisticsReport.Build(dimensions));
+    return session.Prompts.ShowTextReportAsync(StatisticsTitle, MapStatisticsReport.Text(dimensions));
   }
 
   public static async Task ExportAsync(EditorSession session, MapDimensions dimensions)
   {
-    var text = MapStatisticsReport.Build(dimensions);
+    var text = MapStatisticsReport.Text(dimensions);
     var path = await session.Prompts.PickSaveFileAsync(ExportTitle, DefaultLogPath(session.Project), ".log");
     if (string.IsNullOrEmpty(path)) return;
 
@@ -43,10 +43,10 @@ public static class MapStatisticsCommands
     }
     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
     {
-      await session.Prompts.MessageAsync($"Unable to write the log file:\n\n{path}\n\n{ex.Message}", ExportTitle);
+      await session.Prompts.MessageAsync(new UiText("stats.cantWrite", path, ex.Message), ExportTitle);
       return;
     }
 
-    await session.Prompts.MessageAsync("Wrote log to " + path, WrittenTitle);
+    await session.Prompts.MessageAsync(new UiText("stats.written", path), WrittenTitle);
   }
 }

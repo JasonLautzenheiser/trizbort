@@ -14,10 +14,10 @@ public class LegacyMapFileEngine : MapFileEngine
   private readonly Action<Project> _checkVersion;
   private readonly Project _project;
   private readonly Action<Exception> _reportError;
-  private readonly Action<string, string> _reportWarning;
+  private readonly Action<UiText, UiText> _reportWarning;
 
   public static Action<Exception> DefaultErrorReporter { get; set; }
-  public static Action<string, string> DefaultWarningReporter { get; set; }
+  public static Action<UiText, UiText> DefaultWarningReporter { get; set; }
 
   public LegacyMapFileEngine(Project project) : this(
     project,
@@ -31,7 +31,7 @@ public class LegacyMapFileEngine : MapFileEngine
     Project project,
     Action<Exception> reportError,
     Action<Project> checkVersion,
-    Action<string, string> reportWarning = null)
+    Action<UiText, UiText> reportWarning = null)
   {
     _project = project;
     _reportError = reportError ?? (ex => DefaultErrorReporter?.Invoke(ex));
@@ -96,7 +96,7 @@ public class LegacyMapFileEngine : MapFileEngine
     var root = new XmlElementReader(doc.DocumentElement);
 
     if (!root.HasName("trizbort"))
-      throw new InvalidDataException("Not a Trizbort map file.");
+      throw new UiTextException(new UiText("map.notAMap"));
 
     //reset checks: we may make this into a function if we ever wish to verify a Trizbort file first.
     Settings.StartRoomLoaded = false;

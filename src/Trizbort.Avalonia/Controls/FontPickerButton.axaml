@@ -1,53 +1,54 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
              x:Class="Trizbort.Avalonia.Controls.FontPickerButton">
     <Button x:Name="PickerButton" MinWidth="160" Height="30" Padding="6,2"
             HorizontalContentAlignment="Left"
-            AutomationProperties.Name="Font">
+            AutomationProperties.Name="{l:T fontPicker.font}">
         <Button.Flyout>
             <Flyout Placement="Bottom" Opened="OnFlyoutOpened">
                 <StackPanel x:Name="FlyoutRoot" Width="320" Spacing="8" KeyDown="OnFlyoutKeyDown">
-                    <TextBlock Text="Choose Font" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{l:T fontPicker.chooseFont}" FontWeight="SemiBold" FontSize="12" />
 
-                    <TextBox x:Name="FilterBox" Watermark="Search fonts" Height="28"
-                             AutomationProperties.Name="Filter font families"
+                    <TextBox x:Name="FilterBox" Watermark="{l:T fontPicker.searchFonts}" Height="28"
+                             AutomationProperties.Name="{l:T fontPicker.filterFontFamilies}"
                              TextChanged="OnFilterChanged" />
 
                     <ListBox x:Name="FamilyList" Height="160"
-                             AutomationProperties.Name="Font family"
+                             AutomationProperties.Name="{l:T fontPicker.fontFamily}"
                              SelectionChanged="OnFamilySelectionChanged" />
 
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,2">
-                        <TextBlock Text="Size" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{l:T fontPicker.size}" VerticalAlignment="Center" Margin="0,0,6,0" />
                         <NumericUpDown x:Name="SizeBox" Grid.Column="1" Minimum="6" Maximum="72"
                                        Increment="1" FormatString="0" Value="10"
-                                       AutomationProperties.Name="Font size"
+                                       AutomationProperties.Name="{l:T fontPicker.fontSize}"
                                        ValueChanged="OnSizeChanged" />
-                        <ToggleButton x:Name="BoldToggle" Grid.Column="2" Content="B" FontWeight="Bold"
+                        <ToggleButton x:Name="BoldToggle" Grid.Column="2" Content="{l:T fontPicker.b}" FontWeight="Bold"
                                       Width="32" Margin="6,0,0,0" HorizontalContentAlignment="Center"
-                                      AutomationProperties.Name="Bold"
+                                      AutomationProperties.Name="{l:T fontPicker.bold}"
                                       IsCheckedChanged="OnStyleToggleChanged" />
-                        <ToggleButton x:Name="ItalicToggle" Grid.Column="3" Content="I" FontStyle="Italic"
+                        <ToggleButton x:Name="ItalicToggle" Grid.Column="3" Content="{l:T fontPicker.i}" FontStyle="Italic"
                                       Width="32" Margin="4,0,0,0" HorizontalContentAlignment="Center"
-                                      AutomationProperties.Name="Italic"
+                                      AutomationProperties.Name="{l:T fontPicker.italic}"
                                       IsCheckedChanged="OnStyleToggleChanged" />
                     </Grid>
 
                     <Border BorderThickness="1" Padding="6" MinHeight="64"
                             BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}">
                         <StackPanel Spacing="4">
-                            <TextBlock x:Name="SampleText" Text="AaBbYyZz 123"
-                                       AutomationProperties.Name="Font sample" />
-                            <TextBlock x:Name="RoomSampleText" Text="Cloakroom"
-                                       AutomationProperties.Name="Room name sample" />
+                            <TextBlock x:Name="SampleText" Text="{l:T fontPicker.aabbyyzz123}"
+                                       AutomationProperties.Name="{l:T fontPicker.fontSample}" />
+                            <TextBlock x:Name="RoomSampleText" Text="{l:T fontPicker.cloakroom}"
+                                       AutomationProperties.Name="{l:T fontPicker.roomNameSample}" />
                         </StackPanel>
                     </Border>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
-                        <Button x:Name="DoneButton" Content="Done" MinWidth="70"
-                                AutomationProperties.Name="Done" Click="OnDoneClick" />
-                        <Button x:Name="CancelButton" Content="Cancel" MinWidth="70"
-                                AutomationProperties.Name="Cancel" Click="OnCancelClick" />
+                        <Button x:Name="DoneButton" Content="{l:T fontPicker.done}" MinWidth="70"
+                                AutomationProperties.Name="{l:T fontPicker.done}" Click="OnDoneClick" />
+                        <Button x:Name="CancelButton" Content="{l:T common.cancel}" MinWidth="70"
+                                AutomationProperties.Name="{l:T common.cancel}" Click="OnCancelClick" />
                     </StackPanel>
                 </StackPanel>
             </Flyout>

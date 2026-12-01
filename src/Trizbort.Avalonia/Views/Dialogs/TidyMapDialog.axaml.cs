@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Trizbort.Automap;
@@ -18,7 +19,7 @@ public partial class TidyMapDialog : Window
     {
         var canSelect = selectedRooms > 1;
         SelectedRadio.IsEnabled = canSelect;
-        SelectedRadio.Content = canSelect ? $"The _selected rooms ({selectedRooms})" : "The _selected rooms";
+        SelectedRadio.Content = canSelect ? Strings.Text("tidyMap.theSelectedRoomsCount", "The _selected rooms ({0})", selectedRooms) : Strings.Get("tidyMap.theSelectedRooms", "The _selected rooms");
         NoSelectionHint.IsVisible = !canSelect;
         Choice = suggested with { SelectedOnly = suggested.SelectedOnly && canSelect };
     }

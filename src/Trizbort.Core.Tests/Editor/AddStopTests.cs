@@ -95,17 +95,17 @@ public class AddStopTests : IsolatedProjectTests
     var moves = catalogue.Find("room.toggleMoves");
     var addStop = catalogue.Find("room.addStop");
 
-    moves.TitleFor(session).ShouldBe("This Room M_oves");
+    moves.TitleFor(session).Key.ShouldBe("command.room.toggleMoves");
     addStop.CanExecute(session).ShouldBeFalse();
 
     moves.ExecuteAsync(session).Wait();
     closet.Moves.ShouldBeTrue();
-    moves.TitleFor(session).ShouldBe("This Room Doesn't M_ove");
+    moves.TitleFor(session).Key.ShouldBe("command.room.toggleMoves.stop");
     addStop.CanExecute(session).ShouldBeTrue();
 
     addStop.ExecuteAsync(session).Wait();
     var stop = session.Selection.Items.ShouldHaveSingleItem().ShouldBeOfType<Room>();
     stop.ReferenceRoom.ShouldBe(closet);
-    session.Undo.UndoTitle.ShouldBe("Add another stop for Closet");
+    session.Undo.UndoTitle.InWords().ShouldBe("Add another stop for Closet");
   }
 }

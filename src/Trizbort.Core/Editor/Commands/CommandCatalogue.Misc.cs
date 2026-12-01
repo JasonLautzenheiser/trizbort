@@ -13,8 +13,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "edit.copyColor",
-      Title = "Copy Co_lour",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       Gestures = new[] { new KeyGesture(InputKey.C, primary | ModifierKeys.Alt) },
       ContextTargets = ContextTargets.Room,
@@ -25,8 +24,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "edit.copyRoomLink",
-      Title = "Copy Room Link",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       ContextTargets = ContextTargets.Room,
       ContextOrder = 24, ContextGroup = "2-clipboard",
@@ -42,8 +40,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "edit.duplicate",
-      Title = "D_uplicate",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       // Matched exactly: bare D is connection label Down (Canvas scope).
       Gestures = new[] { new KeyGesture(InputKey.D, primary) },
@@ -53,8 +50,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "file.backup",
-      Title = "_Backup",
-      MenuPath = "File",
+      MenuPath = "file",
       Group = "1-d-backup",
       Gestures = new[] { new KeyGesture(InputKey.B, primary) },
       CanExecuteFunc = s => s.CanBackup,
@@ -63,8 +59,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "project.restoreDefaultSettings",
-      Title = "_Restore Default Map Settings",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "4-settings",
       ExecuteAsyncFunc = s => s.RestoreDefaultMapSettingsAsync()
     });

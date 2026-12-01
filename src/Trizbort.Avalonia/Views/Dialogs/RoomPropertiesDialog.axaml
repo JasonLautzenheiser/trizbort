@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:sys="using:System"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         xmlns:conv="using:Trizbort.Avalonia.Converters"
         x:Class="Trizbort.Avalonia.Views.Dialogs.RoomPropertiesDialog"
         x:DataType="vm:RoomPropertiesViewModel"
-        Title="Room Properties"
+        Title="{l:T roomProperties.roomProperties}"
         Width="560" Height="840"
         MinWidth="476" MinHeight="320"
         WindowStartupLocation="CenterOwner"
@@ -20,10 +21,10 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" Margin="0,0,0,12">
             <!-- an automapped room's name is locked: the padlock unlocks it -->
             <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="2">
-                <Label Classes="field-label" Content="_Name:" Target="{Binding #NameBox}" />
+                <Label Classes="field-label" Content="{l:T roomProperties.name}" Target="{Binding #NameBox}" />
                 <Button x:Name="NameLock" Click="OnUnlockClick" IsVisible="{Binding IsAutomapLocked}"
                         ToolTip.Tip="{x:Static vm:RoomPropertiesViewModel.LockTip}" Padding="2" Background="Transparent"
-                        BorderThickness="0" VerticalAlignment="Center" AutomationProperties.Name="Unlock name">
+                        BorderThickness="0" VerticalAlignment="Center" AutomationProperties.Name="{l:T roomProperties.unlockName}">
                     <Path Width="10" Height="12" Stretch="Uniform" StrokeThickness="1.4"
                           Stroke="{Binding $parent[Button].Foreground}"
                           Data="M 3,7 L 3,4.5 C 3,1.5 9,1.5 9,4.5 L 9,7 M 1,7 L 11,7 L 11,14 L 1,14 Z" />
@@ -33,10 +34,10 @@
             <TextBlock Grid.Row="1" Grid.Column="2" Classes="error" Text="{Binding NameError}"
                        IsVisible="{Binding NameError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="S_ubtitle:" Target="{Binding #SubtitleBox}" />
+            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.subtitle}" Target="{Binding #SubtitleBox}" />
             <TextBox Grid.Row="2" Grid.Column="2" x:Name="SubtitleBox" Text="{Binding SubTitle}" />
 
-            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Reference:" Target="{Binding #ReferenceCombo}" />
+            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.reference}" Target="{Binding #ReferenceCombo}" />
             <ComboBox Grid.Row="3" Grid.Column="2" x:Name="ReferenceCombo" ItemsSource="{Binding AvailableReferenceRooms}"
                       SelectedItem="{Binding SelectedReferenceRoom}" HorizontalAlignment="Stretch" />
 
@@ -47,9 +48,9 @@
                         <Setter Property="Margin" Value="0,0,16,4" />
                     </Style>
                 </WrapPanel.Styles>
-                <CheckBox Content="_Start Room" IsChecked="{Binding IsStartRoom}" />
-                <CheckBox Content="_End Room" IsChecked="{Binding IsEndRoom}" />
-                <CheckBox Content="_Dark" IsChecked="{Binding IsDark}" />
+                <CheckBox Content="{l:T roomProperties.startRoom}" IsChecked="{Binding IsStartRoom}" />
+                <CheckBox Content="{l:T roomProperties.endRoom}" IsChecked="{Binding IsEndRoom}" />
+                <CheckBox Content="{l:T roomProperties.dark}" IsChecked="{Binding IsDark}" />
                 <ItemsControl ItemsSource="{Binding OtherProperties}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -62,10 +63,10 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <CheckBox Content="_Moves" IsChecked="{Binding Moves}"
-                          ToolTip.Tip="A lift, a car, a train: the room takes you with it. Automap shows it at each stop as a copy with its name, and works out which stop you're at from the way you go out" />
-                <CheckBox Content="Don't _automap from here" IsChecked="{Binding AutomapPause}"
-                          ToolTip.Tip="For a maze, or a room that moves (a lift): automap stops mapping while you're in it, and carries on from wherever you come out, with a dotted ? join for the way through" />
+                <CheckBox Content="{l:T roomProperties.moves}" IsChecked="{Binding Moves}"
+                          ToolTip.Tip="{l:T roomProperties.aLiftACarA}" />
+                <CheckBox Content="{l:T roomProperties.dontAutomapFromHere}" IsChecked="{Binding AutomapPause}"
+                          ToolTip.Tip="{l:T roomProperties.forAMazeOrA}" />
             </WrapPanel>
         </Grid>
 
@@ -73,16 +74,16 @@
                    IsVisible="{Binding IsReferenceRoom}" />
         <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}" IsVisible="{Binding IsNotReferenceRoom}">
             <!-- Description & Objects -->
-            <TabItem Header="Description &amp; Objects">
+            <TabItem Header="{l:T roomProperties.descriptionObjects}">
                 <Grid RowDefinitions="*,*,Auto" Margin="8" RowSpacing="12">
                     <HeaderedContentControl Grid.Row="0" Classes="group">
                         <HeaderedContentControl.Header>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="Description" VerticalAlignment="Center" />
+                                <TextBlock Text="{l:T roomProperties.description}" VerticalAlignment="Center" />
                                 <Button x:Name="DescriptionLock" Click="OnUnlockClick" IsVisible="{Binding IsAutomapLocked}"
                                         ToolTip.Tip="{x:Static vm:RoomPropertiesViewModel.LockTip}" Padding="2"
                                         Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
-                                        AutomationProperties.Name="Unlock description">
+                                        AutomationProperties.Name="{l:T roomProperties.unlockDescription}">
                                     <Path Width="10" Height="12" Stretch="Uniform" StrokeThickness="1.4"
                                           Stroke="{Binding $parent[Button].Foreground}"
                                           Data="M 3,7 L 3,4.5 C 3,1.5 9,1.5 9,4.5 L 9,7 M 1,7 L 11,7 L 11,14 L 1,14 Z" />
@@ -91,22 +92,22 @@
                         </HeaderedContentControl.Header>
                         <StackPanel Spacing="6">
                             <TextBox x:Name="DescriptionBox" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90"
-                                     IsReadOnly="{Binding IsAutomapLocked}" AutomationProperties.Name="Description" />
+                                     IsReadOnly="{Binding IsAutomapLocked}" AutomationProperties.Name="{l:T roomProperties.description}" />
                             <!-- the other ways the game has described the room, which automap knows it by too -->
                             <StackPanel x:Name="OtherDescriptionsPanel" Spacing="4" IsVisible="{Binding HasOtherDescriptions}">
-                                <TextBlock Text="Also described as:" Opacity="0.8"
-                                           ToolTip.Tip="The game described this room differently at other times (after something changed in it). Automap recognises the room by these too." />
+                                <TextBlock Text="{l:T roomProperties.alsoDescribedAs}" Opacity="0.8"
+                                           ToolTip.Tip="{l:T roomProperties.theGameDescribedThisRoom}" />
                                 <ItemsControl x:Name="OtherDescriptionsList" ItemsSource="{Binding OtherDescriptions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:OtherDescription">
                                             <Border BorderThickness="1" CornerRadius="3" Padding="6,4" Margin="0,0,0,4"
                                                     BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
                                                 <DockPanel>
-                                                    <Button DockPanel.Dock="Right" Content="Remove" Padding="6,1" Margin="6,0,0,0"
+                                                    <Button DockPanel.Dock="Right" Content="{l:T roomProperties.remove}" Padding="6,1" Margin="6,0,0,0"
                                                             VerticalAlignment="Top" Command="{Binding RemoveCommand}"
                                                             IsVisible="{Binding CanRemove}"
-                                                            ToolTip.Tip="Forget this description: automap won't know the room by it any more"
-                                                            AutomationProperties.Name="Remove description" />
+                                                            ToolTip.Tip="{l:T roomProperties.forgetThisDescriptionAutomapWont}"
+                                                            AutomationProperties.Name="{l:T roomProperties.removeDescription}" />
                                                     <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                                                 </DockPanel>
                                             </Border>
@@ -117,13 +118,13 @@
                         </StackPanel>
                     </HeaderedContentControl>
 
-                    <HeaderedContentControl Grid.Row="1" Classes="group" Header="Objects">
+                    <HeaderedContentControl Grid.Row="1" Classes="group" Header="{l:T roomProperties.objects}">
                         <Grid RowDefinitions="*,Auto" RowSpacing="4">
                             <TextBox x:Name="ObjectsBox" Text="{Binding Objects}" AcceptsReturn="True"
                                      TextWrapping="Wrap" MinHeight="70"
-                                     AutomationProperties.Name="Objects"
-                                     ToolTip.Tip="One object per line. Type '-' bullets to show containment; Enter continues the list at the same level." />
-                            <ToggleButton Grid.Row="1" x:Name="SyntaxToggle" Content="Object syntax" HorizontalAlignment="Left"
+                                     AutomationProperties.Name="{l:T roomProperties.objects}"
+                                     ToolTip.Tip="{l:T roomProperties.oneObjectPerLineType}" />
+                            <ToggleButton Grid.Row="1" x:Name="SyntaxToggle" Content="{l:T roomProperties.objectSyntax}" HorizontalAlignment="Left"
                                           Padding="8,2" IsCheckedChanged="OnSyntaxToggleChanged" />
                             <!-- Overlay popup so showing the hint never moves the Objects box. Esc closes it first.
                                  Drawn in the dialog's own overlay, so it never shows over other apps (Lee, 30 Nov 2026). -->
@@ -133,40 +134,40 @@
                                         Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                                         BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}">
                                     <TextBlock Classes="hint" FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace"
-                                               Text="[m] = male person&#10;[f] = female person&#10;[p] = neuter person&#10;[!] = proper-named&#10;[s] = scenery&#10;[u] = supporter&#10;[c] = container&#10;[h] = has / part of&#10;[w] = worn by&#10;[1] = singular-named&#10;[2] = plural-named" />
+                                               Text="{l:T roomProperties.mMalePersonFFemale}" />
                                 </Border>
                             </Popup>
                         </Grid>
                     </HeaderedContentControl>
 
                     <!-- where the object list is drawn: dragged on the map, or automatic -->
-                    <HeaderedContentControl Grid.Row="2" Classes="group" Header="Object List Position">
+                    <HeaderedContentControl Grid.Row="2" Classes="group" Header="{l:T roomProperties.objectListPosition}">
                         <Grid ColumnDefinitions="Auto,12,*,12,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
                             <TextBlock Grid.ColumnSpan="3" x:Name="ObjectListPositionText" Text="{Binding ObjectListPositionText}"
                                        TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Button Grid.Column="4" x:Name="ResetObjectListButton" Content="_Reset"
+                            <Button Grid.Column="4" x:Name="ResetObjectListButton" Content="{l:T roomProperties.reset}"
                                     Command="{Binding ResetObjectListPositionCommand}"
                                     IsEnabled="{Binding ObjectListPlaced}"
-                                    ToolTip.Tip="Put the object list back at the default spot (or out of the way of joins)" />
+                                    ToolTip.Tip="{l:T roomProperties.putTheObjectListBack}" />
                             <!-- a list inside the room (Lee, 30 Nov 2026) -->
-                            <Label Grid.Row="1" Classes="field-label" Content="_Grow to fit inside:" Target="{Binding #ObjectsGrowCombo}" />
+                            <Label Grid.Row="1" Classes="field-label" Content="{l:T roomProperties.growToFitInside}" Target="{Binding #ObjectsGrowCombo}" />
                             <ComboBox Grid.Row="1" Grid.Column="2" x:Name="ObjectsGrowCombo" ItemsSource="{Binding GrowChoices}"
                                       SelectedIndex="{Binding ObjectsGrowChoice}" MinWidth="140"
-                                      ToolTip.Tip="Draw this room taller when its object list is inside it and doesn't fit (its size stays). The map's choice is in Map Settings, Rooms &amp; Editing" />
-                            <Label Grid.Row="2" Classes="field-label" Content="Co_lumns inside:" Target="{Binding #ObjectsColumnsCombo}" />
+                                      ToolTip.Tip="{l:T roomProperties.drawThisRoomTallerWhen}" />
+                            <Label Grid.Row="2" Classes="field-label" Content="{l:T roomProperties.columnsInside}" Target="{Binding #ObjectsColumnsCombo}" />
                             <ComboBox Grid.Row="2" Grid.Column="2" x:Name="ObjectsColumnsCombo" ItemsSource="{Binding ColumnsChoices}"
                                       SelectedIndex="{Binding ObjectsColumnsChoice}" MinWidth="140"
-                                      ToolTip.Tip="Split a long object list inside this room into columns, up to three as the width allows. The map's choice is in Map Settings, Rooms &amp; Editing" />
+                                      ToolTip.Tip="{l:T roomProperties.splitALongObjectList}" />
                         </Grid>
                     </HeaderedContentControl>
                 </Grid>
             </TabItem>
 
             <!-- Shapes & Lines -->
-            <TabItem Header="Shapes &amp; Lines">
+            <TabItem Header="{l:T roomProperties.shapesLines}">
                 <StackPanel Spacing="12" Margin="8">
                     <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
-                        <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Border St_yle:" Target="{Binding #BorderStyleCombo}" />
+                        <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.borderStyle}" Target="{Binding #BorderStyleCombo}" />
                         <ComboBox Grid.Row="0" Grid.Column="2" x:Name="BorderStyleCombo" ItemsSource="{Binding AvailableBorderStyles}"
                                   SelectedItem="{Binding BorderStyle}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
@@ -174,7 +175,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Lines:" Target="{Binding #LinesCombo}" />
+                        <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.lines}" Target="{Binding #LinesCombo}" />
                         <ComboBox Grid.Row="1" Grid.Column="2" x:Name="LinesCombo" ItemsSource="{Binding AvailableHandDrawnStyles}"
                                   SelectedItem="{Binding HandDrawnStyle}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
@@ -182,7 +183,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="S_hape:" Target="{Binding #ShapeCombo}" />
+                        <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.shape}" Target="{Binding #ShapeCombo}" />
                         <ComboBox Grid.Row="2" Grid.Column="2" x:Name="ShapeCombo" ItemsSource="{Binding AvailableShapes}"
                                   SelectedItem="{Binding Shape}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
@@ -191,21 +192,21 @@
                         </ComboBox>
                     </Grid>
 
-                    <HeaderedContentControl Classes="group" Header="Preview">
-                        <controls:RoomShapePreview HorizontalAlignment="Center" AutomationProperties.Name="Room shape preview" />
+                    <HeaderedContentControl Classes="group" Header="{l:T roomProperties.preview}">
+                        <controls:RoomShapePreview HorizontalAlignment="Center" AutomationProperties.Name="{l:T roomProperties.roomShapePreview}" />
                     </HeaderedContentControl>
 
-                    <HeaderedContentControl Classes="group" Header="Rounded Corners" IsVisible="{Binding ShowCornerRadii}">
+                    <HeaderedContentControl Classes="group" Header="{l:T roomProperties.roundedCorners}" IsVisible="{Binding ShowCornerRadii}">
                         <StackPanel Spacing="8">
-                            <CheckBox Content="Make all corners _equal" IsChecked="{Binding AllCornersEqual}" />
+                            <CheckBox Content="{l:T roomProperties.makeAllCornersEqual}" IsChecked="{Binding AllCornersEqual}" />
                             <Grid ColumnDefinitions="Auto,12,*,24,Auto,12,*" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="16,0,0,0">
-                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Top-Left:" />
+                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.topLeft}" />
                                 <NumericUpDown Grid.Row="0" Grid.Column="2" Value="{Binding CornerTopLeft}" Minimum="1" Maximum="30" />
-                                <Label Grid.Row="0" Grid.Column="4" Classes="field-label" Content="Top-Right:" />
+                                <Label Grid.Row="0" Grid.Column="4" Classes="field-label" Content="{l:T roomProperties.topRight}" />
                                 <NumericUpDown Grid.Row="0" Grid.Column="6" Value="{Binding CornerTopRight}" IsEnabled="{Binding !AllCornersEqual}" Minimum="1" Maximum="30" />
-                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Bottom-Left:" />
+                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.bottomLeft}" />
                                 <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding CornerBottomLeft}" IsEnabled="{Binding !AllCornersEqual}" Minimum="1" Maximum="30" />
-                                <Label Grid.Row="1" Grid.Column="4" Classes="field-label" Content="Bottom-Right:" />
+                                <Label Grid.Row="1" Grid.Column="4" Classes="field-label" Content="{l:T roomProperties.bottomRight}" />
                                 <NumericUpDown Grid.Row="1" Grid.Column="6" Value="{Binding CornerBottomRight}" IsEnabled="{Binding !AllCornersEqual}" Minimum="1" Maximum="30" />
                             </Grid>
                         </StackPanel>
@@ -214,9 +215,9 @@
             </TabItem>
 
             <!-- Region -->
-            <TabItem Header="Region">
+            <TabItem Header="{l:T roomProperties.region}">
                 <Grid ColumnDefinitions="Auto,12,*" Margin="8" VerticalAlignment="Top">
-                    <Label Grid.Column="0" Classes="field-label" Content="Regio_n:" Target="{Binding #RegionCombo}" />
+                    <Label Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.region2}" Target="{Binding #RegionCombo}" />
                     <ComboBox Grid.Column="2" x:Name="RegionCombo" ItemsSource="{Binding AvailableRegions}"
                               SelectedItem="{Binding SelectedRegion}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
@@ -234,29 +235,29 @@
             </TabItem>
 
             <!-- Colours -->
-            <TabItem Header="Colours">
+            <TabItem Header="{l:T roomProperties.colours}">
                 <StackPanel Spacing="12" Margin="8">
-                    <TextBlock Classes="hint" Text="Set custom colours for this room, or leave as Default to use the map settings." />
+                    <TextBlock Classes="hint" Text="{l:T roomProperties.setCustomColoursForThis}" />
                     <Grid ColumnDefinitions="Auto,12,Auto,12,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-                        <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Room _Fill:" Target="{Binding #FillButton}" />
+                        <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.roomFill}" Target="{Binding #FillButton}" />
                         <controls:ColorPickerButton Grid.Row="0" Grid.Column="2" x:Name="FillButton" SelectedColor="{Binding RoomFillColor}" HorizontalAlignment="Left" />
 
-                        <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Second Fi_ll:" Target="{Binding #SecondFillButton}" />
+                        <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.secondFill}" Target="{Binding #SecondFillButton}" />
                         <controls:ColorPickerButton Grid.Row="1" Grid.Column="2" x:Name="SecondFillButton" SelectedColor="{Binding SecondFillColor}" HorizontalAlignment="Left" />
                         <ComboBox Grid.Row="1" Grid.Column="4" x:Name="SecondFillLocationCombo" ItemsSource="{Binding AvailableSecondFillLocations}"
                                   SelectedItem="{Binding SecondFillLocation}" HorizontalAlignment="Left" MinWidth="130"
-                                  AutomationProperties.Name="Second Fill location" />
+                                  AutomationProperties.Name="{l:T roomProperties.secondFillLocation}" />
 
-                        <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="Room _Border:" Target="{Binding #BorderButton}" />
+                        <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.roomBorder}" Target="{Binding #BorderButton}" />
                         <controls:ColorPickerButton Grid.Row="2" Grid.Column="2" x:Name="BorderButton" SelectedColor="{Binding RoomBorderColor}" HorizontalAlignment="Left" />
 
-                        <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="Room _Text:" Target="{Binding #RoomTextButton}" />
+                        <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.roomText}" Target="{Binding #RoomTextButton}" />
                         <controls:ColorPickerButton Grid.Row="3" Grid.Column="2" x:Name="RoomTextButton" SelectedColor="{Binding RoomNameColor}" HorizontalAlignment="Left" />
 
-                        <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="Ob_ject Text:" Target="{Binding #ObjectTextButton}" />
+                        <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.objectText}" Target="{Binding #ObjectTextButton}" />
                         <controls:ColorPickerButton Grid.Row="4" Grid.Column="2" x:Name="ObjectTextButton" SelectedColor="{Binding RoomObjectTextColor}" HorizontalAlignment="Left" />
 
-                        <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="Subtitle Te_xt:" Target="{Binding #SubtitleTextButton}" />
+                        <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="{l:T roomProperties.subtitleText}" Target="{Binding #SubtitleTextButton}" />
                         <controls:ColorPickerButton Grid.Row="5" Grid.Column="2" x:Name="SubtitleTextButton" SelectedColor="{Binding RoomSubtitleColor}" HorizontalAlignment="Left" />
                     </Grid>
                 </StackPanel>
@@ -267,8 +268,8 @@
 
         <!-- OK / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

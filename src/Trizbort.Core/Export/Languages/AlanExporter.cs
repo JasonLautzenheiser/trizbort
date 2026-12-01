@@ -11,11 +11,11 @@ namespace Trizbort.Export.Languages;
 
 public class AlanExporter : CodeExporter
 {
-  public override string FileDialogTitle => "Export Alan Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportAlanSourceCode");
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("Alan Source Files", ".i"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.alanSourceFiles"), ".i"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
   protected override IEnumerable<string> ReservedWords => new[]

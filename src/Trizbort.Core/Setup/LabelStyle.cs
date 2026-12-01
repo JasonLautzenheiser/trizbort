@@ -131,7 +131,7 @@ public static class LabelStyles
 {
   /// <summary>A new map's styles: just Default, setting nothing, so labels look as they always have.</summary>
   public static List<LabelStyle> Initial() =>
-    new() { new LabelStyle { Id = LabelStyle.DefaultId, Name = "Default" } };
+    new() { new LabelStyle { Id = LabelStyle.DefaultId, Name = new UiText("labelStyle.default").InWords() } };
 
   /// <summary>The map's styles.</summary>
   public static LabelStyleSet Current => new(Settings.LabelStyles ??= Initial());

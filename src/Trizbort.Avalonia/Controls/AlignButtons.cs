@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -94,8 +95,8 @@ public sealed class LabelAlignButtons : AlignButtonRow
         AvaloniaProperty.Register<LabelAlignButtons, LabelAlign>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
     public LabelAlignButtons() =>
-        Build(((int)LabelAlign.Left, "Left", LeftIcon), ((int)LabelAlign.Centre, "Centre", CentreIcon),
-            ((int)LabelAlign.Right, "Right", RightIcon));
+        Build(((int)LabelAlign.Left, Strings.Get("alignButtons.left", "Left"), LeftIcon), ((int)LabelAlign.Centre, Strings.Get("alignButtons.center", "Center"), CentreIcon),
+            ((int)LabelAlign.Right, Strings.Get("alignButtons.right", "Right"), RightIcon));
 
     public LabelAlign Value
     {
@@ -121,8 +122,8 @@ public sealed class LabelVerticalAlignButtons : AlignButtonRow
         AvaloniaProperty.Register<LabelVerticalAlignButtons, LabelVerticalAlign>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
     public LabelVerticalAlignButtons() =>
-        Build(((int)LabelVerticalAlign.Top, "Top", TopIcon), ((int)LabelVerticalAlign.Middle, "Middle", MiddleIcon),
-            ((int)LabelVerticalAlign.Bottom, "Bottom", BottomIcon));
+        Build(((int)LabelVerticalAlign.Top, Strings.Get("alignButtons.top", "Top"), TopIcon), ((int)LabelVerticalAlign.Middle, Strings.Get("alignButtons.middle", "Middle"), MiddleIcon),
+            ((int)LabelVerticalAlign.Bottom, Strings.Get("alignButtons.bottom", "Bottom"), BottomIcon));
 
     public LabelVerticalAlign Value
     {

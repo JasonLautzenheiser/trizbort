@@ -25,11 +25,11 @@ public class AutomapKeyCommandTests
   {
     public bool IsRunning { get; set; }
     public bool SingleStep { get; set; }
-    public string Status { get; set; } = "Automap is not running.";
+    public UiText Status { get; set; } = new("automap.status.notRunning");
     public int Steps { get; private set; }
     public int Runs { get; private set; }
 
-    public event Action<string> StatusChanged;
+    public event Action<UiText> StatusChanged;
     public event Action<Exception> AutomapFailed;
 
     public void Step()
@@ -64,7 +64,7 @@ public class AutomapKeyCommandTests
 
     public void RaiseStatus(string status)
     {
-      StatusChanged?.Invoke(status);
+      StatusChanged?.Invoke(UiText.Plain(status));
     }
 
     public void RaiseFailed(Exception exception)
@@ -84,7 +84,7 @@ public class AutomapKeyCommandTests
     public Task<RoomDisambiguation> DisambiguateRoomAsync(string transcriptLine, string roomDescription, IReadOnlyList<Room> candidates, CancellationToken token = default) =>
       Task.FromResult<RoomDisambiguation>(default);
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
     {
       Asked = message;
       return Task.FromResult(Answer);

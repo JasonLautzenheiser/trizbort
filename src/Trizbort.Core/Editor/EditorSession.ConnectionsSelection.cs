@@ -55,7 +55,7 @@ public sealed partial class EditorSession
     var connections = Selection.Connections.ToList();
     if (connections.Count > 0)
     {
-      Execute("Line style", () =>
+      Execute(new UiText("undo.lineStyle"), () =>
       {
         foreach (var connection in connections) connection.Style = style;
       }, connections);
@@ -70,7 +70,7 @@ public sealed partial class EditorSession
     var connections = Selection.Connections.ToList();
     if (connections.Count > 0)
     {
-      Execute("Line direction", () =>
+      Execute(new UiText("undo.lineDirection"), () =>
       {
         foreach (var connection in connections) connection.Flow = flow;
       }, connections);
@@ -85,7 +85,7 @@ public sealed partial class EditorSession
     var connections = Selection.Connections.ToList();
     if (connections.Count > 0)
     {
-      Execute("Plain line", () =>
+      Execute(new UiText("undo.plainLine"), () =>
       {
         foreach (var connection in connections)
         {
@@ -110,7 +110,7 @@ public sealed partial class EditorSession
     var connections = Selection.Connections.ToList();
     if (connections.Count == 0) return;
 
-    Execute("Reverse line", () =>
+    Execute(new UiText("undo.reverseLine"), () =>
     {
       foreach (var connection in connections) connection.Reverse();
     }, connections);
@@ -122,7 +122,7 @@ public sealed partial class EditorSession
   {
     if (Selection.Count != 1 || Selection.Primary is not Connection connection) return;
 
-    Execute("Rotate connector", () => connection.RotateConnector(!ctrlFlag, clockwise), new Element[] { connection });
+    Execute(new UiText("undo.rotateConnector"), () => connection.RotateConnector(!ctrlFlag, clockwise), new Element[] { connection });
     RaiseChanged(EditorChange.Model);
   }
 
@@ -134,7 +134,7 @@ public sealed partial class EditorSession
     var point = centre ?? Viewport.Origin;
     var label = new MapLabel(Project);
     label.Position = Settings.Snap(new Vector(point.X - label.Size.X / 2, point.Y - label.Size.Y / 2));
-    Execute("Add label", () => Project.Elements.Add(label), new Element[] { label });
+    Execute(new UiText("undo.addLabel"), () => Project.Elements.Add(label), new Element[] { label });
     Selection.Set(new Element[] { label });
     Project.ActiveSelectedElement = label;
     RaiseChanged(EditorChange.Model);
@@ -162,7 +162,7 @@ public sealed partial class EditorSession
 
     DefaultClipboard.Text = json;
     _lastPasteText = null;
-    PostStatusMessage($"Copied {GetSelectedOrActive().Count} element(s)");
+    PostStatusMessage(new UiText("status.copied", GetSelectedOrActive().Count));
     return json;
   }
 
@@ -173,8 +173,8 @@ public sealed partial class EditorSession
     {
       // DeleteSelected opens its own transaction; the outer one makes the whole cut a single "Cut" step.
       var count = GetSelectedOrActive().Count;
-      Execute("Cut", () => DeleteSelected());
-      PostStatusMessage($"Cut {count} element(s)");
+      Execute(new UiText("undo.cut"), () => DeleteSelected());
+      PostStatusMessage(new UiText("status.cut", count));
     }
     return json;
   }
@@ -188,7 +188,7 @@ public sealed partial class EditorSession
     await _clipboard.SetTextAsync(json);
     _clipboardHasData = true;
     _lastPasteText = null;
-    PostStatusMessage($"Copied {GetSelectedOrActive().Count} element(s)");
+    PostStatusMessage(new UiText("status.copied", GetSelectedOrActive().Count));
     return true;
   }
 
@@ -198,8 +198,8 @@ public sealed partial class EditorSession
     if (!await CopyAsync()) return false;
 
     var count = GetSelectedOrActive().Count;
-    Execute("Cut", () => DeleteSelected());
-    PostStatusMessage($"Cut {count} element(s)");
+    Execute(new UiText("undo.cut"), () => DeleteSelected());
+    PostStatusMessage(new UiText("status.cut", count));
     return true;
   }
 
@@ -264,7 +264,7 @@ public sealed partial class EditorSession
       {
         var colorsObj = JsonConvert.DeserializeObject<CopyController.CopyColorsObj>(text);
         var rooms = Selection.Rooms.ToList();
-        Execute("Paste", () =>
+        Execute(new UiText("undo.paste"), () =>
         {
           foreach (var room in rooms)
           {
@@ -272,7 +272,7 @@ public sealed partial class EditorSession
           }
         }, rooms);
         RaiseChanged(EditorChange.Model);
-        PostStatusMessage("Pasted colours");
+        PostStatusMessage(new UiText("status.pastedColours"));
         return true;
       }
 
@@ -283,8 +283,8 @@ public sealed partial class EditorSession
 
       var copyObj = JsonConvert.DeserializeObject<CopyController.CopyObject>(text);
       var step = Settings.GridSize * (_pasteRepeat + 1);
-      Execute("Paste", () => PasteElements(copyObj, controller, target, step));
-      PostStatusMessage("Pasted " + ((copyObj.Rooms?.Count ?? 0) + (copyObj.Labels?.Count ?? 0) + (copyObj.Backgrounds?.Count ?? 0) + (copyObj.Connections?.Count ?? 0)) + " element(s)");
+      Execute(new UiText("undo.paste"), () => PasteElements(copyObj, controller, target, step));
+      PostStatusMessage(new UiText("status.pasted", (copyObj.Rooms?.Count ?? 0) + (copyObj.Labels?.Count ?? 0) + (copyObj.Backgrounds?.Count ?? 0) + (copyObj.Connections?.Count ?? 0)));
       return true;
     }
     catch (Exception ex)

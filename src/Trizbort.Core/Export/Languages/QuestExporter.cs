@@ -12,12 +12,12 @@ namespace Trizbort.Export.Languages;
 
 public class QuestRoomsExporter : CodeExporter
 {
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("Quest Source Files", ".aslx"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.questSourceFiles"), ".aslx"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export Quest Source Code (rooms only)";
+  public override UiText FileDialogTitle => new("export.title.exportQuestSourceCodeRoomsOnly");
 
   protected override IEnumerable<string> ReservedWords => new[] { "object", "game", "turnscript" };
 
@@ -174,7 +174,7 @@ public class QuestRoomsExporter : CodeExporter
 
 public class QuestExporter : QuestRoomsExporter
 {
-  public override string FileDialogTitle => "Export Quest Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportQuestSourceCode");
 
   protected override void ExportContent(TextWriter writer)
   {

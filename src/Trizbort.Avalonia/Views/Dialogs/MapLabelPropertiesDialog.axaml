@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:sys="using:System"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
@@ -7,7 +8,7 @@
         xmlns:conv="using:Trizbort.Avalonia.Converters"
         x:Class="Trizbort.Avalonia.Views.Dialogs.MapLabelPropertiesDialog"
         x:DataType="vm:MapLabelPropertiesViewModel"
-        Title="Label Properties"
+        Title="{l:T labelProperties.labelProperties}"
         Width="760" Height="600"
         MinWidth="520" MinHeight="460"
         WindowStartupLocation="CenterOwner"
@@ -16,12 +17,12 @@
     <!-- Text, with a Markdown toolbar and an Add Link panel beside it; outline, background and shape on Style. Lee, 22 Nov 2026. -->
     <Grid x:Name="RootGrid" RowDefinitions="*,Auto" RowSpacing="8" Margin="16" Grid.IsSharedSizeScope="True">
         <TabControl Grid.Row="0" x:Name="Tabs">
-            <TabItem Header="Text">
+            <TabItem Header="{l:T labelProperties.text}">
                 <DockPanel Margin="0,8,0,0">
                     <!-- the toolbar: what's selected made bold or italic, lines made headings or lists, a table, a link -->
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                        <CheckBox DockPanel.Dock="Right" x:Name="MarkdownBox" Content="_Markdown" IsChecked="{Binding Markdown}"
-                                  ToolTip.Tip="Format the text with Markdown: # Heading, **bold**, *italic*, - lists, --- rules, tables (| Treasure | Room |, then |---|---|, then a row per line), and links: [[Room Name]] goes to a room when clicked on the map ([[Room Name|other text]] to show other words, [[Maze#42]] for a room that shares its name), [text](https://...) opens a web page." />
+                        <CheckBox DockPanel.Dock="Right" x:Name="MarkdownBox" Content="{l:T labelProperties.markdown}" IsChecked="{Binding Markdown}"
+                                  ToolTip.Tip="{l:T labelProperties.formatTheTextWithMarkdown}" />
                         <StackPanel x:Name="Toolbar" Orientation="Horizontal" Spacing="2">
                             <StackPanel.Styles>
                                 <Style Selector="Button.tool">
@@ -33,40 +34,40 @@
                                     <Setter Property="VerticalContentAlignment" Value="Center" />
                                 </Style>
                             </StackPanel.Styles>
-                            <Button Classes="tool" x:Name="BoldButton" Click="OnBoldClick" ToolTip.Tip="Bold (Ctrl+B)"
-                                    AutomationProperties.Name="Bold">
-                                <TextBlock Text="B" FontWeight="Bold" />
+                            <Button Classes="tool" x:Name="BoldButton" Click="OnBoldClick" ToolTip.Tip="{l:T labelProperties.boldCtrlB}"
+                                    AutomationProperties.Name="{l:T labelProperties.bold}">
+                                <TextBlock Text="{l:T labelProperties.b}" FontWeight="Bold" />
                             </Button>
-                            <Button Classes="tool" x:Name="ItalicButton" Click="OnItalicClick" ToolTip.Tip="Italic (Ctrl+I)"
-                                    AutomationProperties.Name="Italic">
-                                <TextBlock Text="I" FontStyle="Italic" FontFamily="Georgia,Times New Roman,serif" />
+                            <Button Classes="tool" x:Name="ItalicButton" Click="OnItalicClick" ToolTip.Tip="{l:T labelProperties.italicCtrlI}"
+                                    AutomationProperties.Name="{l:T labelProperties.italic}">
+                                <TextBlock Text="{l:T labelProperties.i}" FontStyle="Italic" FontFamily="Georgia,Times New Roman,serif" />
                             </Button>
-                            <Button Classes="tool" x:Name="CodeButton" Click="OnCodeClick" ToolTip.Tip="Code: fixed-width text"
-                                    AutomationProperties.Name="Code">
+                            <Button Classes="tool" x:Name="CodeButton" Click="OnCodeClick" ToolTip.Tip="{l:T labelProperties.codeFixedWidthText}"
+                                    AutomationProperties.Name="{l:T labelProperties.code}">
                                 <TextBlock Text="&lt;&gt;" FontFamily="Consolas,Menlo,monospace" />
                             </Button>
                             <Border Width="1" Margin="4,4" Background="#CCC" />
-                            <Button Classes="tool" x:Name="HeadingButton" Click="OnHeadingClick" ToolTip.Tip="Heading"
-                                    AutomationProperties.Name="Heading">
-                                <TextBlock Text="H" FontWeight="Bold" />
+                            <Button Classes="tool" x:Name="HeadingButton" Click="OnHeadingClick" ToolTip.Tip="{l:T labelProperties.heading}"
+                                    AutomationProperties.Name="{l:T labelProperties.heading}">
+                                <TextBlock Text="{l:T labelProperties.h}" FontWeight="Bold" />
                             </Button>
-                            <Button Classes="tool" x:Name="BulletButton" Click="OnBulletClick" ToolTip.Tip="Bulleted list"
-                                    AutomationProperties.Name="Bulleted list">
+                            <Button Classes="tool" x:Name="BulletButton" Click="OnBulletClick" ToolTip.Tip="{l:T labelProperties.bulletedList}"
+                                    AutomationProperties.Name="{l:T labelProperties.bulletedList}">
                                 <TextBlock Text="• ≡" />
                             </Button>
-                            <Button Classes="tool" x:Name="NumberedButton" Click="OnNumberedClick" ToolTip.Tip="Numbered list"
-                                    AutomationProperties.Name="Numbered list">
+                            <Button Classes="tool" x:Name="NumberedButton" Click="OnNumberedClick" ToolTip.Tip="{l:T labelProperties.numberedList}"
+                                    AutomationProperties.Name="{l:T labelProperties.numberedList}">
                                 <TextBlock Text="1. ≡" />
                             </Button>
-                            <Button Classes="tool" x:Name="RuleButton" Click="OnRuleClick" ToolTip.Tip="A line across"
-                                    AutomationProperties.Name="Horizontal rule">
+                            <Button Classes="tool" x:Name="RuleButton" Click="OnRuleClick" ToolTip.Tip="{l:T labelProperties.aLineAcross}"
+                                    AutomationProperties.Name="{l:T labelProperties.horizontalRule}">
                                 <TextBlock Text="—" />
                             </Button>
                             <Border Width="1" Margin="4,4" Background="#CCC" />
-                            <Button Classes="tool" x:Name="TableButton" Click="OnTableClick" Content="Insert Table"
-                                    ToolTip.Tip="A table with two headings and a few rows to start from" />
-                            <Button Classes="tool" x:Name="LinkButton" Click="OnLinkClick" Content="Add Link…"
-                                    ToolTip.Tip="A link to a room, or an object's room, chosen from a list (Ctrl+K)" />
+                            <Button Classes="tool" x:Name="TableButton" Click="OnTableClick" Content="{l:T labelProperties.insertTable}"
+                                    ToolTip.Tip="{l:T labelProperties.aTableWithTwoHeadings}" />
+                            <Button Classes="tool" x:Name="LinkButton" Click="OnLinkClick" Content="{l:T labelProperties.addLink}"
+                                    ToolTip.Tip="{l:T labelProperties.aLinkToARoom}" />
                         </StackPanel>
                     </DockPanel>
 
@@ -76,7 +77,7 @@
                                  ClearSelectionOnLostFocus="False"
                                  VerticalContentAlignment="Top"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                 AutomationProperties.Name="Text" />
+                                 AutomationProperties.Name="{l:T labelProperties.text}" />
 
                         <!-- Add Link: rooms or objects, alphabetically, narrowed as you type; or click a room on the map -->
                         <Border Grid.Column="1" x:Name="LinkPanel" IsVisible="{Binding LinkPanelOpen}" Width="260" Margin="8,0,0,0"
@@ -84,21 +85,21 @@
                             <DockPanel>
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" x:Name="CloseLinkButton" Content="✕" Padding="6,0" Height="24"
-                                            Click="OnCloseLinkClick" ToolTip.Tip="Close" AutomationProperties.Name="Close the link panel" />
-                                    <TextBlock Text="Add a Link" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            Click="OnCloseLinkClick" ToolTip.Tip="{l:T common.close}" AutomationProperties.Name="{l:T labelProperties.closeTheLinkPanel}" />
+                                    <TextBlock Text="{l:T labelProperties.addALink}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,6">
-                                    <RadioButton GroupName="LinkTo" Content="_Rooms" IsChecked="{Binding LinkToRooms}" />
-                                    <RadioButton GroupName="LinkTo" Content="O_bjects" IsChecked="{Binding LinkToObjects}" />
+                                    <RadioButton GroupName="LinkTo" Content="{l:T labelProperties.rooms}" IsChecked="{Binding LinkToRooms}" />
+                                    <RadioButton GroupName="LinkTo" Content="{l:T labelProperties.objects}" IsChecked="{Binding LinkToObjects}" />
                                 </StackPanel>
-                                <TextBox DockPanel.Dock="Top" x:Name="LinkSearchBox" Text="{Binding LinkSearch}" Watermark="Search"
-                                         Margin="0,0,0,6" AutomationProperties.Name="Search" />
+                                <TextBox DockPanel.Dock="Top" x:Name="LinkSearchBox" Text="{Binding LinkSearch}" Watermark="{l:T labelProperties.search}"
+                                         Margin="0,0,0,6" AutomationProperties.Name="{l:T labelProperties.search}" />
                                 <TextBlock DockPanel.Dock="Bottom" Classes="hint" TextWrapping="Wrap" Margin="0,6,0,0"
-                                           Text="Or click a room on the map." />
-                                <Button DockPanel.Dock="Bottom" x:Name="InsertLinkButton" Content="_Insert Link" HorizontalAlignment="Right"
+                                           Text="{l:T labelProperties.orClickARoomOn}" />
+                                <Button DockPanel.Dock="Bottom" x:Name="InsertLinkButton" Content="{l:T labelProperties.insertLink}" HorizontalAlignment="Right"
                                         Margin="0,6,0,0" IsEnabled="{Binding HasLinkChoice}" Click="OnInsertLinkClick" />
                                 <ListBox x:Name="LinkList" ItemsSource="{Binding LinkChoices}" SelectedItem="{Binding SelectedLinkChoice}"
-                                         DoubleTapped="OnLinkListDoubleTapped" AutomationProperties.Name="Rooms and objects">
+                                         DoubleTapped="OnLinkListDoubleTapped" AutomationProperties.Name="{l:T labelProperties.roomsAndObjects}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate x:DataType="misc:MarkdownLinkChoice">
                                             <StackPanel>
@@ -115,20 +116,20 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Style">
+            <TabItem Header="{l:T labelProperties.style}">
                 <!-- the look comes from a style (Lee, 24 Nov 2026); just this label can be changed, but it's tucked away -->
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="10" Margin="0,8,8,0">
                     <!-- each style shows this label's text as it would look in it (Lee, 25 Nov 2026); the styles as they
                          are, not with this label's changes. Customised, the list gives way to Based on (Lee, 26 Nov 2026) -->
                     <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !OwnLookOpen}">
-                        <Label Grid.Column="0" Classes="field-label" Content="S_tyle:" Target="{Binding #StyleList}" VerticalAlignment="Center" />
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.style2}" Target="{Binding #StyleList}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Classes="hint" Margin="12,0" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="Labels in a style all look alike: change the style, and they all change." />
-                        <Button Grid.Column="2" x:Name="ManageStylesButton" Content="Mana_ge Styles..." Command="{Binding OpenStyleEditorCommand}" />
+                                   Text="{l:T labelProperties.labelsInAStyleAll}" />
+                        <Button Grid.Column="2" x:Name="ManageStylesButton" Content="{l:T labelProperties.manageStyles}" Command="{Binding OpenStyleEditorCommand}" />
                     </Grid>
                     <ListBox x:Name="StyleList" ItemsSource="{Binding StyleOptions}" SelectedItem="{Binding SelectedStyle}"
-                             MaxHeight="360" IsVisible="{Binding !OwnLookOpen}" AutomationProperties.Name="Styles, each showing this label in it">
+                             MaxHeight="360" IsVisible="{Binding !OwnLookOpen}" AutomationProperties.Name="{l:T labelProperties.stylesEachShowingThisLabel}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:LabelStyleOption">
                                 <Grid ColumnDefinitions="150,*" Margin="0,2">
@@ -143,7 +144,7 @@
                     <!-- just this label's look: there if wanted, but a style is better (Lee, 25 Nov 2026) -->
                     <!-- closed for a label as its style has it; open for one already changed (Lee, 26 Nov 2026) -->
                     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !OwnLookOpen}">
-                        <Button x:Name="ModifyOwnLookButton" Content="_Modify this label's appearance..." Command="{Binding ModifyOwnLookCommand}" />
+                        <Button x:Name="ModifyOwnLookButton" Content="{l:T labelProperties.modifyThisLabelsAppearance}" Command="{Binding ModifyOwnLookCommand}" />
                     </StackPanel>
                     <Border x:Name="OwnLookPanel" IsVisible="{Binding OwnLookOpen}" Padding="12" CornerRadius="4"
                             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
@@ -152,22 +153,22 @@
                                  the top, by the heading, so they're in view without scrolling (the Mac test, 28 Nov 2026) -->
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="SaveAsStyleButton" Content="Sa_ve as a New Style..." Command="{Binding CreateStyleFromLookCommand}"
+                                    <Button x:Name="SaveAsStyleButton" Content="{l:T labelProperties.saveAsANewStyle}" Command="{Binding CreateStyleFromLookCommand}"
                                             IsEnabled="{Binding HasOwnLook}" />
-                                    <Button x:Name="ResetToStyleButton" Content="_Reset to Style" Command="{Binding ResetToStyleCommand}"
+                                    <Button x:Name="ResetToStyleButton" Content="{l:T labelProperties.resetToStyle}" Command="{Binding ResetToStyleCommand}"
                                             IsEnabled="{Binding HasOwnLook}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="This label's appearance" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock Classes="hint" Text="(changed from its style)" VerticalAlignment="Center" IsVisible="{Binding HasOwnLook}" />
+                                    <TextBlock Text="{l:T labelProperties.thisLabelsAppearance}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Classes="hint" Text="{l:T labelProperties.changedFromItsStyle}" VerticalAlignment="Center" IsVisible="{Binding HasOwnLook}" />
                                 </StackPanel>
                             </DockPanel>
                             <!-- the style it starts from: each style's example when open, its name when closed -->
                             <Grid ColumnDefinitions="Auto,12,*,Auto" ColumnSpacing="0">
-                                <Label Grid.Column="0" Classes="field-label" Content="_Based on:" Target="{Binding #BasedOnCombo}" VerticalAlignment="Center" />
+                                <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.basedOn}" Target="{Binding #BasedOnCombo}" VerticalAlignment="Center" />
                                 <ComboBox Grid.Column="2" x:Name="BasedOnCombo" ItemsSource="{Binding StyleOptions}" SelectedItem="{Binding SelectedStyle}"
                                           MinWidth="220" HorizontalAlignment="Left" MaxDropDownHeight="360"
-                                          AutomationProperties.Name="The style this label is based on">
+                                          AutomationProperties.Name="{l:T labelProperties.theStyleThisLabelIs}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:LabelStyleOption">
                                             <Grid ColumnDefinitions="130,320" Margin="0,2">
@@ -183,20 +184,20 @@
                                         </DataTemplate>
                                     </ComboBox.SelectionBoxItemTemplate>
                                 </ComboBox>
-                                <Button Grid.Column="3" x:Name="ManageStylesFromOwnButton" Content="Mana_ge Styles..." Command="{Binding OpenStyleEditorCommand}" />
+                                <Button Grid.Column="3" x:Name="ManageStylesFromOwnButton" Content="{l:T labelProperties.manageStyles}" Command="{Binding OpenStyleEditorCommand}" />
                             </Grid>
                             <!-- the label as it will look, with everything below -->
                             <controls:LabelStylePreview x:Name="OwnLookPreview" Look="{Binding Look}" Sample="{Binding PreviewText}" Height="64"
-                                                        AutomationProperties.Name="This label as it will look" />
+                                                        AutomationProperties.Name="{l:T labelProperties.thisLabelAsItWill}" />
                             <TextBlock Classes="hint" TextWrapping="Wrap"
-                                       Text="Changes here are for this label only." />
+                                       Text="{l:T labelProperties.changesHereAreForThis}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Label Grid.Column="0" Classes="field-label" Content="_Font:" Target="{Binding #LabelFontButton}" />
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.font}" Target="{Binding #LabelFontButton}" />
                         <controls:FontPickerButton Grid.Column="2" x:Name="LabelFontButton" SelectedFont="{Binding Font}" HorizontalAlignment="Left" />
                     </Grid>
 
@@ -206,26 +207,26 @@
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Label Grid.Column="0" Classes="field-label" Content="Text Colo_ur:" Target="{Binding #TextColorButton}" />
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.textColour}" Target="{Binding #TextColorButton}" />
                         <controls:ColorPickerButton Grid.Column="2" x:Name="TextColorButton"
                                                     SelectedColor="{Binding TextColor}" HorizontalAlignment="Left" />
                     </Grid>
 
                     <!-- Outline -->
-                    <HeaderedContentControl Classes="group" Header="Outline">
+                    <HeaderedContentControl Classes="group" Header="{l:T labelProperties.outline}">
                         <StackPanel Spacing="8">
-                            <CheckBox Content="_Enabled" IsChecked="{Binding HasOutline}" />
+                            <CheckBox Content="{l:T labelProperties.enabled}" IsChecked="{Binding HasOutline}" />
                             <Grid RowDefinitions="Auto,Auto" RowSpacing="8" Margin="16,0,0,0" IsEnabled="{Binding HasOutline}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Line st_yle:" Target="{Binding #LineStyleCombo}" />
+                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.lineStyle}" Target="{Binding #LineStyleCombo}" />
                                 <ComboBox Grid.Row="0" Grid.Column="2" x:Name="LineStyleCombo" ItemsSource="{Binding AvailableBorderStyles}"
                                           SelectedItem="{Binding BorderStyle}" HorizontalAlignment="Left" Width="280" />
 
-                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Co_lour:" Target="{Binding #BorderColorButton}" />
+                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.colour}" Target="{Binding #BorderColorButton}" />
                                 <controls:ColorPickerButton Grid.Row="1" Grid.Column="2" x:Name="BorderColorButton"
                                                             SelectedColor="{Binding BorderColor}" HorizontalAlignment="Left" />
                             </Grid>
@@ -233,16 +234,16 @@
                     </HeaderedContentControl>
 
                     <!-- Background -->
-                    <HeaderedContentControl Classes="group" Header="Background">
+                    <HeaderedContentControl Classes="group" Header="{l:T labelProperties.background}">
                         <StackPanel Spacing="8">
-                            <CheckBox Content="E_nabled" IsChecked="{Binding HasBackground}" />
+                            <CheckBox Content="{l:T labelProperties.enabled2}" IsChecked="{Binding HasBackground}" />
                             <Grid ColumnDefinitions="Auto,12,*" Margin="16,0,0,0" IsEnabled="{Binding HasBackground}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Classes="field-label" Content="Colou_r:" Target="{Binding #FillColorButton}" />
+                                <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.colour2}" Target="{Binding #FillColorButton}" />
                                 <controls:ColorPickerButton Grid.Column="2" x:Name="FillColorButton"
                                                             SelectedColor="{Binding BackgroundColor}" HorizontalAlignment="Left" />
                             </Grid>
@@ -256,7 +257,7 @@
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Label Grid.Column="0" Classes="field-label" Content="_Shape:" Target="{Binding #ShapeCombo}" />
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.shape}" Target="{Binding #ShapeCombo}" />
                         <ComboBox Grid.Column="2" x:Name="ShapeCombo" ItemsSource="{Binding AvailableShapes}"
                                   SelectedItem="{Binding Shape}" HorizontalAlignment="Left" Width="280">
                             <ComboBox.ItemTemplate>
@@ -264,7 +265,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </Grid>
-                    <TextBlock Classes="hint" Text="Shape applies to outline and background." />
+                    <TextBlock Classes="hint" Text="{l:T labelProperties.shapeAppliesToOutlineAnd}" />
                     <!-- the usual alignment buttons, a row across and a row up and down (Lee, 26 Nov 2026) -->
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -272,8 +273,8 @@
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Label Grid.Column="0" Classes="field-label" Content="Text _Align:" Target="{Binding #AlignButtons}" VerticalAlignment="Top"
-                               ToolTip.Tip="None lit: where labels usually have it, centred (or top left for Markdown)" />
+                        <Label Grid.Column="0" Classes="field-label" Content="{l:T labelProperties.textAlign}" Target="{Binding #AlignButtons}" VerticalAlignment="Top"
+                               ToolTip.Tip="{l:T labelProperties.noneLitWhereLabelsUsually}" />
                         <StackPanel Grid.Column="2" Spacing="4">
                             <controls:LabelAlignButtons x:Name="AlignButtons" Value="{Binding Align}" />
                             <controls:LabelVerticalAlignButtons x:Name="VerticalAlignButtons" Value="{Binding VerticalAlign}" />
@@ -289,8 +290,8 @@
 
         <!-- OK / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
-            <Button Classes="dialog-button" Content="_OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="_Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

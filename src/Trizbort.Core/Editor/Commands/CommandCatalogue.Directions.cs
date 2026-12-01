@@ -13,9 +13,8 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "directions.to",
-      Title = "Navigate _to Selected Room",
-      ContextTitle = "Navigate _to Here",
-      MenuPath = "Project/Directions",
+      ContextTitleKey = "command.directions.to.context",
+      MenuPath = "project/directions",
       Group = "1-directions",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Selection.Count == 1 && s.PrimaryRoom != null,
@@ -26,9 +25,8 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "directions.from",
-      Title = "Navigate _from Selected Room...",
-      ContextTitle = "Navigate _from Here...",
-      MenuPath = "Project/Directions",
+      ContextTitleKey = "command.directions.from.context",
+      MenuPath = "project/directions",
       Group = "1-directions",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Selection.Count == 1 && s.PrimaryRoom != null,
@@ -37,8 +35,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "directions.show",
-      Title = "Show _Directions",
-      MenuPath = "Project/Directions",
+      MenuPath = "project/directions",
       Group = "2-panel",
       IsCheckedFunc = s => s.Directions.IsOpen,
       ExecuteAsyncFunc = s => Run(() =>

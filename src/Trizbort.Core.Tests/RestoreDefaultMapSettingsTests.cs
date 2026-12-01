@@ -42,7 +42,7 @@ public class RestoreDefaultMapSettingsTests
       return NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
     {
       LastMessage = message;
       return Task.FromResult(Answer);
@@ -97,7 +97,7 @@ public class RestoreDefaultMapSettingsTests
     done.ShouldBeTrue();
     Settings.Color[Colors.Canvas].ToArgb().ShouldBe(Color.White.ToArgb());
     Settings.LineWidth.ShouldBe(2.0f);
-    _session.Undo.UndoTitle.ShouldBe("Restore default map settings");
+    _session.Undo.UndoTitle.InWords().ShouldBe("Restore default map settings");
 
     _session.PerformUndo();
 

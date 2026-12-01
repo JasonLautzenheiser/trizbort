@@ -31,7 +31,7 @@ public sealed partial class EditorSession
     var waypoint = _selectedWaypoint.Value;
     if (connection.GetCurveWaypoint(waypoint) == null) return false;
 
-    Execute("Delete waypoint", () => connection.RemoveCurveWaypoint(waypoint), new Element[] { connection });
+    Execute(new UiText("undo.deleteWaypoint"), () => connection.RemoveCurveWaypoint(waypoint), new Element[] { connection });
     _selectedWaypoint = null;
     RaiseChanged(EditorChange.Model);
     return true;

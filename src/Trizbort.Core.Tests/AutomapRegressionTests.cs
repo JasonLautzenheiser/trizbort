@@ -514,7 +514,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
     settings.FileName = Files.File("missing.txt");
     await parser.StartCl(canvas, settings);
     failure.ShouldContain("Error opening transcript");
-    parser.Status.ShouldBe("Automapping halted.");
+    parser.Status.InWords().ShouldBe("Automapping halted.");
     Project.Current.Elements.ShouldBeEmpty();
   }
 
@@ -571,7 +571,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
     parser.Stop();
     await run.WaitAsync(TimeSpan.FromSeconds(5));
     parser.Running.ShouldBeFalse();
-    parser.Status.ShouldBe("Automap is not running.");
+    parser.Status.InWords().ShouldBe("Automap is not running.");
   }
 
   [Test]
@@ -585,7 +585,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
     var run = parser.Start(canvas, settings);
     try
     {
-      while (!parser.Status.Contains("waiting for you to step"))
+      while (!parser.Status.InWords().Contains("waiting for you to step"))
       {
         deadline.Token.ThrowIfCancellationRequested();
         run.IsCompleted.ShouldBeFalse();
@@ -641,7 +641,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
       engine.Save(after).ShouldBeTrue();
       File.ReadAllText(after).ShouldBe(File.ReadAllText(before));
       parser.Running.ShouldBeFalse();
-      parser.Status.ShouldBe("Automap is not running.");
+      parser.Status.InWords().ShouldBe("Automap is not running.");
     }
     finally
     {
@@ -653,7 +653,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
 
   private static async Task WaitForSingleStep(Parser parser, Task run, CancellationToken token)
   {
-    while (!parser.Status.Contains("waiting for you to step"))
+    while (!parser.Status.InWords().Contains("waiting for you to step"))
     {
       token.ThrowIfCancellationRequested();
       run.IsCompleted.ShouldBeFalse();
@@ -698,7 +698,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
       decisions.ShouldBe(1);
       engine.Save(after).ShouldBeTrue();
       File.ReadAllText(after).ShouldBe(File.ReadAllText(before));
-      parser.Status.ShouldBe("Automap is not running.");
+      parser.Status.InWords().ShouldBe("Automap is not running.");
       parser.Running.ShouldBeFalse();
     }
     finally
@@ -726,7 +726,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
       Project.Current.Elements.OfType<Room>().Select(room => room.Name).ShouldBe(new[] { "First Room", "Second Room" });
       Project.Current.Elements.OfType<Connection>().Count().ShouldBe(1);
       parser.Running.ShouldBeFalse();
-      parser.Status.ShouldBe("Automapping has completed.");
+      parser.Status.InWords().ShouldBe("Automapping has completed.");
     }
     finally
     {
@@ -843,7 +843,7 @@ public class AutomapRegressionTests : IsolatedProjectTests
       }
       else if (replacementMode == 4)
       {
-        parser.Status.ShouldBe(status);
+        parser.Status.InWords().ShouldBe(status);
         parser.Running.ShouldBe(running);
       }
 
@@ -852,20 +852,20 @@ public class AutomapRegressionTests : IsolatedProjectTests
 
       Project.Current.Elements.ShouldBeEmpty();
       errors.Count.ShouldBe(replacementMode == 2 || replacementMode == 3 ? 1 : 0);
-      if (replacementMode == 1) parser.Status.ShouldBe("Automapping has completed.");
-      if (replacementMode == 2 || replacementMode == 3) parser.Status.ShouldBe("Automapping halted.");
+      if (replacementMode == 1) parser.Status.InWords().ShouldBe("Automapping has completed.");
+      if (replacementMode == 2 || replacementMode == 3) parser.Status.InWords().ShouldBe("Automapping halted.");
       if (replacementMode == 0)
       {
         parser.Stop();
         await replacement.WaitAsync(TimeSpan.FromSeconds(5));
-        parser.Status.ShouldBe("Automap is not running.");
+        parser.Status.InWords().ShouldBe("Automap is not running.");
       }
       else if (replacementMode == 4)
       {
         parser.RunToCompletion();
         await replacement.WaitAsync(TimeSpan.FromSeconds(5));
         Project.Current.Elements.OfType<Room>().Single().Name.ShouldBe("New Room");
-        parser.Status.ShouldBe("Automapping has completed.");
+        parser.Status.InWords().ShouldBe("Automapping has completed.");
       }
 
       parser.Running.ShouldBeFalse();

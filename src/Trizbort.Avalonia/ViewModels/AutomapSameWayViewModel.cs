@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using CommunityToolkit.Mvvm.Input;
 using Trizbort.Automap;
 
@@ -13,7 +14,7 @@ public class AutomapSameWayViewModel : ViewModelBase
     public AutomapSameWayViewModel(string? from, string? way, string? before, string? now)
     {
         From = from ?? string.Empty;
-        Way = string.IsNullOrWhiteSpace(way) ? "That way" : char.ToUpperInvariant(way[0]) + way[1..];
+        Way = string.IsNullOrWhiteSpace(way) ? Strings.Get("sameWay.thatWay", "That way") : char.ToUpperInvariant(way[0]) + way[1..];
         Before = before ?? string.Empty;
         Now = now ?? string.Empty;
         BothRightCommand = new RelayCommand(() => Complete(AutomapSameDirectionResult.SamePlace));
@@ -35,29 +36,26 @@ public class AutomapSameWayViewModel : ViewModelBase
     public string Now { get; }
 
     public string Message => string.IsNullOrEmpty(From)
-        ? $"{Way} now leads to {Now}, and it led to {Before} before."
-        : $"{Way} from {From} now leads to {Now}, and it led to {Before} before.";
+        ? Strings.Text("sameWay.nowLeadsToAndIt", "{0} now leads to {1}, and it led to {2} before.", Way, Now, Before)
+        : Strings.Text("sameWay.fromNowLeadsToAnd", "{0} from {1} now leads to {2}, and it led to {3} before.", Way, From, Now, Before);
 
-    public string BothRightTitle => "Both Are Right";
+    public string BothRightTitle => Strings.Get("sameWay.bothAreRight", "Both Are Right");
 
     public string BothRightText =>
-        $"The way leads to either, depending on something in the game, or they're one place at different times. Both " +
-        $"are kept, with '{Now}' beside '{Before}'.";
+        Strings.Text("sameWay.theWayLeadsToEither", "The way leads to either, depending on something in the game, or they're one place at different times. Both are kept, with '{0}' beside '{1}'.", Now, Before);
 
     /// <summary>The room the player left is known, so it can be the one that moves, or another by its name.</summary>
     public bool CanSayWhichRoom => !string.IsNullOrEmpty(From);
 
-    public string MovesTitle => $"'{From}' Moves";
+    public string MovesTitle => Strings.Text("sameWay.moves", "'{0}' Moves", From);
 
     public string MovesText =>
-        $"'{From}' is a lift or a vehicle that took you with it. Automap adds a stop of it here, joined by what moved " +
-        "it (it asks you what), and works out which stop you're at from then on.";
+        Strings.Text("sameWay.isALiftOrA", "'{0}' is a lift or a vehicle that took you with it. Automap adds a stop of it here, joined by what moved it (it asks you what), and works out which stop you're at from then on.", From);
 
-    public string DifferentTitle => $"A Different '{From}'";
+    public string DifferentTitle => Strings.Text("sameWay.aDifferent", "A Different '{0}'", From);
 
     public string DifferentText =>
-        $"You weren't in the '{From}' on the map, but another room with its name. Automap adds '{From} (2)', moves the " +
-        $"way you came in over to it, and joins '{Now}' to it.";
+        Strings.Text("sameWay.youWerentInTheOn", "You weren't in the '{0}' on the map, but another room with its name. Automap adds '{1} (2)', moves the way you came in over to it, and joins '{2}' to it.", From, From, Now);
 
     public RelayCommand BothRightCommand { get; }
 

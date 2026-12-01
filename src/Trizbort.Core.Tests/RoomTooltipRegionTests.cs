@@ -20,13 +20,13 @@ public class RoomTooltipRegionTests
     {
       Project.Current = project;
       var room = new Room(project) { Region = Region.DefaultRegion };
-      room.GetToolTipFooter().ShouldBe(string.Empty);
+      room.GetToolTipFooter().ShouldBeNull();
 
       room.Region = string.Empty;
-      room.GetToolTipFooter().ShouldBe(string.Empty);
+      room.GetToolTipFooter().ShouldBeNull();
 
       room.Region = "Cellar";
-      room.GetToolTipFooter().ShouldBe("Cellar");
+      room.GetToolTipFooter().InWords().ShouldBe("Cellar");
     }
     finally
     {

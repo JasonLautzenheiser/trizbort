@@ -156,19 +156,22 @@ public class Element : IComparable<Element>
     return Color.Blue;
   }
 
-  public virtual string GetToolTipFooter()
+  /// <summary>The tooltip's last line (the app words it); null for none.</summary>
+  public virtual UiText GetToolTipFooter()
   {
-    return string.Empty;
+    return null;
   }
 
-  public virtual string GetToolTipHeader()
+  /// <summary>The tooltip's title (the app words it); null for none.</summary>
+  public virtual UiText GetToolTipHeader()
   {
-    return string.Empty;
+    return null;
   }
 
-  public virtual string GetToolTipText()
+  /// <summary>The tooltip's text (the app words it); null for none.</summary>
+  public virtual UiText GetToolTipText()
   {
-    return string.Empty;
+    return null;
   }
 
   public virtual bool HasTooltip()

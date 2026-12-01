@@ -192,7 +192,7 @@ public class PersistenceRegressionTests : IsolatedProjectTests
     line.IsDangling.ShouldBeFalse();
   }
 
-  [TestCase("<wrong/>", typeof(InvalidDataException))]
+  [TestCase("<wrong/>", typeof(UiTextException))]
   [TestCase("<trizbort>", typeof(XmlException))]
   public void BadDocuments_ReportFailureWithoutBlockingDialog(string xml, Type expected)
   {

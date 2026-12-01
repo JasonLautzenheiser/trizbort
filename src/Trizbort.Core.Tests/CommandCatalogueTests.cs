@@ -42,8 +42,7 @@ public class CommandCatalogueTests
     return new EditorCommand
     {
       Id = id,
-      Title = id,
-      MenuPath = "Test",
+      MenuPath = "test",
       Scope = scope,
       Gestures = gestures.Select(g =>
       {
@@ -118,11 +117,17 @@ public class CommandCatalogueTests
   public void Validator_ReportsMissingTitleMenuPathAndHiddenToolbar()
   {
     var catalogue = new CommandCatalogue();
-    catalogue.Register(new EditorCommand { Id = "a", Title = "", MenuPath = "Edit" });
-    catalogue.Register(new EditorCommand { Id = "b", Title = "B" });
-    catalogue.Register(new EditorCommand { Id = "c", Title = "C", Hidden = true, ShowInToolbar = true });
+    catalogue.Register(new EditorCommand { Id = "a", MenuPath = "edit" });
+    catalogue.Register(new EditorCommand { Id = "b", MenuPath = "edit", ContextTitleKey = "command.b.context" });
+    catalogue.Register(new EditorCommand { Id = "c" });
+    catalogue.Register(new EditorCommand { Id = "d", MenuPath = "edit", Hidden = true, ShowInToolbar = true });
 
-    CatalogueValidator.Validate(catalogue).Count.ShouldBe(3);
+    // Core has no text: the app says which keys it has words for
+    CatalogueValidator.Validate(catalogue).Count.ShouldBe(2);
+    var problems = CatalogueValidator.Validate(catalogue, key => key is "command.b" or "command.c" or "command.d");
+    problems.Count.ShouldBe(4);
+    problems.ShouldContain(p => p.Contains("command.a"));
+    problems.ShouldContain(p => p.Contains("command.b.context"));
   }
 
   [Test]
@@ -147,13 +152,13 @@ public class CommandCatalogueTests
   public void Menu_Edit_OrdersByGroupThenRegistration()
   {
     var catalogue = new CommandCatalogue();
-    catalogue.Register(new EditorCommand { Id = "b1", Title = "b1", MenuPath = "Edit", Group = "b" });
-    catalogue.Register(new EditorCommand { Id = "a1", Title = "a1", MenuPath = "Edit/Sub", Group = "a" });
-    catalogue.Register(new EditorCommand { Id = "b2", Title = "b2", MenuPath = "Edit", Group = "b" });
-    catalogue.Register(new EditorCommand { Id = "v1", Title = "v1", MenuPath = "View", Group = "a" });
-    catalogue.Register(new EditorCommand { Id = "a2", Title = "a2", MenuPath = "Edit", Group = "a" });
+    catalogue.Register(new EditorCommand { Id = "b1", MenuPath = "edit", Group = "b" });
+    catalogue.Register(new EditorCommand { Id = "a1", MenuPath = "edit/sub", Group = "a" });
+    catalogue.Register(new EditorCommand { Id = "b2", MenuPath = "edit", Group = "b" });
+    catalogue.Register(new EditorCommand { Id = "v1", MenuPath = "view", Group = "a" });
+    catalogue.Register(new EditorCommand { Id = "a2", MenuPath = "edit", Group = "a" });
 
-    catalogue.Menu("Edit").Select(c => c.Id).ToArray().ShouldBe(new[] { "a1", "a2", "b1", "b2" });
+    catalogue.Menu("edit").Select(c => c.Id).ToArray().ShouldBe(new[] { "a1", "a2", "b1", "b2" });
   }
 
   [Test]
@@ -245,11 +250,11 @@ public class CommandCatalogueTests
   }
 
   [Test]
-  public void EveryCommand_HasTitle_AndMenuPathOrIsHidden()
+  public void EveryCommand_HasTitleKey_AndMenuPathOrIsHidden()
   {
     foreach (var command in CommandCatalogue.CreateDefault().All)
     {
-      command.Title.ShouldNotBeNullOrWhiteSpace(command.Id);
+      command.TitleKey.ShouldStartWith("command.", Case.Sensitive, command.Id);
       (command.Hidden || !string.IsNullOrWhiteSpace(command.MenuPath)).ShouldBeTrue(command.Id);
     }
   }

@@ -20,8 +20,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.toggleDark",
       ContextOrder = 50, ContextGroup = "5-room",
-      Title = "Toggle _Darkness",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "1-lighting",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.K, ModifierKeys.None) },
@@ -34,11 +33,10 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.toggleAutomapPause",
       ContextOrder = 62, ContextGroup = "5-room",
-      Title = "_Disable Automap on This Room",
-      DynamicTitle = s => s.PrimaryRoom != null && s.PrimaryRoom.AutomapPause
-        ? "_Enable Automap on This Room"
-        : "_Disable Automap on This Room",
-      MenuPath = "Edit/Rooms",
+      DynamicTitle = s => new UiText(s.PrimaryRoom != null && s.PrimaryRoom.AutomapPause
+        ? "command.room.toggleAutomapPause.enable"
+        : "command.room.toggleAutomapPause"),
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Selection.Rooms.Any(room => !room.IsReference),
@@ -46,7 +44,7 @@ public sealed partial class CommandCatalogue
       {
         var rooms = s.Selection.Rooms.ToList();
         var on = !(s.PrimaryRoom ?? rooms[0]).AutomapPause;
-        s.Execute(on ? "Disable automap on " + (s.PrimaryRoom ?? rooms[0]).Name : "Enable automap on " + (s.PrimaryRoom ?? rooms[0]).Name, () =>
+        s.Execute(new UiText(on ? "undo.disableAutomapOn" : "undo.enableAutomapOn", (s.PrimaryRoom ?? rooms[0]).Name), () =>
         {
           foreach (var room in rooms) room.AutomapPause = on;
         });
@@ -56,12 +54,11 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.toggleMoves",
       ContextOrder = 64, ContextGroup = "5-room",
-      Title = "This Room M_oves",
       // says what choosing it does: a room that moves offers to stop it moving
-      DynamicTitle = s => s.PrimaryRoom != null && (s.PrimaryRoom.Moves || s.PrimaryRoom.IsStop)
-        ? "This Room Doesn't M_ove"
-        : "This Room M_oves",
-      MenuPath = "Edit/Rooms",
+      DynamicTitle = s => new UiText(s.PrimaryRoom != null && (s.PrimaryRoom.Moves || s.PrimaryRoom.IsStop)
+        ? "command.room.toggleMoves.stop"
+        : "command.room.toggleMoves"),
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Selection.Rooms.Any(room => !room.IsReference || room.IsStop),
@@ -71,7 +68,7 @@ public sealed partial class CommandCatalogue
           .Where(room => room != null && !room.IsReference).Distinct().ToList();
         if (rooms.Count == 0) return;
         var on = !rooms[0].Moves;
-        s.Execute(on ? "This room moves" : "This room doesn't move", () =>
+        s.Execute(on ? new UiText("undo.thisRoomMoves") : new UiText("undo.thisRoomDoesntMove"), () =>
         {
           foreach (var room in rooms) room.Moves = on;
         });
@@ -81,8 +78,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.addStop",
       ContextOrder = 65, ContextGroup = "5-room",
-      Title = "Add Another _Stop",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Count == 1 && RoomCopies.CanAddStop(s.SelectedRooms[0]),
@@ -90,7 +86,7 @@ public sealed partial class CommandCatalogue
       {
         var room = s.SelectedRooms[0];
         Room stop = null;
-        s.Execute("Add another stop for " + room.Name, () => stop = RoomCopies.AddStop(s.Project.Elements, room));
+        s.Execute(new UiText("undo.addAnotherStopFor", room.Name), () => stop = RoomCopies.AddStop(s.Project.Elements, room));
         // selected, ready to drag to where the room goes
         if (stop != null) s.Selection.Set(new Element[] { stop });
       })
@@ -100,8 +96,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.copy.goTo",
       ContextOrder = 66, ContextGroup = "5-room",
-      Title = "_Go to the Room It Stands For",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Count == 1 && s.SelectedRooms[0].IsReference,
@@ -111,8 +106,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.copy.moveJoins",
       ContextOrder = 67, ContextGroup = "5-room",
-      Title = "Move _Joins to the Room It Stands For",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Count == 1 && s.SelectedRooms[0].IsReference,
@@ -120,7 +114,7 @@ public sealed partial class CommandCatalogue
       {
         var copy = s.SelectedRooms[0];
         var room = copy.ReferenceRoom;
-        s.Execute("Move joins to " + room.Name, () => RoomCopies.MoveJoinsToRoom(s.Project.Elements, copy));
+        s.Execute(new UiText("undo.moveJoinsTo", room.Name), () => RoomCopies.MoveJoinsToRoom(s.Project.Elements, copy));
         s.Selection.Set(new List<Element> { room });
       })
     });
@@ -128,23 +122,21 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.copy.ownRoom",
       ContextOrder = 68, ContextGroup = "5-room",
-      Title = "Make It a Room of Its _Own",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Count == 1 && s.SelectedRooms[0].IsReference,
       ExecuteAsyncFunc = s => Run(() =>
       {
         var copy = s.SelectedRooms[0];
-        s.Execute("Make " + copy.ReferenceRoom.Name + " a room of its own", () => RoomCopies.MakeRoomOfItsOwn(copy));
+        s.Execute(new UiText("undo.makeARoomOfItsOwn", copy.ReferenceRoom.Name), () => RoomCopies.MakeRoomOfItsOwn(copy));
       })
     });
     catalogue.Register(new EditorCommand
     {
       Id = "room.newArea",
       ContextOrder = 65, ContextGroup = "5-room",
-      Title = "Move to a New _Area...",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => NewArea.CanMove(s.SelectedRooms),
@@ -154,8 +146,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.merge",
       ContextOrder = 63, ContextGroup = "5-room",
-      Title = "_Merge Rooms",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Selection.Rooms.Skip(1).Any(),
@@ -164,7 +155,7 @@ public sealed partial class CommandCatalogue
         // the room selected last is kept
         var rooms = s.Selection.Rooms.ToList();
         var keep = s.PrimaryRoom ?? rooms[^1];
-        s.Execute("Merge rooms into " + keep.Name, () => RoomMerge.Merge(s.Project.Elements, keep, rooms));
+        s.Execute(new UiText("undo.mergeRoomsInto", keep.Name), () => RoomMerge.Merge(s.Project.Elements, keep, rooms));
         s.Selection.Set(new List<Element> { keep });
       })
     });
@@ -172,8 +163,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.split",
       ContextOrder = 63, ContextGroup = "5-room",
-      Title = "S_plit Room...",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "6-automap",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Count == 1 && !s.SelectedRooms[0].IsReference &&
@@ -183,8 +173,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "room.forceDark",
-      Title = "_Force Darkness",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "1-lighting",
       Gestures = new[] { new KeyGesture(InputKey.K, primary) },
       CanExecuteFunc = s => s.Selection.Rooms.Any(),
@@ -193,8 +182,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "room.forceLit",
-      Title = "Force _Lighted",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "1-lighting",
       Gestures = new[] { new KeyGesture(InputKey.K, primary | ModifierKeys.Shift) },
       CanExecuteFunc = s => s.Selection.Rooms.Any(),
@@ -206,8 +194,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.setStart",
       ContextOrder = 51, ContextGroup = "5-room",
-      Title = "_Start Room",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "2-markers",
       Gestures = new[] { new KeyGesture(InputKey.F5, primary) },
       ContextTargets = ContextTargets.Room,
@@ -219,8 +206,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "room.setEnd",
       ContextOrder = 52, ContextGroup = "5-room",
-      Title = "_End Room",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "2-markers",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.F5, ModifierKeys.Shift) },
@@ -232,20 +218,20 @@ public sealed partial class CommandCatalogue
 
     // Shapes (027). Primary+E is Ellipse (the legacy canvas wrongly set square corners).
     RegisterResetObjectList(catalogue);
-    RegisterShape(catalogue, "room.shape.square", "S_quare Corners", InputKey.H, RoomShape.SquareCorners, 53);
-    RegisterShape(catalogue, "room.shape.ellipse", "_Ellipse", InputKey.E, RoomShape.Ellipse, 54);
-    RegisterShape(catalogue, "room.shape.rounded", "_Rounded Edges", InputKey.R, RoomShape.RoundedCorners, 55);
-    RegisterShape(catalogue, "room.shape.octagonal", "_Octagonal Edges", InputKey.D8, RoomShape.Octagonal, 56);
+    RegisterShape(catalogue, "room.shape.square", InputKey.H, RoomShape.SquareCorners, 53);
+    RegisterShape(catalogue, "room.shape.ellipse", InputKey.E, RoomShape.Ellipse, 54);
+    RegisterShape(catalogue, "room.shape.rounded", InputKey.R, RoomShape.RoundedCorners, 55);
+    RegisterShape(catalogue, "room.shape.octagonal", InputKey.D8, RoomShape.Octagonal, 56);
 
     // Swaps (029): exactly two rooms; distinguished by exact modifiers.
-    RegisterSwap(catalogue, "room.swap.objects", "Swap _Objects", new KeyGesture(InputKey.W, ModifierKeys.None),
+    RegisterSwap(catalogue, "room.swap.objects", new KeyGesture(InputKey.W, ModifierKeys.None),
       CommandScope.Canvas, 57, s => s.SwapRoomObjects());
     // not Ctrl+W, which closes (Lee, 29 Nov 2026)
-    RegisterSwap(catalogue, "room.swap.names", "Swap _Names", new KeyGesture(InputKey.W, ModifierKeys.Alt | ModifierKeys.Shift),
+    RegisterSwap(catalogue, "room.swap.names", new KeyGesture(InputKey.W, ModifierKeys.Alt | ModifierKeys.Shift),
       CommandScope.Window, 58, s => s.SwapRoomNames());
-    RegisterSwap(catalogue, "room.swap.formats", "Swap _Formats", new KeyGesture(InputKey.W, ModifierKeys.Shift),
+    RegisterSwap(catalogue, "room.swap.formats", new KeyGesture(InputKey.W, ModifierKeys.Shift),
       CommandScope.Canvas, 59, s => s.SwapRoomFormats());
-    RegisterSwap(catalogue, "room.swap.regions", "Swap _Regions", new KeyGesture(InputKey.W, ModifierKeys.Alt),
+    RegisterSwap(catalogue, "room.swap.regions", new KeyGesture(InputKey.W, ModifierKeys.Alt),
       CommandScope.Canvas, 60, s => s.SwapRoomRegions());
 
     // Tidy Map...: asks which rooms and which way, works it out in the background, then applies it as one undo step.
@@ -253,8 +239,7 @@ public sealed partial class CommandCatalogue
     {
       Id = "map.tidy",
       ContextOrder = 61, ContextGroup = "5-room",
-      Title = "_Tidy Map...",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "5-tidy",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.Project.Elements.OfType<Room>().Skip(1).Any(),
@@ -282,8 +267,8 @@ public sealed partial class CommandCatalogue
       ? session.SelectedRooms.ToList()
       : elements.OfType<Room>().ToList();
     var plan = LayoutTidy.PlanTidy(elements, rooms, choice.Value.Method);
-    var title = choice.Value.SelectedOnly && selected > 1 ? "Tidy selected rooms" : "Tidy map";
-    var moves = await session.Prompts.RunWithProgressAsync(title, "Tidying the map...", plan.ExpectedMs, plan.Run);
+    var title = new UiText(choice.Value.SelectedOnly && selected > 1 ? "undo.tidySelectedRooms" : "undo.tidyMap");
+    var moves = await session.Prompts.RunWithProgressAsync(title, new UiText("tidy.progress"), plan.ExpectedMs, plan.Run);
     if (moves == null || moves.Count == 0) return;
 
     var before = RoomGlide.Positions(session.Project.Elements);
@@ -299,14 +284,13 @@ public sealed partial class CommandCatalogue
   }
 
   private static void RegisterShape(
-    CommandCatalogue catalogue, string id, string title, InputKey key, RoomShape shape, int contextOrder)
+    CommandCatalogue catalogue, string id, InputKey key, RoomShape shape, int contextOrder)
   {
     catalogue.Register(new EditorCommand
     {
       Id = id,
       ContextOrder = contextOrder, ContextGroup = "5-room",
-      Title = title,
-      MenuPath = "Edit/Rooms/Room Shape",
+      MenuPath = "edit/rooms/roomShape",
       Group = "3-shape",
       Gestures = new[] { new KeyGesture(key, ModifierKeys.Primary) },
       ContextTargets = ContextTargets.Room,
@@ -319,7 +303,6 @@ public sealed partial class CommandCatalogue
   private static void RegisterSwap(
     CommandCatalogue catalogue,
     string id,
-    string title,
     KeyGesture gesture,
     CommandScope scope,
     int contextOrder,
@@ -329,8 +312,7 @@ public sealed partial class CommandCatalogue
     {
       Id = id,
       ContextOrder = contextOrder, ContextGroup = "5-room",
-      Title = title,
-      MenuPath = "Edit/Rooms/Swap",
+      MenuPath = "edit/rooms/swap",
       Group = "4-swap",
       Scope = scope,
       Gestures = new[] { gesture },
@@ -350,15 +332,14 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "room.resetObjectList",
-      Title = "Reset Object List _Position",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "3-shape",
       ContextTargets = ContextTargets.Room,
       CanExecuteFunc = s => s.SelectedRooms.Any(room => room.ObjectsPlaced),
       ExecuteAsyncFunc = s => Run(() =>
       {
         var rooms = s.SelectedRooms.Where(room => room.ObjectsPlaced).ToList();
-        s.Execute("Reset object list position", () =>
+        s.Execute(new UiText("undo.resetObjectListPosition"), () =>
         {
           foreach (var room in rooms) room.ResetObjectListPosition();
         });
@@ -374,15 +355,18 @@ public sealed partial class CommandCatalogue
   {
     var rooms = s.SelectedRooms.ToList();
     if (!NewArea.CanMove(rooms)) return;
-    var names = rooms.Count == 1 ? "'" + rooms[0].Name + "'" : rooms.Count + " rooms";
     var branches = NewArea.Branches(s.Project, rooms);
     var chosen = branches.Count == 0
       ? branches
-      : await s.Prompts.ChooseAreaBranchesAsync("Move " + names + " to a New Area", rooms, branches);
+      : await s.Prompts.ChooseAreaBranchesAsync(rooms.Count == 1
+        ? new UiText("area.moveRoomTitle", rooms[0].Name)
+        : new UiText("area.moveRoomsTitle", rooms.Count), rooms, branches);
     if (chosen == null) return;
 
     var moving = rooms.Concat(chosen.SelectMany(branch => branch.Rooms)).Distinct().ToList();
-    s.Execute("Move " + names + " to a new area", () => NewArea.Start(s.Project, moving));
+    s.Execute(rooms.Count == 1
+      ? new UiText("undo.moveRoomToANewArea", rooms[0].Name)
+      : new UiText("undo.moveRoomsToANewArea", rooms.Count), () => NewArea.Start(s.Project, moving));
     s.Selection.Set(moving.Where(s.Project.Elements.Contains).Cast<Element>().ToList());
     s.EnsureVisible(rooms[0]);
   }
@@ -400,12 +384,12 @@ public sealed partial class CommandCatalogue
     var branches = NewArea.Branches(s.Project, new[] { room }, to);
     var chosen = branches.Count == 0
       ? branches
-      : await s.Prompts.ChooseAreaBranchesAsync("Bring '" + room.Name + "' to '" + to.Name + "'", new[] { room },
+      : await s.Prompts.ChooseAreaBranchesAsync(new UiText("area.bringTitle", room.Name, to.Name), new[] { room },
         branches);
     if (chosen == null) return;
 
     var with = chosen.SelectMany(branch => branch.Rooms).Distinct().ToList();
-    s.Execute("Bring " + room.Name + " to " + to.Name, () => NewArea.Bring(join, room, with));
+    s.Execute(new UiText("undo.bringTo", room.Name, to.Name), () => NewArea.Bring(join, room, with));
     s.Selection.Set(new List<Element> { room });
     s.EnsureVisible(room);
   }
@@ -424,7 +408,7 @@ public sealed partial class CommandCatalogue
     if (choice == null) return;
 
     Room second = null;
-    s.Execute("Split " + room.Name, () => second = choice.Exits != null
+    s.Execute(new UiText("undo.split", room.Name), () => second = choice.Exits != null
       ? RoomSplit.Split(s.Project, room, choice.Exits)
       : RoomSplit.Split(s.Project, room, choice.Moving));
     if (second == null) return;

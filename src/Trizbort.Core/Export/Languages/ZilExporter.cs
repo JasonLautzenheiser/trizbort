@@ -19,12 +19,12 @@ public class ZilExporter : CodeExporter
   private const char DoubleQuote = '"';
   private const char Space = ' ';
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("ZIL Source File", ".zil"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.zilSourceFile"), ".zil"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export ZIL Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportZilSourceCode");
 
   protected override IEnumerable<string> ReservedWords => new[] { "object", "objects" };
 

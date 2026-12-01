@@ -19,7 +19,7 @@ namespace Trizbort.Automap;
 
 public sealed class Automap : IAutomapController
 {
-  private readonly Action<string, string> _reportError;
+  private readonly Action<UiText, UiText> _reportError;
   public bool UseDottedConnection { get; set; }
 
 
@@ -35,7 +35,7 @@ public sealed class Automap : IAutomapController
       return;
     }
 
-    Status = "Automapping is waiting for you to step through it (with F11.)";
+    Status = new UiText("automap.status.stepping");
     while (!_stepNow) await Task.Delay(50, token);
     token.ThrowIfCancellationRequested();
     _stepNow = false;
@@ -58,10 +58,12 @@ public sealed class Automap : IAutomapController
     NextCommand = command;
     GameWentOn = live;
     Status = live
-      ? "The game has gone on: paused before " + (string.IsNullOrWhiteSpace(command) ? "its next move." : command)
+      ? string.IsNullOrWhiteSpace(command)
+        ? new UiText("automap.status.gameWentOnNext")
+        : new UiText("automap.status.gameWentOn", command)
       : string.IsNullOrWhiteSpace(command)
-        ? "Paused before the next move."
-        : "Paused before the next move: " + command;
+        ? new UiText("automap.status.paused")
+        : new UiText("automap.status.pausedBefore", command);
     while (_moveByMove && !TakeMove())
     {
       if (Volatile.Read(ref _movesBack) > 0)
@@ -76,7 +78,7 @@ public sealed class Automap : IAutomapController
     token.ThrowIfCancellationRequested();
     GameWentOn = false;
     NextCommand = null;
-    Status = "Automapping is processing the transcript.";
+    Status = new UiText("automap.status.processing");
     return false;
   }
 
@@ -202,7 +204,7 @@ public sealed class Automap : IAutomapController
         Volatile.Write(ref _movesBack, 0);
       }
 
-      Status = "Automapping is waiting for more text.";
+      Status = new UiText("automap.status.waitingForText");
       _waitedForGame = true;
 
       await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken);
@@ -779,7 +781,7 @@ public sealed class Automap : IAutomapController
     var unmapped = _notOnMap;
     var from = unmapped.From == null ? null : _canvas.ResolveRoom(unmapped.From);
     Room room;
-    using (await BeginBatchAsync("Automap: add " + unmapped.Name, CancellationToken.None))
+    using (await BeginBatchAsync(new UiText("undo.automapAdd", unmapped.Name), CancellationToken.None))
     {
       room = from != null && unmapped.Direction != null
         ? _canvas.CreateRoom(from, unmapped.Direction.Value, unmapped.Name, unmapped.Line)
@@ -791,7 +793,7 @@ public sealed class Automap : IAutomapController
     _notOnMap = null;
     _doneHere.Clear();
     NowInRoom(room);
-    Status = $"Automap: you're in {room.Name}.";
+    Status = new UiText("automap.status.youreIn", room.Name);
     return true;
   }
 
@@ -897,14 +899,14 @@ public sealed class Automap : IAutomapController
       return;
     }
 
-    using (await BeginBatchAsync("Automap: " + pending.Room.Name, token)) RemovePendingStub();
+    using (await BeginBatchAsync(new UiText("undo.automapRoom", pending.Room.Name), token)) RemovePendingStub();
   }
 
   /// <summary>
   ///   Opens an undo step for automap's changes, waiting while the user is part-way through a change of their own
   ///   (a drag), so automap's work never becomes part of the user's step.
   /// </summary>
-  private async Task<IDisposable> BeginBatchAsync(string title, CancellationToken token)
+  private async Task<IDisposable> BeginBatchAsync(UiText title, CancellationToken token)
   {
     var waited = false;
     while (true)
@@ -938,7 +940,7 @@ public sealed class Automap : IAutomapController
     {
       if (pausedHere && string.Equals(roomName, _lastKnownRoom.Name, StringComparison.OrdinalIgnoreCase))
       {
-        Status = $"Not mapping in {_lastKnownRoom.Name}: waiting for you to leave.";
+        Status = new UiText("automap.status.notMappingIn", _lastKnownRoom.Name);
         Trace("{0}: still in {1}, which automap doesn't map from.", FormatTranscriptLineForDisplay(line), roomName);
         return;
       }
@@ -961,7 +963,7 @@ public sealed class Automap : IAutomapController
           if (_askedWhichRoom && !string.IsNullOrWhiteSpace(roomDescription) &&
               !room.Descriptions.Any(known => SameFirstSentence(known, roomDescription)))
           {
-            using (await BeginBatchAsync("Automap: " + roomName, token))
+            using (await BeginBatchAsync(new UiText("undo.automapRoom", roomName), token))
             {
               room = _canvas.ResolveRoom(room);
               room?.AddDescription(roomDescription);
@@ -979,13 +981,13 @@ public sealed class Automap : IAutomapController
           _lastKnownRoom = null;
         }
 
-        Status = room != null ? $"Automap is suspended (in {room.Name})." : "Automap is suspended (somewhere new).";
+        Status = room != null ? new UiText("automap.status.suspendedIn", room.Name) : new UiText("automap.status.suspendedSomewhereNew");
         Trace("{0}: suspended, {1}.", FormatTranscriptLineForDisplay(line), room != null ? "in " + room.Name : "somewhere new");
         return;
       }
 
       var from = pausedHere ? _lastKnownRoom : _canvas.ResolveRoom(_pausedFrom);
-      using (await BeginBatchAsync("Automap: " + roomName, token))
+      using (await BeginBatchAsync(new UiText("undo.automapRoom", roomName), token))
       {
         if (room != null) room = _canvas.ResolveRoom(room);
         from = _canvas.ResolveRoom(from);
@@ -1011,7 +1013,7 @@ public sealed class Automap : IAutomapController
       if (_settings.AutoTidy) await _canvas.TidyAroundAsync(room);
 
       _pausedFrom = null;
-      Status = "Automapping is processing the transcript.";
+      Status = new UiText("automap.status.processing");
     }
     finally
     {
@@ -1046,7 +1048,7 @@ public sealed class Automap : IAutomapController
     _followTo = null;
     _doneHere.Clear();
     _canvas?.FollowRoom(room);
-    Status = $"Automap: you're in {room.Name}.";
+    Status = new UiText("automap.status.youreIn", room.Name);
   }
 
   /// <summary>
@@ -1058,7 +1060,7 @@ public sealed class Automap : IAutomapController
     if (_suspended) return;
     _pausedFrom = _lastKnownRoom;
     _suspended = true;
-    Status = "Automap is suspended.";
+    Status = new UiText("automap.status.suspended");
   }
 
   /// <summary>Map again (see <see cref="Suspend" />).</summary>
@@ -1066,7 +1068,7 @@ public sealed class Automap : IAutomapController
   {
     if (!_suspended) return;
     _suspended = false;
-    Status = "Automap will map again from the next room.";
+    Status = new UiText("automap.status.mapAgain");
   }
 
   private volatile bool _suspended;
@@ -1109,7 +1111,7 @@ public sealed class Automap : IAutomapController
     _pendingStubRemoval = null; // the way leads somewhere: its stub stays until the room is seen
     _lastMoveDirection = null;
     _lastJourneyCommand = null;
-    Status = "Somewhere dark: the room will be mapped when it can be seen.";
+    Status = new UiText("automap.status.dark");
     Trace("{0}: somewhere dark, not mapped until it can be seen.", FormatTranscriptLineForDisplay(line));
   }
 
@@ -1410,7 +1412,7 @@ public sealed class Automap : IAutomapController
 
         var waits = 0;
         var tidy = false;
-        using (await BeginBatchAsync("Automap: " + roomName, token))
+        using (await BeginBatchAsync(new UiText("undo.automapRoom", roomName), token))
         {
           // the user may have undone something while automap waited for them to finish a change
           RefreshLastKnownRoom();
@@ -1685,7 +1687,7 @@ public sealed class Automap : IAutomapController
     _lastCommand = command;
     RefreshLastKnownRoom();
     await FlushPendingStubRemoval(token);
-    var title = _lastKnownRoom != null ? "Automap: " + _lastKnownRoom.Name : "Automap";
+    var title = _lastKnownRoom != null ? new UiText("undo.automapRoom", _lastKnownRoom.Name) : new UiText("undo.automap");
     using (await BeginBatchAsync(title, token))
     {
       RefreshLastKnownRoom();
@@ -2059,7 +2061,7 @@ public sealed class Automap : IAutomapController
       if (stop != null) stop = _canvas.ResolveRoom(stop);
     }
 
-    using (await BeginBatchAsync("Automap: " + root.Name + " moves", token))
+    using (await BeginBatchAsync(new UiText("undo.automapMoves", root.Name), token))
     {
       if (stop == null) stop = NewStop(here, movedBy);
       else if (newWay) _canvas.ConnectStops(here, stop, movedBy);
@@ -2369,7 +2371,7 @@ public sealed class Automap : IAutomapController
     if (!CanSplitCurrentRoom) return false;
     var here = CurrentRoom;
     Room room;
-    using (await BeginBatchAsync("Automap: a different " + here.Name, CancellationToken.None))
+    using (await BeginBatchAsync(new UiText("undo.automapADifferent", here.Name), CancellationToken.None))
       room = SplitOffArrival(here);
     if (room == null) return false;
 
@@ -2377,7 +2379,7 @@ public sealed class Automap : IAutomapController
     _doneHere.Clear();
     _pendingStubRemoval = null;
     _canvas.FollowRoom(room);
-    Status = $"Automap: you're in {room.Name}, not {here.Name}.";
+    Status = new UiText("automap.status.youreInNot", room.Name, here.Name);
     return true;
   }
 
@@ -2396,7 +2398,7 @@ public sealed class Automap : IAutomapController
   ///   leads to Maze (keys) on the map, so automap took you to be there. The maze rooms all look alike, so it may be
   ///   another."), a room with the same name and description, or a new room where others have its name.
   /// </summary>
-  public string ArrivalAssumption
+  public UiText ArrivalAssumption
   {
     get
     {
@@ -2404,41 +2406,38 @@ public sealed class Automap : IAutomapController
       var project = Trizbort.Domain.Application.Project.Current;
       var here = Trizbort.Editor.RoomSplit.Called(project, CurrentRoom);
       var from = _canvas.ResolveRoom(_arrival.From);
-      var way = _arrival.Direction is { } direction
-        ? DirectionWords.Word(direction)
-        : string.IsNullOrWhiteSpace(_arrival.Journey) ? "That way" : $"\"{_arrival.Journey.Trim()}\"";
-      var start = char.ToUpperInvariant(way[0]) + way.Substring(1);
-      var fromName = from == null ? "the room before" : Trizbort.Editor.RoomSplit.Called(project, from);
+      // the way, as a sentence starts: "West", "\"enter boat\"", "That way"
+      var start = _arrival.Direction is { } direction
+        ? new UiText("automap.arrival.way." + direction.ToString().ToLowerInvariant())
+        : string.IsNullOrWhiteSpace(_arrival.Journey)
+          ? new UiText("automap.arrival.thatWay")
+          : new UiText("automap.arrival.command", _arrival.Journey.Trim());
+      var fromName = from == null ? new UiText("automap.arrival.roomBefore") : Trizbort.Editor.RoomSplit.Called(project, from);
       var alike = Named(CurrentRoom.Name).Count;
-      var others = alike == 2
-        ? "Another room on the map has its name"
-        : $"{alike - 1} other rooms on the map have its name";
       // Lee, 24 Nov 2026: not "Rooms called Kitchen look alike": say only what's so, that others share the name
       var lookAlike = alike switch
       {
-        2 => $" Another room on the map is also called {CurrentRoom.Name}, so it may be that one.",
-        > 2 => $" {Count(alike - 1)} other rooms on the map are also called {CurrentRoom.Name}, so it may be one of them.",
-        _ => string.Empty
+        2 => new UiText("automap.arrival.anotherCalled", CurrentRoom.Name),
+        > 2 => new UiText("automap.arrival.othersCalled", Count(alike - 1), CurrentRoom.Name),
+        _ => UiText.Plain(string.Empty)
       };
       if (_arrival.New)
-        return $"{start} from {fromName} led somewhere new to the map, so automap added {here}. {others}: it may be " +
-               (alike == 2 ? "that one" : "one of them") + ", described differently.";
+        return alike == 2
+          ? new UiText("automap.arrival.newAnother", start, fromName, here)
+          : new UiText("automap.arrival.newOthers", start, fromName, here, alike - 1);
       if (_arrival.Followed)
-        return (from == CurrentRoom
-          ? $"{start} from {here} leads back to itself on the map, so automap kept you there."
-          : $"{start} from {fromName} leads to {here} on the map, so automap took you there.") + lookAlike;
+        return from == CurrentRoom
+          ? new UiText("automap.arrival.followedBack", start, here, lookAlike)
+          : new UiText("automap.arrival.followed", start, fromName, here, lookAlike);
       // a way not tried before ("unexplored": Lee, 24 Nov 2026, as "isn't on the map yet" jarred once it was drawn)
-      if (from == CurrentRoom)
-        return $"{start} from {here} was unexplored, and led somewhere with the same name and description, so it " +
-               "looks like it loops back: automap kept you there." + lookAlike;
-      return $"{start} from {fromName} was unexplored. Automap took you to be in {here}, already on the map, " +
-             "as it has the same name and description." + lookAlike;
+      if (from == CurrentRoom) return new UiText("automap.arrival.unexploredLoop", start, here, lookAlike);
+      return new UiText("automap.arrival.unexplored", start, fromName, here, lookAlike);
     }
   }
 
   /// <summary>A count to start a sentence: "Two", up to "Nine", then figures.</summary>
-  private static string Count(int n) =>
-    n is >= 2 and <= 9 ? new[] { "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" }[n - 2] : n.ToString();
+  private static UiText Count(int n) =>
+    n is >= 2 and <= 9 ? new UiText("number.start." + n) : UiText.Plain(n.ToString(System.Globalization.CultureInfo.CurrentCulture));
 
   /// <summary>Automap guessed right: the guess is put away.</summary>
   public void AcceptArrival()
@@ -2480,7 +2479,7 @@ public sealed class Automap : IAutomapController
     here = _canvas.ResolveRoom(here);
     var from = _canvas.ResolveRoom(arrival.From);
     if (to == null || here == null || from == null || to == here) return false;
-    using (await BeginBatchAsync("Automap: you're in " + to.Name, CancellationToken.None))
+    using (await BeginBatchAsync(new UiText("undo.automapYoureIn", to.Name), CancellationToken.None))
     {
       if (arrival.New)
       {
@@ -2513,7 +2512,7 @@ public sealed class Automap : IAutomapController
     _doneHere.Clear();
     _pendingStubRemoval = null;
     _canvas.FollowRoom(to);
-    Status = $"Automap: you're in {to.Name}, not the room automap took it for.";
+    Status = new UiText("automap.status.youreInNotTaken", to.Name);
     return true;
   }
 
@@ -2543,7 +2542,7 @@ public sealed class Automap : IAutomapController
 
   private async Task FollowAsync(Room room, CancellationToken token)
   {
-    using (await BeginBatchAsync("Automap: " + room.Name, token))
+    using (await BeginBatchAsync(new UiText("undo.automapRoom", room.Name), token))
     {
       NowInRoom(room);
     }
@@ -2926,7 +2925,7 @@ public sealed class Automap : IAutomapController
   ///   Deprecated adapter kept for tests: called (message, title) in addition to
   ///   <see cref="IEditorPrompts.ShowMessageAsync" />. The app reports errors through the prompts only.
   /// </summary>
-  public static Action<string, string> ErrorReporter { get; set; }
+  public static Action<UiText, UiText> ErrorReporter { get; set; }
 
   public IEditorPrompts Prompts { get; set; } = NonInteractiveEditorPrompts.Instance;
 
@@ -2934,11 +2933,11 @@ public sealed class Automap : IAutomapController
   {
   }
 
-  public Automap(Action<string, string> reportError, IEditorPrompts prompts)
+  public Automap(Action<UiText, UiText> reportError, IEditorPrompts prompts)
   {
     _reportError = reportError;
     Prompts = prompts ?? NonInteractiveEditorPrompts.Instance;
-    Status = "Automap is not running.";
+    Status = new UiText("automap.status.notRunning");
   }
 
   private void InitializeRun(IAutomapCanvas canvas, AutomapSettings settings)
@@ -2993,8 +2992,10 @@ public sealed class Automap : IAutomapController
     return Prompts.ChooseSameWayAsync(_lastKnownRoom, WayWord(), existing, roomName, token);
   }
 
-  private string WayWord() =>
-    _lastMoveDirection?.ToString().ToLowerInvariant() ?? _lastJourneyCommand ?? "that way";
+  private UiText WayWord() =>
+    _lastMoveDirection is { } direction ? new UiText("direction." + direction.ToString().ToLowerInvariant())
+    : _lastJourneyCommand != null ? UiText.Plain(_lastJourneyCommand)
+    : new UiText("automap.thatWay");
 
   #endregion
 
@@ -3250,7 +3251,8 @@ public sealed class Automap : IAutomapController
   /// <summary>Raised when automap reads another line of the transcript, or a run starts. May be raised off the UI thread.</summary>
   public event Action ScreenChanged;
 
-  public string Status
+  /// <summary>What automap is doing, for the status bar: the app words it.</summary>
+  public UiText Status
   {
     get => _status;
     private set
@@ -3260,9 +3262,9 @@ public sealed class Automap : IAutomapController
     }
   }
 
-  private string _status;
+  private UiText _status;
 
-  public event Action<string> StatusChanged;
+  public event Action<UiText> StatusChanged;
 
   public event Action<Exception> AutomapFailed;
 
@@ -3284,19 +3286,17 @@ public sealed class Automap : IAutomapController
         _tokenSource = null;
       }
 
-    Status = "Automap is not running.";
+    Status = new UiText("automap.status.notRunning");
   }
 
 
-  private const string AccessErrorMessage =
-    "Could not gain access to the transcript file. Your interpreter may be restricting access to it. Try again in a few minutes " +
-    "or with scripting off in your interpreter.\n\nAutomapping halted.";
+  private static readonly UiText _accessErrorMessage = new("automap.error.access");
 
   /// <summary>
   ///   Writes an error log (the error, the transcript, the settings and automap's reasoning for the last lines) and
   ///   returns a plain message for the player that says where the log is. No .NET wording: it means nothing to them.
   /// </summary>
-  private string UnexpectedErrorMessage(Exception ex)
+  private UiText UnexpectedErrorMessage(Exception ex)
   {
     var details = new System.Text.StringBuilder();
     details.AppendLine("Automap error");
@@ -3311,11 +3311,9 @@ public sealed class Automap : IAutomapController
     details.AppendLine(RecentTrace());
 
     var logPath = Trizbort.Domain.Recovery.RecoveryStore.WriteCrashLog(ex, AppVersion(), details: details.ToString());
-    var message = "Automap hit a problem it couldn't handle and has stopped. Your map is fine up to this point.";
     return logPath == null
-      ? message + "\n\nThe details could not be saved."
-      : message + "\n\nThe details are saved in:\n" + logPath +
-        "\n\nPlease send that file (and your transcript if you can) to " + IssuesUrl + " so it can be fixed.";
+      ? new UiText("automap.error.unexpectedNoLog")
+      : new UiText("automap.error.unexpected", logPath, IssuesUrl);
   }
 
   private const string IssuesUrl = "https://github.com/leeoades/trizbort/issues";
@@ -3336,10 +3334,10 @@ public sealed class Automap : IAutomapController
   ///   Stops the run after an error: marks it finished, sets the status, raises <see cref="AutomapFailed" /> and shows
   ///   one message. Never throws.
   /// </summary>
-  private async Task FailAsync(CancellationTokenSource tokenSource, Exception exception, string title, string message)
+  private async Task FailAsync(CancellationTokenSource tokenSource, Exception exception, UiText title, UiText message)
   {
     if (ReferenceEquals(_tokenSource, tokenSource)) _tokenSource = null;
-    Status = "Automapping halted.";
+    Status = new UiText("automap.status.halted");
     try
     {
       AutomapFailed?.Invoke(exception);
@@ -3366,7 +3364,7 @@ public sealed class Automap : IAutomapController
     InitializeRun(canvas, settings);
     using var tokenSource = new CancellationTokenSource();
     _tokenSource = tokenSource;
-    Status = "Automapping has started.";
+    Status = new UiText("automap.status.started");
     var ownsRun = false;
     try
     {
@@ -3381,7 +3379,7 @@ public sealed class Automap : IAutomapController
       
       // keep track of lines we read between here and the next prompt
       var linesBetweenPrompts = new List<string>();
-      Status = "Automapping is processing the transcript.";
+      Status = new UiText("automap.status.processing");
 
       foreach (var line in lines)
       {
@@ -3423,24 +3421,24 @@ public sealed class Automap : IAutomapController
     }
     catch (OperationCanceledException) when (tokenSource.IsCancellationRequested)
     {
-      if (ReferenceEquals(_tokenSource, tokenSource)) Status = "Automap is not running.";
+      if (ReferenceEquals(_tokenSource, tokenSource)) Status = new UiText("automap.status.notRunning");
       return;
     }
     catch (IOException ex)
     {
       // couldn't read from the file
       Trace("Automap: Error reading line in file.\nError message: " + ex.Message);
-      await FailAsync(tokenSource, ex, "File Error", "Error opening transcript file:\n" + ex.Message + "\n\nAutomapping halted.");
+      await FailAsync(tokenSource, ex, new UiText("automap.error.fileTitle"), new UiText("automap.error.file", ex.Message));
       return;
     }
     catch (UnauthorizedAccessException ex)
     {
-      await FailAsync(tokenSource, ex, "Access Error", AccessErrorMessage);
+      await FailAsync(tokenSource, ex, new UiText("automap.error.accessTitle"), _accessErrorMessage);
       return;
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
-      await FailAsync(tokenSource, ex, "Automap Error", UnexpectedErrorMessage(ex));
+      await FailAsync(tokenSource, ex, new UiText("automap.error.title"), UnexpectedErrorMessage(ex));
       return;
     }
     finally
@@ -3450,7 +3448,7 @@ public sealed class Automap : IAutomapController
     }
 
     Trace("Automap: Gentle thread exit.");
-    if (ownsRun) Status = "Automapping has completed.";
+    if (ownsRun) Status = new UiText("automap.status.completed");
   }
 
   private List<string> GetTextToNextPrompt(PeekingStreamReader reader)
@@ -3475,7 +3473,7 @@ public sealed class Automap : IAutomapController
     InitializeRun(canvas, settings);
     using var tokenSource = new CancellationTokenSource();
     _tokenSource = tokenSource;
-    Status = "Automapping has started.";
+    Status = new UiText("automap.status.started");
 
     // the transcript, reopened when automap goes back a move
     Stream stream = null;
@@ -3515,7 +3513,7 @@ public sealed class Automap : IAutomapController
 
       // keep track of lines we read between here and the next prompt
       var linesBetweenPrompts = new List<string>();
-      Status = "Automapping is processing the transcript.";
+      Status = new UiText("automap.status.processing");
 
       var promptLine = string.Empty;
       var line = string.Empty;
@@ -3636,21 +3634,21 @@ public sealed class Automap : IAutomapController
     }
     catch (OperationCanceledException) when (tokenSource.IsCancellationRequested)
     {
-      if (ReferenceEquals(_tokenSource, tokenSource)) Status = "Automap is not running.";
+      if (ReferenceEquals(_tokenSource, tokenSource)) Status = new UiText("automap.status.notRunning");
     }
     catch (IOException ex)
     {
       // couldn't read from the file
       Trace("Automap: Error reading line in file.\nError message: " + ex.Message);
-      await FailAsync(tokenSource, ex, "File Error", "Error opening transcript file:\n" + ex.Message + "\n\nAutomapping halted.");
+      await FailAsync(tokenSource, ex, new UiText("automap.error.fileTitle"), new UiText("automap.error.file", ex.Message));
     }
     catch (UnauthorizedAccessException ex)
     {
-      await FailAsync(tokenSource, ex, "Access Error", AccessErrorMessage);
+      await FailAsync(tokenSource, ex, new UiText("automap.error.accessTitle"), _accessErrorMessage);
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
-      await FailAsync(tokenSource, ex, "Automap Error", UnexpectedErrorMessage(ex));
+      await FailAsync(tokenSource, ex, new UiText("automap.error.title"), UnexpectedErrorMessage(ex));
     }
     finally
     {

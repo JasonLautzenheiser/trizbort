@@ -12,15 +12,29 @@ public sealed record EditorCommand
 {
   public string Id { get; init; }
 
-  public string Title { get; init; }
+  private readonly string _titleKey;
 
   /// <summary>
-  ///   The title on a right-click menu, when it needs more than the menu bar's (which has its submenu to say what
-  ///   it's about): "Automap: I'm Here" for Project > Automap > I'm Here. Null to use <see cref="Title" />.
+  ///   The key of the command's title in the app's language (lang/en-GB.json): "command.&lt;id&gt;" unless set. A title
+  ///   that differs by platform has a key for each ("command.file.exit.quit" is Quit, off Windows). Core has no
+  ///   displayable text: the app looks the title up (Lee, 29 Nov 2026).
   /// </summary>
-  public string ContextTitle { get; init; }
+  public string TitleKey
+  {
+    get => _titleKey ?? "command." + Id;
+    init => _titleKey = value;
+  }
 
-  /// <summary>Slash-separated menu location, e.g. <c>Edit/Rooms/Swap</c>. Null for hidden (key-only) commands.</summary>
+  /// <summary>
+  ///   The key of the title on a right-click menu, when it needs more than the menu bar's (which has its submenu to
+  ///   say what it's about): "Automap: I'm Here" for Project > Automap > I'm Here. Null to use the title.
+  /// </summary>
+  public string ContextTitleKey { get; init; }
+
+  /// <summary>
+  ///   Slash-separated menu location, by menu id, e.g. <c>edit/rooms/swap</c> (the app names each menu from
+  ///   "menu.edit.rooms.swap"). Null for hidden (key-only) commands.
+  /// </summary>
   public string MenuPath { get; init; }
 
   /// <summary>Separator group inside the menu; commands are ordered by group, then registration order.</summary>
@@ -56,7 +70,7 @@ public sealed record EditorCommand
   public string ContextGroup { get; init; }
 
   /// <summary>
-  ///   The right-click menu's submenu the command is in ("S_hape"), placed where its first command would be; null at
+  ///   The id of the right-click menu's submenu the command is in ("shape", named from "contextMenu.shape"), placed where its first command would be; null at
   ///   the top. (On empty map, where the menu is short, there are no submenus.)
   /// </summary>
   public string ContextSubmenu { get; init; }
@@ -65,7 +79,8 @@ public sealed record EditorCommand
 
   public Func<EditorSession, bool> IsCheckedFunc { get; init; }
 
-  public Func<EditorSession, string> DynamicTitle { get; init; }
+  /// <summary>A title that changes with the map ("_Undo Move"): its key and values, worked out as the menu opens.</summary>
+  public Func<EditorSession, UiText> DynamicTitle { get; init; }
 
   public Func<EditorSession, Task> ExecuteAsyncFunc { get; init; }
 
@@ -86,9 +101,10 @@ public sealed record EditorCommand
     return IsCheckedFunc == null ? null : IsCheckedFunc(session);
   }
 
-  public string TitleFor(EditorSession session)
+  /// <summary>The title to show now: <see cref="DynamicTitle" />'s, else the one at <see cref="TitleKey" />.</summary>
+  public UiText TitleFor(EditorSession session)
   {
-    return DynamicTitle == null ? Title : DynamicTitle(session);
+    return DynamicTitle == null ? new UiText(TitleKey) : DynamicTitle(session);
   }
 
   public Task ExecuteAsync(EditorSession session)
@@ -100,8 +116,8 @@ public sealed record EditorCommand
 /// <summary>One item of a dynamic submenu (see <see cref="EditorCommand.DynamicChildren" />).</summary>
 public sealed class DynamicMenuItem
 {
-  /// <summary>Plain text; the menu escapes any mnemonic characters.</summary>
-  public string Title { get; set; }
+  /// <summary>What it says: a key, or the user's own words (a region's name); the menu escapes any mnemonic characters.</summary>
+  public UiText Text { get; set; }
 
   public bool IsChecked { get; set; }
 

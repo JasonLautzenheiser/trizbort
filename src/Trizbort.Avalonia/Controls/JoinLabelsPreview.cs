@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
@@ -34,7 +35,7 @@ public class JoinLabelsPreview : Control
         (MappableDirection.South, ""),
         // stairs: a corner join written down ("d") by hand, and one automap wrote as "west / up"
         (MappableDirection.SouthWest, "d"),
-        (MappableDirection.West, "west / up"),
+        (MappableDirection.West, Strings.Get("joinLabelsPreview.westUp", "west / up")),
         (MappableDirection.NorthWest, "")
     };
 
@@ -105,7 +106,7 @@ public class JoinLabelsPreview : Control
 
         var fill = Settings.Regions.FirstOrDefault()?.RColor ?? System.Drawing.Color.White;
         context.DrawRectangle(fill.ToBrush(), Settings.Color[CoreColors.Border].ToPen(2), room);
-        var name = new FormattedText("Hall", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, 12,
+        var name = new FormattedText(Strings.Get("joinLabelsPreview.hall", "Hall"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, 12,
           Settings.Color[CoreColors.Border].ToBrush());
         context.DrawText(name, new Point(centre.X - name.Width / 2, centre.Y - name.Height / 2));
     }

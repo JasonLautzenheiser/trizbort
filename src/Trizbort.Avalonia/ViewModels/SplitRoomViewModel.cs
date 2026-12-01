@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -39,7 +40,7 @@ public sealed partial class SplitRoomJoin : ObservableObject
     [ObservableProperty]
     private bool _moves;
 
-    public string Tip => Moves ? "Click to keep it on this room instead" : "Click to move it to the other room";
+    public string Tip => Moves ? Strings.Get("splitRoom.clickToKeepItOn", "Click to keep it on this room instead") : Strings.Get("splitRoom.clickToMoveItTo", "Click to move it to the other room");
 
     partial void OnMovesChanged(bool value) => OnPropertyChanged(nameof(Tip));
 
@@ -109,13 +110,12 @@ public sealed partial class SplitRoomViewModel : ViewModelBase
     public bool HasObjects => Objects.Length > 0;
 
     public string IntroText =>
-        $"'{RoomName}' is two places with the same name and description. Click a way in or out to move it to the " +
-        "other room.";
+        Strings.Text("splitRoom.isTwoPlacesWithThe", "'{0}' is two places with the same name and description. Click a way in or out to move it to the other room.", RoomName);
 
-    public string OriginalHeading => "Original: the one on the map";
+    public string OriginalHeading => Strings.Get("splitRoom.originalTheOneOnThe", "Original: the one on the map");
 
     // Lee, 22 Nov 2026: splitting while you're in the room, you're in the new one; else move your token on the map
-    public string NewHeading => _where == RoomSplitWhere.New ? "New: you are here" : "New";
+    public string NewHeading => _where == RoomSplitWhere.New ? Strings.Get("splitRoom.newYouAreHere", "New: you are here") : Strings.Get("splitRoom.new", "New");
 
     public IReadOnlyList<SplitRoomJoin> Joins { get; }
 

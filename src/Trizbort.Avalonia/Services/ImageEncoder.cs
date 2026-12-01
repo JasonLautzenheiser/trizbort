@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Media.Imaging;
 using SkiaSharp;
 using Trizbort.Export;
@@ -26,7 +27,7 @@ public static class ImageEncoder
         bitmap.Save(png);
         png.Position = 0;
         using var decoded = SKBitmap.Decode(png);
-        if (decoded == null) throw new InvalidOperationException("The rendered map image could not be read back.");
+        if (decoded == null) throw new InvalidOperationException(Strings.Get("exportImage.theRenderedMapImageCould", "The rendered map image could not be read back."));
 
         using var flat = new SKBitmap(decoded.Width, decoded.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
         using (var canvas = new SKCanvas(flat))
@@ -39,7 +40,7 @@ public static class ImageEncoder
         {
             using var image = SKImage.FromBitmap(flat);
             using var data = image.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
-            if (data == null) throw new InvalidOperationException("The image could not be encoded as JPEG.");
+            if (data == null) throw new InvalidOperationException(Strings.Get("exportImage.theImageCouldNotBe", "The image could not be encoded as JPEG."));
             data.SaveTo(output);
             return;
         }

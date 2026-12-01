@@ -40,7 +40,7 @@ public class AutomapErrorTests : IsolatedProjectTests
       return NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
     }
 
-    public Task ShowMessageAsync(string title, string message, CancellationToken token = default)
+    public Task ShowMessageAsync(UiText title, UiText message, CancellationToken token = default)
     {
       Messages.Add((title, message));
       return Task.CompletedTask;
@@ -133,7 +133,7 @@ public class AutomapErrorTests : IsolatedProjectTests
       _inner.RemoveRoom(otherRoom);
     }
 
-    public IDisposable BeginBatch(string title)
+    public IDisposable BeginBatch(UiText title)
     {
       return _inner.BeginBatch(title);
     }
@@ -194,7 +194,7 @@ public class AutomapErrorTests : IsolatedProjectTests
     prompts.Messages.Count.ShouldBe(1);
     prompts.Messages[0].Title.ShouldBe("File Error");
     prompts.Messages[0].Message.ShouldContain("Error opening transcript file");
-    parser.Status.ShouldBe("Automapping halted.");
+    parser.Status.InWords().ShouldBe("Automapping halted.");
     parser.Running.ShouldBeFalse();
     failure.ShouldBeAssignableTo<IOException>();
   }
@@ -211,7 +211,7 @@ public class AutomapErrorTests : IsolatedProjectTests
     await parser.Start(new AutomapCanvas(null, parser), SettingsFor(Files.Path));
 
     prompts.Messages.Count.ShouldBe(1);
-    parser.Status.ShouldBe("Automapping halted.");
+    parser.Status.InWords().ShouldBe("Automapping halted.");
     parser.Running.ShouldBeFalse();
     failed.ShouldBe(1);
   }
@@ -242,7 +242,7 @@ public class AutomapErrorTests : IsolatedProjectTests
     log.ShouldContain("canvas exploded");
     log.ShouldContain("Transcript: ");
     log.ShouldContain("Automap's reasoning");
-    parser.Status.ShouldBe("Automapping halted.");
+    parser.Status.InWords().ShouldBe("Automapping halted.");
     parser.Running.ShouldBeFalse();
     failure.ShouldBeOfType<InvalidOperationException>();
   }
@@ -254,14 +254,14 @@ public class AutomapErrorTests : IsolatedProjectTests
     var parser = new Parser(null, prompts);
     using var session = new EditorSession();
 
-    using (session.BeginTransaction("Automap"))
+    using (session.BeginTransaction(UiText.Plain("Automap")))
     {
       await parser.StartCl(new ThrowingCanvas(parser), SettingsFor(WriteTranscript(TwoRooms)));
     }
 
     Project.Current.Elements.OfType<Room>().Count().ShouldBe(1);
     session.Undo.CanUndo.ShouldBeTrue();
-    session.Undo.UndoTitle.ShouldBe("Automap");
+    session.Undo.UndoTitle.InWords().ShouldBe("Automap");
 
     session.PerformUndo();
 
@@ -302,6 +302,6 @@ public class AutomapErrorTests : IsolatedProjectTests
 
     prompts.Messages.ShouldBeEmpty();
     failed.ShouldBe(0);
-    parser.Status.ShouldBe("Automapping has completed.");
+    parser.Status.InWords().ShouldBe("Automapping has completed.");
   }
 }

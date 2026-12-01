@@ -28,21 +28,21 @@ public static class ConnectionStyleCommands
 
   private static void RegisterBring(CommandCatalogue catalogue, string id, bool end)
   {
-    string Title(EditorSession s)
+    // "Bring 'Cellar' to 'Kitchen'...", naming the rooms when a split join is selected
+    UiText Title(EditorSession s)
     {
       var join = SplitJoin(s);
-      if (join == null) return end ? "_Bring the Far Room Here" : "Bring the _Near Room Here";
+      if (join == null) return new UiText("command." + id);
       var room = end ? join.GetTargetRoom() : join.GetSourceRoom();
       var to = end ? join.GetSourceRoom() : join.GetTargetRoom();
-      return (end ? "_Bring '" : "B_ring '") + Escape(room.Name) + "' to '" + Escape(to.Name) + "'...";
+      return new UiText("command." + id + ".named", room.Name, to.Name);
     }
 
     catalogue.Register(new EditorCommand
     {
       Id = id,
-      Title = end ? "_Bring the Far Room Here" : "Bring the _Near Room Here",
       DynamicTitle = Title,
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,
@@ -51,16 +51,12 @@ public static class ConnectionStyleCommands
     });
   }
 
-  /// <summary>A room's name in a menu title: its underscores aren't mnemonics.</summary>
-  private static string Escape(string name) => (name ?? string.Empty).Replace("_", "__");
-
   public static void Register(CommandCatalogue catalogue)
   {
     catalogue.Register(new EditorCommand
     {
       Id = "connection.plain",
-      Title = "_Plain Lines",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _plainGestures,
@@ -71,8 +67,7 @@ public static class ConnectionStyleCommands
     catalogue.Register(new EditorCommand
     {
       Id = "connection.toggleDotted",
-      Title = "_Dotted Lines",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _dottedGestures,
@@ -86,8 +81,7 @@ public static class ConnectionStyleCommands
     catalogue.Register(new EditorCommand
     {
       Id = "connection.toggleOneWay",
-      Title = "_One Way Arrow",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _oneWayGestures,
@@ -101,8 +95,7 @@ public static class ConnectionStyleCommands
     catalogue.Register(new EditorCommand
     {
       Id = "connection.reverse",
-      Title = "_Reverse Line",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       Gestures = _reverseGestures,
@@ -115,8 +108,7 @@ public static class ConnectionStyleCommands
     catalogue.Register(new EditorCommand
     {
       Id = "connection.toggleSplit",
-      Title = "_Split Join",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,
@@ -129,7 +121,7 @@ public static class ConnectionStyleCommands
         var joins = s.Selection.Connections.Where(CanSplit).ToList();
         if (joins.Count == 0) return;
         var on = !joins[0].Split;
-        s.Execute(on ? "Split join" : "Join up split join", () =>
+        s.Execute(on ? new UiText("undo.splitJoin") : new UiText("undo.joinUpSplitJoin"), () =>
         {
           foreach (var join in joins) join.Split = on;
         });
@@ -139,8 +131,7 @@ public static class ConnectionStyleCommands
     catalogue.Register(new EditorCommand
     {
       Id = "connection.toggleUnreliable",
-      Title = "Unreliable Join",
-      MenuPath = "Edit/Joins",
+      MenuPath = "edit/joins",
       Group = "3-connection",
       Scope = CommandScope.Canvas,
       ContextTargets = ContextTargets.Connection,
@@ -154,7 +145,7 @@ public static class ConnectionStyleCommands
         var joins = s.Selection.Connections.ToList();
         if (joins.Count == 0) return;
         var on = !joins[0].Unreliable;
-        s.Execute(on ? "Mark join unreliable" : "Mark join reliable", () =>
+        s.Execute(on ? new UiText("undo.markJoinUnreliable") : new UiText("undo.markJoinReliable"), () =>
         {
           foreach (var join in joins) join.Unreliable = on;
         });
@@ -167,19 +158,18 @@ public static class ConnectionStyleCommands
     RegisterBring(catalogue, "connection.bringStart", false);
 
     // Rotation has no menu entry in the reference, so these are key-only.
-    RegisterRotate(catalogue, "connection.rotate.cw", "Rotate Connector Clockwise", InputKey.OemOpenBrackets, ModifierKeys.None, true, false);
-    RegisterRotate(catalogue, "connection.rotate.ccw", "Rotate Connector Anticlockwise", InputKey.OemCloseBrackets, ModifierKeys.None, false, false);
-    RegisterRotate(catalogue, "connection.rotate.ctrlCw", "Rotate Other Connector Clockwise", InputKey.OemOpenBrackets, ModifierKeys.Primary, true, true);
-    RegisterRotate(catalogue, "connection.rotate.ctrlCcw", "Rotate Other Connector Anticlockwise", InputKey.OemCloseBrackets, ModifierKeys.Primary, false, true);
+    RegisterRotate(catalogue, "connection.rotate.cw", InputKey.OemOpenBrackets, ModifierKeys.None, true, false);
+    RegisterRotate(catalogue, "connection.rotate.ccw", InputKey.OemCloseBrackets, ModifierKeys.None, false, false);
+    RegisterRotate(catalogue, "connection.rotate.ctrlCw", InputKey.OemOpenBrackets, ModifierKeys.Primary, true, true);
+    RegisterRotate(catalogue, "connection.rotate.ctrlCcw", InputKey.OemCloseBrackets, ModifierKeys.Primary, false, true);
   }
 
   private static void RegisterRotate(
-    CommandCatalogue catalogue, string id, string title, InputKey key, ModifierKeys modifiers, bool clockwise, bool ctrlFlag)
+    CommandCatalogue catalogue, string id, InputKey key, ModifierKeys modifiers, bool clockwise, bool ctrlFlag)
   {
     catalogue.Register(new EditorCommand
     {
       Id = id,
-      Title = title,
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(key, modifiers) },

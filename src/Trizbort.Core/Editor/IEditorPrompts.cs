@@ -48,7 +48,7 @@ public interface IEditorPrompts
   /// </summary>
   Task<AutomapSameDirectionResult> ChooseSameWayAsync(
     Room from,
-    string way,
+    UiText way,
     Room existing,
     string newRoomName,
     CancellationToken token = default)
@@ -66,7 +66,7 @@ public interface IEditorPrompts
   ///   Shows an informational or error message and completes when the user dismisses it. Default implementation
   ///   shows nothing so existing implementers keep compiling.
   /// </summary>
-  Task ShowMessageAsync(string title, string message, CancellationToken token = default)
+  Task ShowMessageAsync(UiText title, UiText message, CancellationToken token = default)
   {
     return Task.CompletedTask;
   }
@@ -74,7 +74,7 @@ public interface IEditorPrompts
   /// <summary>
   ///   Asks a yes/no question. Default implementation answers "no" so existing implementers keep compiling.
   /// </summary>
-  Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+  Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
   {
     return Task.FromResult(false);
   }
@@ -128,13 +128,13 @@ public interface IEditorPrompts
   ///   Asks for a web address (Open Map from Web). The dialog validates that it is an http or https URL. Returns the
   ///   entered text, or null when cancelled. Default implementation cancels.
   /// </summary>
-  Task<string> PromptUrlAsync(string title, string label, CancellationToken token = default)
+  Task<string> PromptUrlAsync(UiText title, UiText label, CancellationToken token = default)
   {
     return Task.FromResult<string>(null);
   }
 
   /// <summary>Shows a read-only text report in a window. Default implementation does nothing.</summary>
-  Task ShowTextReportAsync(string title, string text, CancellationToken token = default)
+  Task ShowTextReportAsync(UiText title, string text, CancellationToken token = default)
   {
     return Task.CompletedTask;
   }
@@ -143,13 +143,13 @@ public interface IEditorPrompts
   ///   Asks where to save a file. <paramref name="suggestedPath" /> is a full path whose folder and file name are
   ///   offered. Returns the chosen path, or null when cancelled. Default implementation cancels.
   /// </summary>
-  Task<string> PickSaveFileAsync(string title, string suggestedPath, string extension, CancellationToken token = default)
+  Task<string> PickSaveFileAsync(UiText title, string suggestedPath, string extension, CancellationToken token = default)
   {
     return Task.FromResult<string>(null);
   }
 
   /// <summary>Shows an informational message. Default implementation does nothing.</summary>
-  Task MessageAsync(string message, string title, CancellationToken token = default)
+  Task MessageAsync(UiText message, UiText title, CancellationToken token = default)
   {
     return Task.CompletedTask;
   }
@@ -170,7 +170,7 @@ public interface IEditorPrompts
   ///   token. Returns what the work returned, or default when cancelled. Default implementation just runs it.
   /// </summary>
   Task<T> RunWithProgressAsync<T>(
-    string title, string message, int expectedMs, Func<CancellationToken, T> work, CancellationToken token = default)
+    UiText title, UiText message, int expectedMs, Func<CancellationToken, T> work, CancellationToken token = default)
   {
     return Task.FromResult(work(token));
   }
@@ -193,7 +193,7 @@ public interface IEditorPrompts
   ///   map hanging off <paramref name="moving" /> go along too. <paramref name="title" /> says what's being done
   ///   ("Move 'Foyer' to a New Area"). Null for cancel. Without a UI, takes them all.
   /// </summary>
-  Task<IReadOnlyList<AreaBranch>> ChooseAreaBranchesAsync(string title, IReadOnlyList<Room> moving,
+  Task<IReadOnlyList<AreaBranch>> ChooseAreaBranchesAsync(UiText title, IReadOnlyList<Room> moving,
     IReadOnlyList<AreaBranch> branches, CancellationToken token = default) =>
     Task.FromResult(branches);
 

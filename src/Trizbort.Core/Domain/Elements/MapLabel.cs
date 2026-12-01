@@ -12,7 +12,7 @@ namespace Trizbort.Domain.Elements;
 
 public class MapLabel : Element, ISizeable
 {
-  private string _text = "Label";
+  private string _text = new UiText("label.newText").InWords();
   private Vector _position;
   private Vector _size = new(3 * Settings.GridSize, 2 * Settings.GridSize);
 
@@ -158,7 +158,7 @@ public class MapLabel : Element, ISizeable
 
   private void Initialize()
   {
-    Text = "Label";
+    Text = new UiText("label.newText").InWords();
     for (var point = CompassPoint.Min; point <= CompassPoint.Max; point++)
       PortList.Add(new Room.CompassPort(point, this));
   }

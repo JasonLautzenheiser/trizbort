@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -75,7 +76,7 @@ public class InfoTip : TemplatedControl
         // wrapped, as a paragraph, rather than one long line
         ToolTip.SetTip(this, new TextBlock { Text = Text, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 });
         AutomationProperties.SetHelpText(this, Text);
-        AutomationProperties.SetName(this, "More information");
+        AutomationProperties.SetName(this, Strings.Get("infoTip.moreInformation", "More information"));
     }
 
     // tabbed to: shown, as for the mouse; only where it can be (not in a window with no room for a popup)

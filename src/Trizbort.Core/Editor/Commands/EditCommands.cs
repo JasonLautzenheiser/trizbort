@@ -17,8 +17,7 @@ public static class EditCommands
       Id = "edit.delete",
       ToolbarOrder = 60, ToolbarGroup = "2-edit", ShowInToolbar = true, IconKey = "IconDelete",
       ContextOrder = 22, ContextGroup = "2-clipboard",
-      Title = "_Delete",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "1-select",
       // One Window-scope Delete binding; Backspace is canvas-only so it never deletes text in a text box.
       Gestures = new[] { new KeyGesture(InputKey.Delete, ModifierKeys.None) },
@@ -29,7 +28,6 @@ public static class EditCommands
     catalogue.Register(new EditorCommand
     {
       Id = "edit.deleteBackspace",
-      Title = "Delete (Backspace)",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[]
@@ -44,8 +42,7 @@ public static class EditCommands
     {
       Id = "edit.copy",
       ContextOrder = 21, ContextGroup = "2-clipboard",
-      Title = "_Copy",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       Gestures = new[] { new KeyGesture(InputKey.C, primary) },
       ContextTargets = elementTargets,
@@ -56,8 +53,7 @@ public static class EditCommands
     {
       Id = "edit.cut",
       ContextOrder = 20, ContextGroup = "2-clipboard",
-      Title = "Cu_t",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       Gestures = new[] { new KeyGesture(InputKey.X, primary) },
       ContextTargets = elementTargets,
@@ -68,8 +64,7 @@ public static class EditCommands
     {
       Id = "edit.paste",
       ContextOrder = 30, ContextGroup = "3-paste",
-      Title = "_Paste",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "2-clipboard",
       Gestures = new[] { new KeyGesture(InputKey.V, primary) },
       ContextTargets = ContextTargets.Any,
@@ -82,8 +77,7 @@ public static class EditCommands
       Id = "project.addLabel",
       ToolbarOrder = 50, ToolbarGroup = "2-edit", ShowInToolbar = true, IconKey = "IconAddLabel",
       ContextOrder = 41, ContextGroup = "4-add",
-      Title = "Add _Map Label",
-      MenuPath = "Project",
+      MenuPath = "project",
       Group = "1-add",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.L, ModifierKeys.None) },
@@ -95,8 +89,7 @@ public static class EditCommands
     {
       Id = "project.addBackground",
       ContextOrder = 42, ContextGroup = "4-add",
-      Title = "Add _Background",
-      MenuPath = "Project",
+      MenuPath = "project",
       Group = "1-add",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.B, ModifierKeys.None) },

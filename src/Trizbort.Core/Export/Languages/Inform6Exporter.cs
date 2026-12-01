@@ -18,12 +18,12 @@ public class Inform6Exporter : CodeExporter
   private const char SingleQuote = '\'';
   private const char DoubleQuote = '"';
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("Inform 6 Source Files", ".inf"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.inform6SourceFiles"), ".inf"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export Inform 6 Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportInform6SourceCode");
 
   protected override IEnumerable<string> ReservedWords => new[] {
     "Constant", "Story", "Headline", "Include", "Object", "with", "has", "hasnt", "not", "and", "or", "n_to", "s_to",

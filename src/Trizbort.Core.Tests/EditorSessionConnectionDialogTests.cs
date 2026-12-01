@@ -50,7 +50,7 @@ public class EditorSessionConnectionDialogTests
     Project.Current.Elements.Add(connection);
     _session.Undo.Clear();
 
-    _session.Apply("Edit connection properties", connection, () =>
+    _session.Apply(UiText.Plain("Edit connection properties"), connection, () =>
     {
       connection.Flow = ConnectionFlow.OneWay;
       connection.Style = ConnectionStyle.Dashed;

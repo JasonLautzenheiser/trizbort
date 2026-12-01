@@ -84,7 +84,7 @@ public class AutomapNotOnTheMapTests : IsolatedProjectTests
       parser.CurrentRoom.Name.ShouldBe("Room C");
       parser.RoomNotOnMap.ShouldBeNull();
       parser.CanAddCurrentRoom.ShouldBeFalse();
-      session.Undo.UndoTitle.ShouldBe("Automap: add Room C");
+      session.Undo.UndoTitle.InWords().ShouldBe("Automap: add Room C");
       // not joined: the question about the way was cancelled
       Joins().ShouldBe(new[] { "Room A - Room B" });
 

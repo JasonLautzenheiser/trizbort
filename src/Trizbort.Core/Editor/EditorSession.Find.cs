@@ -18,7 +18,7 @@ public sealed partial class EditorSession
     if (matches.Count == 0)
     {
       Selection.Clear();
-      PostStatusMessage($"No rooms match '{text}'");
+      PostStatusMessage(new UiText("status.noRoomsMatch", text));
       return 0;
     }
 

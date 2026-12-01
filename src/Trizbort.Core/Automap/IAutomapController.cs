@@ -15,7 +15,7 @@ public interface IAutomapController
   /// <summary>True while the current run waits for <see cref="Step" /> between commands (debug only).</summary>
   bool SingleStep { get; }
 
-  string Status { get; }
+  UiText Status { get; }
 
   void Step();
 
@@ -87,7 +87,7 @@ public interface IAutomapController
   }
 
   /// <summary>Raised with the new status text each time it is set. May be raised off the UI thread.</summary>
-  event Action<string> StatusChanged;
+  event Action<UiText> StatusChanged;
 
   /// <summary>Raised when a run stops because of an error. May be raised off the UI thread.</summary>
   event Action<Exception> AutomapFailed;

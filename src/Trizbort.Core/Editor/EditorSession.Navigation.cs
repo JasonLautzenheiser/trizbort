@@ -111,7 +111,7 @@ public sealed partial class EditorSession
       return ok;
     }
 
-    var transaction = BeginTransaction("Properties", new[] { element });
+    var transaction = BeginTransaction(new UiText("undo.properties"), new[] { element });
     bool accepted;
     try
     {
@@ -143,7 +143,7 @@ public sealed partial class EditorSession
   public async Task<bool> ShowRoomsPropertiesAsync(IReadOnlyList<Room> rooms)
   {
     if (rooms == null || rooms.Count == 0) return false;
-    var transaction = BeginTransaction("Room properties", rooms);
+    var transaction = BeginTransaction(new UiText("undo.roomProperties"), rooms);
     bool accepted;
     try
     {
@@ -182,7 +182,7 @@ public sealed partial class EditorSession
     var connections = Selection.Connections.ToList();
     if (connections.Count > 0)
     {
-      Execute("Line label", () =>
+      Execute(new UiText("undo.lineLabel"), () =>
       {
         foreach (var connection in connections) connection.SetText(label);
       }, connections);
@@ -251,7 +251,7 @@ public sealed partial class EditorSession
     }
 
     Connection connection = null;
-    Execute("Join rooms", () =>
+    Execute(new UiText("undo.joinRooms"), () =>
     {
       connection = new Connection(Project, new Vertex(room1.PortAt(first)), new Vertex(room2.PortAt(second)))
       {
@@ -443,7 +443,7 @@ public sealed partial class EditorSession
     var existing = new HitTester(this).HitElement(centreOfNewRoom) as Room;
     if (existing != null && existing != room)
     {
-      Execute("Connect rooms", () => AddRoomConnection(room, direction, existing, opposite),
+      Execute(new UiText("undo.connectRooms"), () => AddRoomConnection(room, direction, existing, opposite),
         new Element[] { room, existing });
       SelectAndCentre(existing);
       RaiseChanged(EditorChange.Model);
@@ -451,7 +451,7 @@ public sealed partial class EditorSession
     }
 
     var newRoom = RoomFactory.CreateNewRoom(Project, centreOfNewRoom, room, true);
-    var transaction = BeginTransaction("Add room", new Element[] { room, newRoom });
+    var transaction = BeginTransaction(new UiText("undo.addRoom"), new Element[] { room, newRoom });
     try
     {
       Project.Elements.Add(newRoom);

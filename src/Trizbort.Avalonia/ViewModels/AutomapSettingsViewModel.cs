@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -39,13 +40,13 @@ public partial class AutomapSettingsViewModel : ViewModelBase
 
     public bool ShowSingleStep => IsDebugEnabled && IsStarting;
 
-    public string OkText => WhileRunning ? "OK" : "Start Auto_mapping";
+    public string OkText => WhileRunning ? "OK" : Strings.Get("automapSettings.startAutomapping", "Start Auto_mapping");
 
-    public string Title => WhileRunning ? "Automap Settings" : "Automapping";
+    public string Title => WhileRunning ? Strings.Get("automapSettings.automapSettings", "Automap Settings") : Strings.Get("automapSettings.automapping", "Automapping");
 
     public string Hint => WhileRunning
-        ? "Changes take effect from the next move, and are kept for the next time you automap."
-        : "Trizbort can automatically generate a map from a transcript of a game, even while the game is in progress.";
+        ? Strings.Get("automapSettings.changesTakeEffectFromThe", "Changes take effect from the next move, and are kept for the next time you automap.")
+        : Strings.Get("automapSettings.trizbortCanAutomaticallyGenerateA", "Trizbort can automatically generate a map from a transcript of a game, even while the game is in progress.");
 
     [ObservableProperty]
     private bool _continueTranscript;

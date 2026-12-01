@@ -30,6 +30,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         Trizbort.Export.ImageExportPlanner.LineHeightMeasurer = Trizbort.Avalonia.Drawing.DrawingAdapters.MeasureLineHeight;
+        UseChosenLanguage();
         var services = ConfigureServices();
         Services = services;
 
@@ -66,6 +67,31 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    ///   The language chosen in App Settings, before any window or menu is made (language packs, Lee 29 Nov 2026). A
+    ///   pack downloaded for another version is fetched again in the background, for the next start, so its text
+    ///   matches the app's.
+    /// </summary>
+    private static void UseChosenLanguage()
+    {
+        var code = Trizbort.Domain.AppSettings.ApplicationSettingsController.AppSettings.Language;
+        var version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
+        if (!Trizbort.Avalonia.Localisation.LanguagePacks.UseChosen(code, version, out _)) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("TrizbortRecast/" + version.Split('+')[0]);
+                await Trizbort.Avalonia.Localisation.LanguagePacks.DownloadAsync(code, version, client);
+            }
+            catch (Exception)
+            {
+                // offline, or no pack for this version yet: the one there is still works
+            }
+        });
     }
 
     /// <summary>

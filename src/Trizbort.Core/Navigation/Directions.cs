@@ -34,7 +34,17 @@ public sealed class Directions
   public bool HasRoute { get; private set; }
 
   /// <summary>What the panel says: how many moves, arrived, rerouted, or that no way is known.</summary>
-  public string Status { get; private set; } = string.Empty;
+  public UiText Status
+  {
+    get => _status;
+    private set
+    {
+      _status = value;
+      _noWay = false;
+    }
+  }
+
+  private UiText _status = UiText.Plain(string.Empty);
 
   /// <summary>
   ///   Ways the user has said to avoid ("plover" from the Plover Room, to get back without the spell): routes go round
@@ -49,7 +59,7 @@ public sealed class Directions
   {
     if (step == null || _avoiding.Any(avoided => RouteFinder.SameWay(step, avoided))) return;
     _avoiding.Add(step);
-    if (HasRoute) Route($"Avoiding {step.Command} from {step.From.Name}. ");
+    if (HasRoute) Route(new UiText("directions.avoiding", step.Command, step.From.Name));
     else Raise();
   }
 
@@ -58,12 +68,13 @@ public sealed class Directions
   {
     if (_avoiding.RemoveAll(avoided => RouteFinder.SameWay(step, avoided)) == 0) return;
     // showing directions, or that there's no way without it: worked out again
-    var noWay = Status.StartsWith(NoWayStart, StringComparison.Ordinal);
+    var noWay = _noWay;
     if (HasRoute || noWay) Route(null);
     else Raise();
   }
 
-  private const string NoWayStart = "The map doesn't show a way";
+  /// <summary>The map shows no way (without the ways avoided).</summary>
+  private bool _noWay;
 
   /// <summary>Anything above changed.</summary>
   public event Action Changed;
@@ -183,7 +194,7 @@ public sealed class Directions
     _followed = whereYouAre;
     if (whereYouAre == null)
     {
-      Status = "Automap has lost track of where you are: the directions carry on when it finds you.";
+      Status = new UiText("directions.lost");
       Raise();
       return;
     }
@@ -203,7 +214,7 @@ public sealed class Directions
       // arrived: the directions stop (the route stops glowing, Stop goes back to Go), as they would at Stop
       Steps = Array.Empty<RouteStep>();
       HasRoute = false;
-      Status = $"You've arrived at {To.Name}.";
+      Status = new UiText("directions.arrived", To.Name);
       Raise();
       return;
     }
@@ -218,10 +229,10 @@ public sealed class Directions
     }
 
     if (Steps.Count > 0 && Steps[0].From == here) return;
-    Route($"Rerouting from {whereYouAre.Name}. ");
+    Route(new UiText("directions.rerouting", whereYouAre.Name));
   }
 
-  private void Route(string reason)
+  private void Route(UiText reason)
   {
     if (!CanGo)
     {
@@ -237,36 +248,38 @@ public sealed class Directions
     // already there: nothing to follow, so nothing to stop
     HasRoute = route is not { Count: 0 };
     Steps = route ?? Array.Empty<RouteStep>();
-    Status = (reason ?? string.Empty) + (route == null
-      ? $"{NoWayStart} from {From.Name} to {To.Name}" + (_avoiding.Count == 0 ? "." : " without the ways avoided.")
+    var said = route == null
+      ? new UiText(_avoiding.Count == 0 ? "directions.noWay" : "directions.noWayAvoiding", From.Name, To.Name)
       : route.Count == 0
-        ? $"You're at {To.Name}."
-        : Summary());
+        ? new UiText("directions.youreAt", To.Name)
+        : Summary();
+    Status = reason == null ? said : new UiText("common.sentences", reason, said);
+    _noWay = route == null;
     Raise();
   }
 
-  private string Summary()
+  private UiText Summary()
   {
-    var moves = Steps.Count == 1 ? "1 move" : $"{Steps.Count} moves";
+    var moves = Steps.Count == 1 ? new UiText("directions.oneMove") : new UiText("directions.moves", Steps.Count);
     var assumed = Steps.Count(step => step.Assumed);
-    var note = assumed == 0 ? string.Empty
-      : assumed == 1 ? " One way is only assumed: nobody has gone it yet."
-      : $" {assumed} ways are only assumed: nobody has gone them yet.";
-    var avoiding = _avoiding.Count == 0 ? string.Empty
-      : _avoiding.Count == 1 ? " Avoiding 1 way."
-      : $" Avoiding {_avoiding.Count} ways.";
-    return $"{moves} to {To.Name}.{note}{avoiding}";
+    var note = assumed == 0 ? UiText.Plain(string.Empty)
+      : assumed == 1 ? new UiText("directions.oneAssumed")
+      : new UiText("directions.assumed", assumed);
+    var avoiding = _avoiding.Count == 0 ? UiText.Plain(string.Empty)
+      : _avoiding.Count == 1 ? new UiText("directions.avoidingOne")
+      : new UiText("directions.avoidingMany", _avoiding.Count);
+    return new UiText("directions.summary", moves, To.Name, note, avoiding);
   }
 
-  private string Prompt()
+  private UiText Prompt()
   {
-    if (From != null && !OnTheMap(From)) return $"{From.Name} isn't on the map any more.";
-    if (To != null && !OnTheMap(To)) return $"{To.Name} isn't on the map any more.";
+    if (From != null && !OnTheMap(From)) return new UiText("directions.fromGone", From.Name);
+    if (To != null && !OnTheMap(To)) return new UiText("directions.fromGone", To.Name);
     if (From == null && To == null)
-      return "Right-click a room and choose Navigate to Here (or Navigate from Here) to get directions.";
-    if (From == null) return "Where from? Right-click a room and choose Navigate from Here.";
-    if (To == null) return "Where to? Right-click a room and choose Navigate to Here.";
-    return "Press Go for directions.";
+      return new UiText("directions.howTo");
+    if (From == null) return new UiText("directions.whereFrom");
+    if (To == null) return new UiText("directions.whereTo");
+    return new UiText("directions.pressGo");
   }
 
   private void Raise() => Changed?.Invoke();

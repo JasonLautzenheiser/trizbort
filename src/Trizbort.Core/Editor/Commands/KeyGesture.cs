@@ -92,9 +92,10 @@ public readonly record struct KeyGesture(InputKey Key, ModifierKeys Modifiers)
       return sb.ToString();
     }
 
-    if ((Modifiers & (ModifierKeys.Primary | ModifierKeys.Control)) != 0) sb.Append("Ctrl+");
-    if ((Modifiers & ModifierKeys.Alt) != 0) sb.Append("Alt+");
-    if ((Modifiers & ModifierKeys.Shift) != 0) sb.Append("Shift+");
+    // the keys' names in the app's language
+    if ((Modifiers & (ModifierKeys.Primary | ModifierKeys.Control)) != 0) sb.Append(new UiText("key.ctrl").InWords()).Append('+');
+    if ((Modifiers & ModifierKeys.Alt) != 0) sb.Append(new UiText("key.alt").InWords()).Append('+');
+    if ((Modifiers & ModifierKeys.Shift) != 0) sb.Append(new UiText("key.shift").InWords()).Append('+');
     sb.Append(KeyName(Key, true));
     return sb.ToString();
   }
@@ -123,9 +124,12 @@ public readonly record struct KeyGesture(InputKey Key, ModifierKeys Modifiers)
       case InputKey.OemCloseBrackets: return "]";
       case InputKey.OemSemicolon: return ";";
       case InputKey.Oem5: return "\\";
-      case InputKey.Back: return "Backspace";
-      case InputKey.Escape: return "Esc";
-      default: return key.ToString();
+      default:
+        // a key with a name ("Home", "Esc"), as the app's language writes it; letters and F-keys as they are
+        var name = key.ToString();
+        return name.Length > 1 && !(name[0] == 'F' && char.IsDigit(name[1]))
+          ? new UiText("key." + char.ToLowerInvariant(name[0]) + name.Substring(1)).InWords()
+          : name;
     }
   }
 }

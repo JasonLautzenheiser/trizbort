@@ -7,25 +7,25 @@ namespace Trizbort.Editor;
 /// </summary>
 public static class TitleFormatter
 {
-  public const string UntitledName = "Untitled";
+  public static readonly UiText UntitledName = new("map.untitled");
 
   private const string DirtyMarker = "*";
   private const char BuildMetadataSeparator = '+';
 
-  public static string Format(string projectName, string fileName, bool isDirty, bool showFullPath, string appName, string version)
+  public static UiText Format(string projectName, string fileName, bool isDirty, bool showFullPath, string appName, string version)
   {
     var hasFile = !string.IsNullOrEmpty(fileName);
     var name = !hasFile
       ? UntitledName
       : showFullPath
-        ? fileName
-        : (string.IsNullOrEmpty(projectName) ? UntitledName : projectName);
+        ? UiText.Plain(fileName)
+        : (string.IsNullOrEmpty(projectName) ? UntitledName : UiText.Plain(projectName));
 
     var marker = isDirty ? DirtyMarker : string.Empty;
     var shortVersion = StripBuildMetadata(version);
-    var title = $"{name}{marker} - {appName}";
-
-    return string.IsNullOrEmpty(shortVersion) ? title : $"{title} - {shortVersion}";
+    return string.IsNullOrEmpty(shortVersion)
+      ? new UiText("window.title", name, marker, appName)
+      : new UiText("window.titleVersion", name, marker, appName, shortVersion);
   }
 
   /// <summary>Drop build metadata such as "+commit-hash" so only the release version is shown.</summary>

@@ -109,7 +109,7 @@ public class AutomapUndoTests : IsolatedProjectTests
     await CreateParser().StartCl(canvas, settings);
 
     Rooms().Count.ShouldBe(2);
-    session.Undo.UndoTitle.ShouldBe("Automap: Second Room");
+    session.Undo.UndoTitle.InWords().ShouldBe("Automap: Second Room");
     session.PerformUndo();
 
     Rooms().Select(room => room.Name).ShouldBe(new[] { "First Room" });
@@ -130,7 +130,7 @@ public class AutomapUndoTests : IsolatedProjectTests
 
     // the blocked move removed the stub, as a step of its own that undo brings back
     Stubs().ShouldBe(0);
-    session.Undo.UndoTitle.ShouldBe("Automap: First Room");
+    session.Undo.UndoTitle.InWords().ShouldBe("Automap: First Room");
     session.PerformUndo();
     Stubs().ShouldBe(1);
     Rooms().Count.ShouldBe(1);
@@ -153,7 +153,7 @@ public class AutomapUndoTests : IsolatedProjectTests
     {
       await WaitUntil(() => parser.Status == WaitingStatus, run, deadline.Token);
 
-      var drag = session.BeginTransaction("Move");
+      var drag = session.BeginTransaction(UiText.Plain("Move"));
       File.AppendAllText(settings.FileName, "\nSecond Room\nAnother room.\n\n>");
       await Task.Delay(400, deadline.Token);
       Rooms().Count.ShouldBe(1); // waiting for the drag
@@ -162,7 +162,7 @@ public class AutomapUndoTests : IsolatedProjectTests
       await WaitUntil(() => Rooms().Count == 2, run, deadline.Token);
       await Task.Delay(150, deadline.Token);
 
-      session.Undo.UndoTitle.ShouldBe("Automap: Second Room");
+      session.Undo.UndoTitle.InWords().ShouldBe("Automap: Second Room");
       Rooms().Select(room => room.Name).ShouldBe(new[] { "First Room", "Second Room" }, ignoreOrder: true);
     }
     finally
@@ -191,7 +191,7 @@ public class AutomapUndoTests : IsolatedProjectTests
       await WaitUntil(() => Rooms().Count == 2, run, deadline.Token);
       // let the engine settle back into waiting for the command before the user acts
       await Task.Delay(150, deadline.Token);
-      session.Undo.UndoTitle.ShouldBe("Automap: Second Room");
+      session.Undo.UndoTitle.InWords().ShouldBe("Automap: Second Room");
 
       Should.NotThrow(() => session.PerformUndo());
 
@@ -213,7 +213,7 @@ public class AutomapUndoTests : IsolatedProjectTests
       }
 
       run.IsCompleted.ShouldBeFalse();
-      session.Undo.UndoTitle.ShouldBe("Automap: Third Room");
+      session.Undo.UndoTitle.InWords().ShouldBe("Automap: Third Room");
     }
     finally
     {

@@ -180,7 +180,7 @@ public class UpdateCoordinatorTests
 
     await _updates.CheckAsync(true);
     _updates.State.ShouldBe(UpdateState.Failed);
-    _updates.Error.ShouldContain("no internet");
+    _updates.Error.InWords().ShouldContain("no internet");
   }
 
   [Test]
@@ -189,7 +189,7 @@ public class UpdateCoordinatorTests
     _updater.DownloadFails = new InvalidOperationException("disk full");
     await _updates.StartAsync();
     _updates.State.ShouldBe(UpdateState.Failed);
-    _updates.Error.ShouldContain("0.16.0-beta");
+    _updates.Error.InWords().ShouldContain("0.16.0-beta");
     _updates.OnClosing().ShouldBeFalse();
   }
 

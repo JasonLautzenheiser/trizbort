@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using Trizbort.Editor;
@@ -10,7 +11,7 @@ namespace Trizbort.Avalonia.ViewModels;
 /// </summary>
 public sealed class RegionChoices
 {
-    public const string AddNewText = "Add New Region...";
+    public static string AddNewText => Strings.Get("regionChoices.addNew", "Add New Region...");
 
     /// <summary>Opens Map Settings at a new region; its name and how to keep it, or null if cancelled. Set by the dialog service.</summary>
     public Func<Task<NewRegionChoice?>>? AddRegion { get; set; }

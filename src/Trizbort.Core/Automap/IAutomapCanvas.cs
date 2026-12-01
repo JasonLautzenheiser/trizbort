@@ -94,7 +94,7 @@ public interface IAutomapCanvas
   ///   or redo while a step is open. Returns null, starting nothing, while the user is part-way through a change of
   ///   their own (such as a drag); try again shortly.
   /// </summary>
-  IDisposable BeginBatch(string title);
+  IDisposable BeginBatch(UiText title);
 
   /// <summary>
   ///   Find the room in the current project that is <paramref name="room" />, or null when it no longer exists. Undo

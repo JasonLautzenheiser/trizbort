@@ -317,7 +317,15 @@ jobs:
           }
           $clash = $updates | Group-Object Name | Where-Object Count -gt 1
           if ($clash) { throw "Update files share a name: $($clash.Name -join ', ')" }
-          $releaseArgs = @('release', 'create', $env:RELEASE_TAG) + ($env:RELEASE_ASSETS -split ' ') + $macAssets + ($updates | ForEach-Object FullName) + @(
+          # The language packs, lang-<code>.json: App Settings downloads the one chosen, from this version's release, so
+          # its text matches this version (only English (UK) is built in)
+          $packs = @(Get-ChildItem lang -Filter '*.json' | Where-Object Name -ne 'languages.json' | ForEach-Object {
+            $asset = "lang-$($_.Name)"
+            Copy-Item $_.FullName $asset
+            $asset
+          })
+          if ($packs.Count -lt 2) { throw "Missing the language packs (lang/*.json)." }
+          $releaseArgs = @('release', 'create', $env:RELEASE_TAG) + ($env:RELEASE_ASSETS -split ' ') + $macAssets + ($updates | ForEach-Object FullName) + $packs + @(
             '--repo', $env:RELEASE_REPO, '--verify-tag', '--title', "Trizbort: Recast $env:RELEASE_INFO", '--generate-notes')
           # The notes: why the downloads warn (read before downloading), then the changelog's section for this
           # version (betas and full releases alike), then GitHub's list of changes

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Trizbort.Domain.Application;
@@ -17,11 +18,10 @@ public static class RecoveryStartup
     /// </param>
     public static string BuildMessage(RecoveryEntry entry, string? opening = null)
     {
-        var title = string.IsNullOrWhiteSpace(entry.Title) ? "Untitled" : entry.Title;
+        var title = string.IsNullOrWhiteSpace(entry.Title) ? Strings.Get("recovery.untitled", "Untitled") : entry.Title;
         var time = entry.SavedUtc.ToLocalTime().ToString("g");
-        var instead = string.IsNullOrWhiteSpace(opening) ? string.Empty : $" instead of {Path.GetFileName(opening)}";
-        return $"{AppInfo.ProductName} didn't close properly last time. Your unsaved changes to {title} (from {time}) "
-               + $"were kept. Recover them{instead}?";
+        var instead = string.IsNullOrWhiteSpace(opening) ? string.Empty : Strings.Text("recovery.insteadOf", " instead of {0}", Path.GetFileName(opening));
+        return Strings.Text("recovery.didntCloseProperlyLastTime", "{0} didn't close properly last time. Your unsaved changes to {1} (from {2}) were kept. Recover them{3}?", AppInfo.ProductName, title, time, instead);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public static class RecoveryStartup
                 case RecoveryChoice.Recover:
                     if (Recover(session, store, service, entry)) return true;
                     await dialogs.ShowMessageAsync(
-                        owner, AppInfo.ProductName, "The recovery copy could not be opened. It has been kept.");
+                        owner, AppInfo.ProductName, Strings.Get("recovery.theRecoveryCopyCouldNot", "The recovery copy could not be opened. It has been kept."));
                     break;
             }
         }

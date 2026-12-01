@@ -35,7 +35,7 @@ public class CommandSameWayTests : IsolatedProjectTests
     public AutomapSameDirectionResult Answer { get; init; } = AutomapSameDirectionResult.SamePlace;
     public List<(string From, string Way, string Before, string Now)> Questions { get; } = new();
 
-    public Task<AutomapSameDirectionResult> ChooseSameWayAsync(Room from, string way, Room existing,
+    public Task<AutomapSameDirectionResult> ChooseSameWayAsync(Room from, UiText way, Room existing,
       string newRoomName, CancellationToken token = default)
     {
       Questions.Add((from?.Name, way, existing?.Name, newRoomName));
@@ -46,7 +46,7 @@ public class CommandSameWayTests : IsolatedProjectTests
       IReadOnlyList<Room> candidates, CancellationToken token = default) =>
       NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       NonInteractiveEditorPrompts.Instance.ConfirmAsync(message, title, token);
   }
 

@@ -1,10 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
+        xmlns:loc="using:Trizbort.Avalonia.Localisation"
         x:Class="Trizbort.Avalonia.Views.Dialogs.AppSettingsDialog"
         x:DataType="vm:AppSettingsViewModel"
-        Title="Application Settings"
+        Title="{l:T appSettings.applicationSettings}"
         Width="520" Height="640"
         MinWidth="460" MinHeight="240"
         WindowStartupLocation="CenterOwner"
@@ -14,120 +16,143 @@
     <Grid RowDefinitions="*,Auto" Margin="16" KeyboardNavigation.TabNavigation="Continue">
         <TabControl Grid.Row="0" KeyboardNavigation.TabNavigation="Continue">
             <!-- General -->
-            <TabItem Header="General">
+            <TabItem Header="{l:T appSettings.general}">
                 <!-- scrolls when the window is shorter than the settings (Lee, 27 Nov 2026) -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8">
-                        <HeaderedContentControl Classes="group" Header="Preferences">
+                        <!-- the app's language: only English (UK) is built in, others are downloaded (language packs, Lee 29 Nov 2026) -->
+                        <HeaderedContentControl Classes="group" Header="{l:T appSettings.language}">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="Auto,12,*">
+                                    <Label Grid.Column="0" Classes="field-label" Content="{l:T appSettings.languageLabel}" Target="{Binding #LanguageCombo}" />
+                                    <ComboBox Grid.Column="2" x:Name="LanguageCombo" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                                              HorizontalAlignment="Left" MinWidth="200">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="loc:LanguageInfo">
+                                                <TextBlock Text="{Binding Display}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasLanguageStatus}">
+                                    <TextBlock x:Name="LanguageStatusText" Classes="hint" TextWrapping="Wrap" MaxWidth="360" VerticalAlignment="Center"
+                                               Text="{Binding LanguageStatus}" />
+                                    <Button Content="{l:T mainWindow.tryAgain}" IsVisible="{Binding CanRetryLanguage}" Command="{Binding RetryLanguageCommand}" />
+                                </StackPanel>
+                                <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:T appSettings.languageHint}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+
+                        <HeaderedContentControl Classes="group" Header="{l:T appSettings.preferences}">
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="_Save images at 100%" IsChecked="{Binding SaveAt100}" ToolTip.Tip="If this is unchecked, images will be saved at their current zoom %" />
+                                    <CheckBox Content="{l:T appSettings.saveImagesAt100}" IsChecked="{Binding SaveAt100}" ToolTip.Tip="{l:T appSettings.ifThisIsUncheckedImages}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="_Open last project on start" IsChecked="{Binding LoadLastProjectOnStart}" ToolTip.Tip="If this is checked, Trizbort will load the last project on startup" />
+                                    <CheckBox Content="{l:T appSettings.openLastProjectOnStart}" IsChecked="{Binding LoadLastProjectOnStart}" ToolTip.Tip="{l:T appSettings.ifThisIsCheckedTrizbort}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Keep a recovery cop_y of unsaved changes" IsChecked="{Binding KeepRecoveryCopy}" ToolTip.Tip="Saves a copy of your unsaved work in the settings folder, so it can be recovered if Trizbort: Recast closes unexpectedly" />
+                                    <CheckBox Content="{l:T appSettings.keepARecoveryCopyOf}" IsChecked="{Binding KeepRecoveryCopy}" ToolTip.Tip="{l:T appSettings.savesACopyOfYour}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Invert Mouse Wheel _Zoom" IsChecked="{Binding InvertMouseWheel}" />
+                                    <CheckBox Content="{l:T appSettings.invertMouseWheelZoom}" IsChecked="{Binding InvertMouseWheel}" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="Auto,12,*">
-                                    <Label Grid.Column="0" Classes="field-label" Content="Scroll wheel / trac_kpad scroll:" Target="{Binding #ScrollWheelCombo}" />
+                                    <Label Grid.Column="0" Classes="field-label" Content="{l:T appSettings.scrollWheelTrackpadScroll}" Target="{Binding #ScrollWheelCombo}" />
                                     <ComboBox Grid.Column="2" x:Name="ScrollWheelCombo" SelectedIndex="{Binding ScrollWheelBehavior}" HorizontalAlignment="Left" MinWidth="140"
-                                              ToolTip.Tip="Automatic: a mouse wheel zooms, a trackpad two-finger scroll pans. Ctrl + scroll or a pinch always zooms.">
-                                        <ComboBoxItem Content="Automatic" />
-                                        <ComboBoxItem Content="Always zoom" />
-                                        <ComboBoxItem Content="Always pan" />
+                                              ToolTip.Tip="{l:T appSettings.automaticAMouseWheelZooms}">
+                                        <ComboBoxItem Content="{l:T appSettings.automatic}" />
+                                        <ComboBoxItem Content="{l:T appSettings.alwaysZoom}" />
+                                        <ComboBoxItem Content="{l:T appSettings.alwaysPan}" />
                                     </ComboBox>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Show Full _Path in Title Bar" IsChecked="{Binding ShowFullPathInTitleBar}" />
+                                    <CheckBox Content="{l:T appSettings.showFullPathInTitle}" IsChecked="{Binding ShowFullPathInTitleBar}" />
                                 </StackPanel>
                                 <!-- double-clicking a map opens it in Recast; a Mac's app bundle does this itself (Lee, 26 Nov 2026) -->
-                                <CheckBox x:Name="OpenTrizbortFilesCheck" Content="Op_en .trizbort files with Recast"
+                                <CheckBox x:Name="OpenTrizbortFilesCheck" Content="{l:T appSettings.openTrizbortFilesWithRecast}"
                                           IsChecked="{Binding OpenTrizbortFiles}" IsVisible="{Binding CanOpenTrizbortFiles}"
-                                          ToolTip.Tip="Double-clicking a map opens it in this copy of Recast" />
+                                          ToolTip.Tip="{l:T appSettings.doubleClickingAMapOpens}" />
                                 <Grid ColumnDefinitions="Auto,12,*">
-                                    <Label Grid.Column="0" Classes="field-label" Content="Port Ad_just Detail:" Target="{Binding #PortAdjustCombo}" />
+                                    <Label Grid.Column="0" Classes="field-label" Content="{l:T appSettings.portAdjustDetail}" Target="{Binding #PortAdjustCombo}" />
                                     <ComboBox Grid.Column="2" x:Name="PortAdjustCombo" SelectedIndex="{Binding PortAdjustDetail}" HorizontalAlignment="Left" MinWidth="140">
-                                        <ComboBoxItem Content="NSEW (4)" />
-                                        <ComboBoxItem Content="Diagonals (8)" />
-                                        <ComboBoxItem Content="All ports (16)" />
+                                        <ComboBoxItem Content="{l:T appSettings.nsew4}" />
+                                        <ComboBoxItem Content="{l:T appSettings.diagonals8}" />
+                                        <ComboBoxItem Content="{l:T appSettings.allPorts16}" />
                                     </ComboBox>
                                 </Grid>
                             </StackPanel>
                         </HeaderedContentControl>
 
                         <!-- Recast updating itself (Lee, 26 Nov 2026) -->
-                        <HeaderedContentControl Classes="group" Header="Updates">
+                        <HeaderedContentControl Classes="group" Header="{l:T appSettings.updates}">
                             <StackPanel Spacing="6">
                                 <RadioButton x:Name="UpdatesNotifyRadio" GroupName="Updates" IsChecked="{Binding UpdatesNotify}">
-                                    <AccessText TextWrapping="Wrap" Text="Check for updates, but let me choose whether to download a_nd install them" />
+                                    <AccessText TextWrapping="Wrap" Text="{l:T appSettings.checkForUpdatesButLet}" />
                                 </RadioButton>
                                 <RadioButton x:Name="UpdatesDownloadRadio" GroupName="Updates" IsChecked="{Binding UpdatesDownload}">
-                                    <AccessText TextWrapping="Wrap" Text="Do_wnload updates, but let me choose when to install them" />
+                                    <AccessText TextWrapping="Wrap" Text="{l:T appSettings.downloadUpdatesButLetMe}" />
                                 </RadioButton>
                                 <RadioButton x:Name="UpdatesAutomaticRadio" GroupName="Updates" IsChecked="{Binding UpdatesAutomatic}">
-                                    <AccessText TextWrapping="Wrap" Text="Install _updates automatically" />
+                                    <AccessText TextWrapping="Wrap" Text="{l:T appSettings.installUpdatesAutomatically}" />
                                 </RadioButton>
                                 <!-- testers: betas too (Lee, 26 Nov 2026) -->
                                 <CheckBox x:Name="TestVersionsCheck" IsChecked="{Binding TestVersions}" Margin="0,4,0,0">
-                                    <AccessText TextWrapping="Wrap" Text="Get test versions (_betas) before they're released" />
+                                    <AccessText TextWrapping="Wrap" Text="{l:T appSettings.getTestVersionsBetasBefore}" />
                                 </CheckBox>
                                 <TextBlock Classes="hint" TextWrapping="Wrap"
-                                           Text="Recast looks for a new version each time it starts (Help &gt; Check for Updates looks now). Automatic updates are installed when you close Recast. Otherwise a downloaded update waits until you choose Restart to Update. Betas have the newest features first, and sometimes problems; without them you get full releases only." />
+                                           Text="{l:T appSettings.recastLooksForANew}" />
                                 <!-- a plain copy (a zip, or a build) can't update itself: say so, and where the installer is -->
                                 <Border x:Name="CantUpdateNote" IsVisible="{Binding CantUpdateItself}"
                                         BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1"
                                         CornerRadius="4" Padding="10,8" Margin="0,4,0,0">
                                     <StackPanel Spacing="4">
                                         <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
-                                                   Text="This copy of Recast can't update itself." />
+                                                   Text="{l:T appSettings.thisCopyOfRecastCant}" />
                                         <TextBlock TextWrapping="Wrap"
                                                    Text="{Binding HowToGetUpdates}" />
                                         <HyperlinkButton x:Name="ReleasesLink" Padding="0" NavigateUri="{Binding ReleasesPage}"
-                                                         Content="Get it from the Releases page" />
+                                                         Content="{l:T appSettings.getItFromTheReleases}" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                         </HeaderedContentControl>
 
-                        <HeaderedContentControl Classes="group" Header="Smart Save">
+                        <HeaderedContentControl Classes="group" Header="{l:T appSettings.smartSave}">
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Save to _PDF" IsChecked="{Binding SaveToPdf}" />
+                                    <CheckBox Content="{l:T appSettings.saveToPdf}" IsChecked="{Binding SaveToPdf}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Save to _Image" IsChecked="{Binding SaveToImage}" />
+                                    <CheckBox Content="{l:T appSettings.saveToImage}" IsChecked="{Binding SaveToImage}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox Content="Save _TADS to ADV3Lite" IsChecked="{Binding SaveTadsToAdv3Lite}" />
+                                    <CheckBox Content="{l:T appSettings.saveTadsToAdv3lite}" IsChecked="{Binding SaveTadsToAdv3Lite}" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="Auto,12,*">
-                                    <Label Grid.Column="0" Classes="field-label" Content="_Default Image Save Type:" Target="{Binding #ImageTypeCombo}" />
+                                    <Label Grid.Column="0" Classes="field-label" Content="{l:T appSettings.defaultImageSaveType}" Target="{Binding #ImageTypeCombo}" />
                                     <ComboBox Grid.Column="2" x:Name="ImageTypeCombo" SelectedIndex="{Binding DefaultImageType}" HorizontalAlignment="Left" MinWidth="140">
-                                        <ComboBoxItem Content="PNG" />
-                                        <ComboBoxItem Content="JPEG" />
-                                        <ComboBoxItem Content="BMP" />
+                                        <ComboBoxItem Content="{l:T appSettings.png}" />
+                                        <ComboBoxItem Content="{l:T appSettings.jpeg}" />
+                                        <ComboBoxItem Content="{l:T appSettings.bmp}" />
                                     </ComboBox>
                                 </Grid>
-                                <TextBlock Classes="hint" Text="File &gt; Smart Save saves the map, then the PDF and image ticked here beside it." VerticalAlignment="Center" />
+                                <TextBlock Classes="hint" Text="{l:T appSettings.fileSmartSaveSavesThe}" VerticalAlignment="Center" />
                             </StackPanel>
                         </HeaderedContentControl>
 
-                        <HeaderedContentControl Classes="group" Header="App defaults">
+                        <HeaderedContentControl Classes="group" Header="{l:T appSettings.appDefaults}">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="Auto,12,*">
-                                    <Label Grid.Column="0" Classes="field-label" Content="Default _Font Name:" Target="{Binding #FontNameBox}" />
+                                    <Label Grid.Column="0" Classes="field-label" Content="{l:T appSettings.defaultFontName}" Target="{Binding #FontNameBox}" />
                                     <TextBox Grid.Column="2" x:Name="FontNameBox" Text="{Binding DefaultFontName}" />
                                 </Grid>
-                                <CheckBox Content="Specify _margins" IsChecked="{Binding SpecifyGenMargins}" />
+                                <CheckBox Content="{l:T appSettings.specifyMargins}" IsChecked="{Binding SpecifyGenMargins}" />
                                 <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto" RowSpacing="8"
                                       IsEnabled="{Binding SpecifyGenMargins}" Margin="16,0,0,0">
-                                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Horizontal:" Target="{Binding #HorizontalMarginBox}" />
+                                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T appSettings.horizontal}" Target="{Binding #HorizontalMarginBox}" />
                                     <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="HorizontalMarginBox" Value="{Binding GenHorizontalMargin}" Minimum="0" Maximum="4096" HorizontalAlignment="Left" Width="120" />
-                                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Vertical:" Target="{Binding #VerticalMarginBox}" />
+                                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T appSettings.vertical}" Target="{Binding #VerticalMarginBox}" />
                                     <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="VerticalMarginBox" Value="{Binding GenVerticalMargin}" Minimum="0" Maximum="4096" HorizontalAlignment="Left" Width="120" />
                                 </Grid>
                             </StackPanel>
@@ -137,28 +162,28 @@
             </TabItem>
 
             <!-- Tooltips -->
-            <TabItem Header="Tooltips">
+            <TabItem Header="{l:T appSettings.tooltips}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8">
-                        <CheckBox Content="Show _Canvas Tooltips" IsChecked="{Binding ShowTooltips}" />
+                        <CheckBox Content="{l:T appSettings.showCanvasTooltips}" IsChecked="{Binding ShowTooltips}" />
 
                         <StackPanel Spacing="8" Margin="16,0,0,0">
-                            <CheckBox Content="Show _Objects in Tooltip" IsChecked="{Binding ShowObjectsInTooltips}" IsEnabled="{Binding CanEditTooltipOptions}" />
+                            <CheckBox Content="{l:T appSettings.showObjectsInTooltip}" IsChecked="{Binding ShowObjectsInTooltips}" IsEnabled="{Binding CanEditTooltipOptions}" />
 
-                            <HeaderedContentControl Classes="group" Header="Descriptions">
+                            <HeaderedContentControl Classes="group" Header="{l:T appSettings.descriptions}">
                                 <StackPanel Spacing="8">
-                                    <CheckBox Content="Show _Descriptions in Tooltip" IsChecked="{Binding ShowDescriptionsInTooltips}" IsEnabled="{Binding CanEditTooltipOptions}" />
+                                    <CheckBox Content="{l:T appSettings.showDescriptionsInTooltip}" IsChecked="{Binding ShowDescriptionsInTooltips}" IsEnabled="{Binding CanEditTooltipOptions}" />
 
                                     <WrapPanel Margin="16,0,0,0">
-                                        <CheckBox Content="Limit Characters of _Room Description to" IsChecked="{Binding LimitRoomDescriptionCharactersInTooltip}" IsEnabled="{Binding CanEditDescriptionLimits}" Margin="0,0,8,8" />
+                                        <CheckBox Content="{l:T appSettings.limitCharactersOfRoomDescription}" IsChecked="{Binding LimitRoomDescriptionCharactersInTooltip}" IsEnabled="{Binding CanEditDescriptionLimits}" Margin="0,0,8,8" />
                                         <NumericUpDown Value="{Binding ToolTipRoomDescriptionCharactersToShow}" Minimum="0" Maximum="4096" Width="100" IsEnabled="{Binding CanEditRoomCharacterCount}" Margin="0,0,8,8" />
-                                        <TextBlock Text="characters" VerticalAlignment="Center" Margin="0,0,0,8" IsEnabled="{Binding CanEditRoomCharacterCount}" />
+                                        <TextBlock Text="{l:T appSettings.characters}" VerticalAlignment="Center" Margin="0,0,0,8" IsEnabled="{Binding CanEditRoomCharacterCount}" />
                                     </WrapPanel>
 
                                     <WrapPanel Margin="16,0,0,0">
-                                        <CheckBox Content="Limit Characters of Co_nnection Description to" IsChecked="{Binding LimitConnectionDescriptionCharactersInTooltip}" IsEnabled="{Binding CanEditDescriptionLimits}" Margin="0,0,8,0" />
+                                        <CheckBox Content="{l:T appSettings.limitCharactersOfConnectionDescription}" IsChecked="{Binding LimitConnectionDescriptionCharactersInTooltip}" IsEnabled="{Binding CanEditDescriptionLimits}" Margin="0,0,8,0" />
                                         <NumericUpDown Value="{Binding ToolTipConnectionDescriptionCharactersToShow}" Minimum="0" Maximum="4096" Width="100" IsEnabled="{Binding CanEditConnectionCharacterCount}" Margin="0,0,8,0" />
-                                        <TextBlock Text="characters" VerticalAlignment="Center" IsEnabled="{Binding CanEditConnectionCharacterCount}" />
+                                        <TextBlock Text="{l:T appSettings.characters}" VerticalAlignment="Center" IsEnabled="{Binding CanEditConnectionCharacterCount}" />
                                     </WrapPanel>
                                 </StackPanel>
                             </HeaderedContentControl>
@@ -168,29 +193,29 @@
             </TabItem>
 
             <!-- Map -->
-            <TabItem Header="Map">
+            <TabItem Header="{l:T appSettings.map}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="12" Margin="8">
-                    <HeaderedContentControl Classes="group" Header="Preferences">
+                    <HeaderedContentControl Classes="group" Header="{l:T appSettings.preferences}">
                         <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <CheckBox Content="Apply _style to new rooms" IsChecked="{Binding ApplyStyleToNewRooms}" ToolTip.Tip="If this is checked, new rooms adopt the style of the last selected room" />
+                                <CheckBox Content="{l:T appSettings.applyStyleToNewRooms}" IsChecked="{Binding ApplyStyleToNewRooms}" ToolTip.Tip="{l:T appSettings.ifThisIsCheckedNew}" />
                             </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
 
                     <!-- where you are, while automapping: a token on your room, and a glow round it; the tokens shown side by side -->
-                    <HeaderedContentControl Classes="group" Header="Where you are">
+                    <HeaderedContentControl Classes="group" Header="{l:T appSettings.whereYouAre}">
                         <StackPanel Spacing="10">
                             <StackPanel Spacing="2">
-                                <CheckBox Content="_Token on the room" IsChecked="{Binding HereTokenShown}" />
+                                <CheckBox Content="{l:T appSettings.tokenOnTheRoom}" IsChecked="{Binding HereTokenShown}" />
                                 <TextBlock Classes="hint" TextWrapping="Wrap" Margin="28,0,0,0"
-                                           Text="On the room automap has you in. Drag it onto another room if you're really there." />
+                                           Text="{l:T appSettings.onTheRoomAutomapHas}" />
                             </StackPanel>
                             <ListBox x:Name="HereTokenTiles" IsEnabled="{Binding HereTokenShown}" ItemsSource="{Binding HereTokenTiles}" SelectedItem="{Binding SelectedHereToken}"
                                      SelectionChanged="OnHereTokenChosen"
                                      Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     AutomationProperties.Name="Token">
+                                     AutomationProperties.Name="{l:T appSettings.token}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel Orientation="Horizontal" />
@@ -219,13 +244,13 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding HereTokenShown}">
-                                <Button x:Name="HereTokenBrowse" Content="_Load Your Own…" Click="OnBrowseTokenClick"
-                                        ToolTip.Tip="A transparent PNG, or an SVG. A picture taller than it is wide stands on the room, like the pawn; anything else lies flat, like the disc." />
+                                <Button x:Name="HereTokenBrowse" Content="{l:T appSettings.loadYourOwn}" Click="OnBrowseTokenClick"
+                                        ToolTip.Tip="{l:T appSettings.aTransparentPngOrAn}" />
                                 <TextBlock Text="{Binding HereTokenFileName}" IsVisible="{Binding UsesOwnToken}" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" MaxWidth="260" Classes="hint" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <CheckBox Content="_Glow round the room" IsChecked="{Binding HereGlow}" VerticalAlignment="Center" />
+                                <CheckBox Content="{l:T appSettings.glowAroundTheRoom}" IsChecked="{Binding HereGlow}" VerticalAlignment="Center" />
                                 <controls:ColorPickerButton SelectedColor="{Binding HereGlowColor}" IsEnabled="{Binding HereGlow}" VerticalAlignment="Center" />
                             </StackPanel>
                         </StackPanel>
@@ -237,8 +262,8 @@
 
         <!-- OK / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,12,0,0" KeyboardNavigation.TabNavigation="Continue">
-            <Button Content="OK" Width="80" IsDefault="True" Click="OnOkClick" />
-            <Button Content="Cancel" Width="80" IsCancel="True" Click="OnCancelClick" />
+            <Button Content="{l:T common.ok}" Width="80" IsDefault="True" Click="OnOkClick" />
+            <Button Content="{l:T common.cancel}" Width="80" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

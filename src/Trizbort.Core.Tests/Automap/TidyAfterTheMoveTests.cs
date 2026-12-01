@@ -35,7 +35,7 @@ public class TidyAfterTheMoveTests : IsolatedProjectTests
   {
     var hall = AddRoom("Hall", 0, 0);
     Room kitchen;
-    using (session.BeginTransaction("Automap: Kitchen"))
+    using (session.BeginTransaction(UiText.Plain("Automap: Kitchen")))
     {
       kitchen = AddRoom("Kitchen", 16, 0);
       Join(hall, CompassPoint.East, kitchen, CompassPoint.West);
@@ -54,7 +54,7 @@ public class TidyAfterTheMoveTests : IsolatedProjectTests
     canvas.TidyAround(kitchen);
 
     hall.InnerBounds.IntersectsWith(kitchen.InnerBounds).ShouldBeFalse();
-    session.Undo.UndoTitle.ShouldBe("Tidy the map");
+    session.Undo.UndoTitle.InWords().ShouldBe("Tidy the map");
 
     session.Undo.Undo(session);
 
@@ -64,7 +64,7 @@ public class TidyAfterTheMoveTests : IsolatedProjectTests
     rooms.Select(room => room.Name).ShouldBe(new[] { "Hall", "Kitchen" }, ignoreOrder: true);
     rooms.Single(room => room.Name == "Hall").InnerBounds
       .IntersectsWith(rooms.Single(room => room.Name == "Kitchen").InnerBounds).ShouldBeTrue();
-    session.Undo.UndoTitle.ShouldBe("Automap: Kitchen");
+    session.Undo.UndoTitle.InWords().ShouldBe("Automap: Kitchen");
   }
 
   [Test]
@@ -82,7 +82,7 @@ public class TidyAfterTheMoveTests : IsolatedProjectTests
     canvas.FinishTidyAround(tidy, moves).ShouldBeGreaterThan(0);
 
     hall.InnerBounds.IntersectsWith(kitchen.InnerBounds).ShouldBeFalse();
-    session.Undo.UndoTitle.ShouldBe("Tidy the map");
+    session.Undo.UndoTitle.InWords().ShouldBe("Tidy the map");
   }
 
   [Test]
@@ -94,12 +94,12 @@ public class TidyAfterTheMoveTests : IsolatedProjectTests
 
     var tidy = canvas.PlanTidyAround(kitchen);
     var moves = tidy.Run();
-    using (session.BeginTransaction("Add room")) AddRoom("Garden", 400, 400);
+    using (session.BeginTransaction(UiText.Plain("Add room"))) AddRoom("Garden", 400, 400);
 
     canvas.FinishTidyAround(tidy, moves).ShouldBe(0);
 
     kitchen.Position.ShouldBe(new Vector(16, 0));
-    session.Undo.UndoTitle.ShouldBe("Add room");
+    session.Undo.UndoTitle.InWords().ShouldBe("Add room");
   }
 
   [Test]

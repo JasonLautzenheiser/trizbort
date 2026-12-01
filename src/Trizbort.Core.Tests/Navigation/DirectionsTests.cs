@@ -101,14 +101,14 @@ public class DirectionsTests : IsolatedProjectTests
     var directions = new Directions();
     directions.NavigateTo(Room("Attic"), Room("Hall"));
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "east", "north", "up" });
-    directions.Status.ShouldStartWith("3 moves to Attic");
+    directions.Status.InWords().ShouldStartWith("3 moves to Attic");
 
     directions.Follow(Room("Kitchen"));
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "north", "up" });
 
     // went back west instead: rerouted from the hall
     directions.Follow(Room("Hall"));
-    directions.Status.ShouldStartWith("Rerouting from Hall.");
+    directions.Status.InWords().ShouldStartWith("Rerouting from Hall.");
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "east", "north", "up" });
 
     // played on fast, straight to the pantry: the steps up to it go
@@ -117,7 +117,7 @@ public class DirectionsTests : IsolatedProjectTests
 
     directions.Follow(Room("Attic"));
     directions.Steps.ShouldBeEmpty();
-    directions.Status.ShouldBe("You've arrived at Attic.");
+    directions.Status.InWords().ShouldBe("You've arrived at Attic.");
     // arrived: the directions stop, as at Stop, so the button says Go again
     directions.HasRoute.ShouldBeFalse();
     directions.CanGo.ShouldBeTrue();
@@ -135,7 +135,7 @@ public class DirectionsTests : IsolatedProjectTests
     await Map(Game);
     var directions = new Directions();
     directions.NavigateTo(Room("Hall"), Room("Hall"));
-    directions.Status.ShouldBe("You're at Hall.");
+    directions.Status.InWords().ShouldBe("You're at Hall.");
     directions.HasRoute.ShouldBeFalse();
   }
 
@@ -149,7 +149,7 @@ public class DirectionsTests : IsolatedProjectTests
     directions.NavigateTo(Room("Hall"), null);
     directions.HasRoute.ShouldBeTrue();
     directions.Steps.ShouldBeEmpty();
-    directions.Status.ShouldBe("The map doesn't show a way from Vault to Hall.");
+    directions.Status.InWords().ShouldBe("The map doesn't show a way from Vault to Hall.");
   }
 
   [Test]
@@ -158,7 +158,7 @@ public class DirectionsTests : IsolatedProjectTests
     await Map(Game);
     var directions = new Directions();
     directions.NavigateFrom(Room("Attic"));
-    directions.Status.ShouldBe("Where to? Right-click a room and choose Navigate to Here.");
+    directions.Status.InWords().ShouldBe("Where to? Right-click a room and choose Navigate to Here.");
     directions.NavigateTo(Room("Hall"), null);
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "down", "south", "west" });
     directions.FromWhereYouAre.ShouldBeFalse();
@@ -181,7 +181,7 @@ public class DirectionsTests : IsolatedProjectTests
     directions.Steps.ShouldBeEmpty();
     directions.From.ShouldBe(Room("Hall"));
     directions.To.ShouldBe(Room("Attic"));
-    directions.Status.ShouldBe("Press Go for directions.");
+    directions.Status.InWords().ShouldBe("Press Go for directions.");
 
     directions.Go();
     directions.Steps.Select(step => step.Command).ShouldBe(new[] { "east", "north", "up" });

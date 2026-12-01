@@ -36,7 +36,7 @@ public class ExportClipboardTests : IsolatedProjectTests
   private static CommandCatalogue Build(bool macOS = false, Action<string> status = null)
   {
     var catalogue = CommandCatalogue.CreateDefault();
-    ExportCommands.Register(catalogue, _ => Task.CompletedTask, macOS, status);
+    ExportCommands.Register(catalogue, _ => Task.CompletedTask, macOS, status == null ? null : text => status(text));
     return catalogue;
   }
 

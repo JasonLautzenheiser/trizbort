@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         x:Class="Trizbort.Avalonia.Views.Dialogs.TidyMapDialog"
-        Title="Tidy Map"
+        Title="{l:T tidyMap.tidyMap}"
         Width="460" Height="420"
         MinWidth="360" MinHeight="200"
         WindowStartupLocation="CenterOwner"
@@ -11,30 +12,30 @@
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"
                     Margin="0,12,0,0">
-            <Button x:Name="TidyButton" Classes="dialog-button" Content="_Tidy" IsDefault="True" Click="OnTidyClick" />
-            <Button Classes="dialog-button" Content="_Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button x:Name="TidyButton" Classes="dialog-button" Content="{l:T tidyMap.tidy}" IsDefault="True" Click="OnTidyClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
 
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12">
-                <HeaderedContentControl Classes="group" Header="Rooms">
+                <HeaderedContentControl Classes="group" Header="{l:T tidyMap.rooms}">
                     <StackPanel Spacing="8">
-                        <RadioButton x:Name="WholeMapRadio" GroupName="TidyRooms" Content="The _whole map" />
-                        <RadioButton x:Name="SelectedRadio" GroupName="TidyRooms" Content="The _selected rooms"
-                                     ToolTip.Tip="Only the selected rooms move; the rest of the map stays where it is." />
+                        <RadioButton x:Name="WholeMapRadio" GroupName="TidyRooms" Content="{l:T tidyMap.theWholeMap}" />
+                        <RadioButton x:Name="SelectedRadio" GroupName="TidyRooms" Content="{l:T tidyMap.theSelectedRooms}"
+                                     ToolTip.Tip="{l:T tidyMap.onlyTheSelectedRoomsMove}" />
                         <TextBlock x:Name="NoSelectionHint" Classes="hint" TextWrapping="Wrap"
-                                   Text="Select two or more rooms to tidy just those." />
+                                   Text="{l:T tidyMap.selectTwoOrMoreRooms}" />
                     </StackPanel>
                 </HeaderedContentControl>
 
-                <HeaderedContentControl Classes="group" Header="Method">
+                <HeaderedContentControl Classes="group" Header="{l:T tidyMap.method}">
                     <StackPanel Spacing="4">
-                        <RadioButton x:Name="QuickRadio" GroupName="TidyMethod" Content="Step by step (_quick)" />
+                        <RadioButton x:Name="QuickRadio" GroupName="TidyMethod" Content="{l:T tidyMap.stepByStepQuick}" />
                         <TextBlock Classes="hint" TextWrapping="Wrap" Margin="28,0,0,8"
-                                   Text="Moves rooms a step at a time while that makes the map read better, like the tidy while automapping but free to move rooms further. Keeps the map familiar. A few seconds at most." />
-                        <RadioButton x:Name="ThoroughRadio" GroupName="TidyMethod" Content="Solver (t_horough)" />
+                                   Text="{l:T tidyMap.movesRoomsAStepAt}" />
+                        <RadioButton x:Name="ThoroughRadio" GroupName="TidyMethod" Content="{l:T tidyMap.solverThorough}" />
                         <TextBlock Classes="hint" TextWrapping="Wrap" Margin="28,0,0,0"
-                                   Text="Works the whole layout out again in one go with a constraint solver, then polishes it step by step. Can untangle layouts the quick tidy gets stuck on, but may move rooms a long way. Takes about six seconds." />
+                                   Text="{l:T tidyMap.worksTheWholeLayoutOut}" />
                     </StackPanel>
                 </HeaderedContentControl>
             </StackPanel>

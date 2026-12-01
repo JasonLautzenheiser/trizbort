@@ -15,12 +15,12 @@ public class HugoExporter : CodeExporter
   private const char SingleQuote = '\'';
   private const char DoubleQuote = '"';
 
-  public override List<KeyValuePair<string, string>> FileDialogFilters => new() {
-    new KeyValuePair<string, string>("Hugo Source Files", ".hug"),
-    new KeyValuePair<string, string>("Text Files", ".txt")
+  public override List<KeyValuePair<UiText, string>> FileDialogFilters => new() {
+    new KeyValuePair<UiText, string>(new UiText("export.files.hugoSourceFiles"), ".hug"),
+    new KeyValuePair<UiText, string>(new UiText("export.files.textFiles"), ".txt")
   };
 
-  public override string FileDialogTitle => "Export Hugo Source Code";
+  public override UiText FileDialogTitle => new("export.title.exportHugoSourceCode");
 
   protected override IEnumerable<string> ReservedWords => new[] {
     "Room", "Actor", "Thing", "Object", "Door", "Chair", "Heavy", "Fixture", "OpenableContainer", "Food", "GameMainDef",

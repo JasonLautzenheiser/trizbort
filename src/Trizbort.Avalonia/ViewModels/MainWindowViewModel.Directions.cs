@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -12,17 +13,17 @@ namespace Trizbort.Avalonia.ViewModels;
 /// <summary>One step in the directions panel: "3. north", and where it leads.</summary>
 public sealed record DirectionStepItem(int Number, string Command, Room To, bool Assumed, RouteStep? Step = null)
 {
-    public string Text => $"{Number}. {Command}";
+    public string Text => Strings.Text("directionsPanel.", "{0}. {1}", Number, Command);
 
     public string Where => "to " + To.Name +
-                           (Unreliable ? " (unreliable: it may not lead there every time)" :
-                               Assumed ? " (assumed: nobody has gone this way yet)" : string.Empty);
+                           (Unreliable ? Strings.Get("directionsPanel.unreliableItMayNotLead", " (unreliable: it may not lead there every time)") :
+                               Assumed ? Strings.Get("directionsPanel.assumedNobodyHasGoneThis", " (assumed: nobody has gone this way yet)") : string.Empty);
 
     /// <summary>It may not lead there every time: marked so, or the map shows the command leading elsewhere too.</summary>
     public bool Unreliable => Step?.Unreliable == true;
 
     /// <summary>The step's menu item: mark its join unreliable, or reliable again.</summary>
-    public string UnreliableMenuText => Step?.Join is { Unreliable: true } ? "Mark Join Reliable" : "Mark Join Unreliable";
+    public string UnreliableMenuText => Step?.Join is { Unreliable: true } ? Strings.Get("directionsPanel.markJoinReliable", "Mark Join Reliable") : Strings.Get("directionsPanel.markJoinUnreliable", "Mark Join Unreliable");
 }
 
 /// <summary>A way the directions avoid: "plover", from the Plover Room, with Allow to take it again.</summary>
@@ -30,7 +31,7 @@ public sealed record AvoidedWayItem(RouteStep Step)
 {
     public string Text => Step.Command;
 
-    public string Where => $"from {Step.From.Name} to {Step.To.Name}";
+    public string Where => Strings.Text("directionsPanel.fromTo", "from {0} to {1}", Step.From.Name, Step.To.Name);
 }
 
 public partial class MainWindowViewModel
@@ -78,12 +79,12 @@ public partial class MainWindowViewModel
     public bool IsShowingDirections => _showingDirections;
 
     /// <summary>"Go", or "Stop" while directions are showing.</summary>
-    public string GoDirectionsText => _showingDirections ? "Stop" : "Go";
+    public string GoDirectionsText => _showingDirections ? Strings.Get("directionsPanel.stop", "Stop") : "Go";
 
     /// <summary>What the Go button does.</summary>
     public string GoDirectionsTip => _showingDirections
-        ? "Clear the directions; From and To stay, so Go works them out again"
-        : "Work out the directions";
+        ? Strings.Get("directionsPanel.clearTheDirectionsFromAnd", "Clear the directions; From and To stay, so Go works them out again")
+        : Strings.Get("directionsPanel.workOutTheDirections", "Work out the directions");
 
     /// <summary>From Where You Are: automap knows which room the player is in.</summary>
     public bool CanNavigateFromWhereYouAre => _canNavigateFromWhereYouAre;
@@ -107,11 +108,11 @@ public partial class MainWindowViewModel
         var directions = Directions;
         if (directions == null) return;
         IsDirectionsOpen = directions.IsOpen;
-        DirectionsFrom = directions.From == null ? "(not chosen)"
-            : directions.FromWhereYouAre ? $"Where you are: {directions.From.Name}"
+        DirectionsFrom = directions.From == null ? Strings.Get("directionsPanel.notChosen", "(not chosen)")
+            : directions.FromWhereYouAre ? Strings.Text("directionsPanel.whereYouAre", "Where you are: {0}", directions.From.Name)
             : directions.From.Name;
-        DirectionsTo = directions.To?.Name ?? "(not chosen)";
-        DirectionsStatus = directions.Status;
+        DirectionsTo = directions.To?.Name ?? Strings.Get("directionsPanel.notChosen", "(not chosen)");
+        DirectionsStatus = Strings.Format(directions.Status);
         DirectionsSteps.Clear();
         var number = 1;
         foreach (var step in directions.Steps)
@@ -194,7 +195,7 @@ public partial class MainWindowViewModel
         var join = step.Step?.Join;
         if (session == null || join == null) return;
         var on = !join.Unreliable;
-        session.Execute(on ? "Mark join unreliable" : "Mark join reliable", () => join.Unreliable = on);
+        session.Execute(on ? new UiText("undo.markJoinUnreliable") : new UiText("undo.markJoinReliable"), () => join.Unreliable = on);
         if (session.Directions.HasRoute) session.Directions.Go();
     }
 

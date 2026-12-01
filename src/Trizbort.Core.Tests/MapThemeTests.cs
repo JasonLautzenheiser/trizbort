@@ -248,7 +248,7 @@ public class MapThemeTests
 
     var before = JsonConvert.SerializeObject(MapTheme.Capture("Before"));
     Project.Current.IsDirty = false;
-    Should.Throw<InvalidDataException>(() => theme.Apply(true));
+    Should.Throw<UiTextException>(() => theme.Apply(true));
     JsonConvert.SerializeObject(MapTheme.Capture("Before")).ShouldBe(before);
     Project.Current.IsDirty.ShouldBeFalse();
   }
@@ -264,7 +264,7 @@ public class MapThemeTests
       File.WriteAllText(fileName, "{}");
       Should.Throw<JsonException>(() => MapTheme.Load(fileName));
       File.WriteAllText(fileName, "null");
-      Should.Throw<InvalidDataException>(() => MapTheme.Load(fileName));
+      Should.Throw<UiTextException>(() => MapTheme.Load(fileName));
       var json = JObject.FromObject(MapTheme.BuiltInThemes()[0]);
       json.Remove("GridVisible");
       File.WriteAllText(fileName, json.ToString());

@@ -16,7 +16,7 @@ namespace Trizbort.Core.Tests;
 [Category("Unit")]
 public class EditorSessionDialogTests
 {
-  private const string LabelEditTitle = "Edit label properties";
+  private static readonly UiText _labelEditTitle = new("undo.editLabelProperties");
 
   private Project _previousProject;
   private Project _project;
@@ -57,7 +57,7 @@ public class EditorSessionDialogTests
     _project.Elements.Add(label);
     var labelId = label.Id;
 
-    _session.Apply(LabelEditTitle, label, () =>
+    _session.Apply(_labelEditTitle, label, () =>
     {
       label.Text = "After";
       label.TextColor = Color.Red;
@@ -68,7 +68,7 @@ public class EditorSessionDialogTests
       label.BackgroundColor = Color.Yellow;
     });
 
-    _session.Undo.UndoTitle.ShouldBe(LabelEditTitle);
+    _session.Undo.UndoTitle.InWords().ShouldBe(_labelEditTitle);
 
     _session.PerformUndo();
 
@@ -83,8 +83,8 @@ public class EditorSessionDialogTests
     restored.BackgroundColor.ShouldBe(Color.White);
 
     // The single step is gone: nothing further to undo, and redo brings back the whole edit.
-    _session.Undo.UndoTitle.ShouldNotBe(LabelEditTitle);
-    _session.Undo.RedoTitle.ShouldBe(LabelEditTitle);
+    _session.Undo.UndoTitle.InWords().ShouldNotBe(_labelEditTitle.InWords());
+    _session.Undo.RedoTitle.InWords().ShouldBe(_labelEditTitle);
   }
 
   [Test]
@@ -94,8 +94,8 @@ public class EditorSessionDialogTests
     _project.Elements.Add(label);
     var undoBefore = _session.Undo.UndoTitle;
 
-    _session.Apply(LabelEditTitle, label, () => { });
+    _session.Apply(_labelEditTitle, label, () => { });
 
-    _session.Undo.UndoTitle.ShouldBe(undoBefore);
+    _session.Undo.UndoTitle.InWords().ShouldBe(undoBefore);
   }
 }

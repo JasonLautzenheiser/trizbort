@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -68,8 +69,8 @@ public class DirectionPickerButton : UserControl
         Grid.SetColumn(middle, 1);
         grid.Children.Add(middle);
 
-        _custom = new TextBox { Name = "CustomBox", Watermark = "a spell, \"climb tree\"...", MinWidth = 200 };
-        AutomationProperties.SetName(_custom, "Custom");
+        _custom = new TextBox { Name = "CustomBox", Watermark = Strings.Get("directionPicker.aSpellClimbTree", "a spell, \"climb tree\"..."), MinWidth = 200 };
+        AutomationProperties.SetName(_custom, Strings.Get("directionPicker.custom", "Custom"));
         // as the text changes, typed or set (TextChanged waits for the box to be shown)
         _custom.PropertyChanged += (_, e) =>
         {
@@ -82,11 +83,11 @@ public class DirectionPickerButton : UserControl
             Children =
             {
                 grid,
-                new TextBlock { Text = "Custom:" },
+                new TextBlock { Text = Strings.Get("directionPicker.custom2", "Custom:") },
                 _custom,
                 new TextBlock
                 {
-                    Text = "Several are written \"n / up\".", Opacity = 0.7, FontSize = 11
+                    Text = Strings.Get("directionPicker.severalAreWrittenNUp", "Several are written \"n / up\"."), Opacity = 0.7, FontSize = 11
                 }
             }
         };
@@ -101,7 +102,7 @@ public class DirectionPickerButton : UserControl
             Content = new PathIcon { Data = Compass, Width = 16, Height = 16 },
             Flyout = flyout
         };
-        ToolTip.SetTip(_button, "Pick the directions, or type a custom command");
+        ToolTip.SetTip(_button, Strings.Get("directionPicker.pickTheDirectionsOrType", "Pick the directions, or type a custom command"));
         Content = _button;
     }
 
@@ -150,8 +151,8 @@ public class DirectionPickerButton : UserControl
 
     private static string Caption(MappableDirection direction) => direction switch
     {
-        MappableDirection.Up => "Up",
-        MappableDirection.Down => "Down",
+        MappableDirection.Up => Strings.Get("directionPicker.up", "Up"),
+        MappableDirection.Down => Strings.Get("directionPicker.down", "Down"),
         _ => DirectionWords.Short(direction).ToUpperInvariant()
     };
 
@@ -171,6 +172,5 @@ public class DirectionPickerButton : UserControl
 
     /// <summary>A compass rose: a ring with a needle pointing north.</summary>
     private static readonly Geometry Compass = Geometry.Parse(
-        "M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z " +
-        "M12,5 L14.5,12 L12,19 L9.5,12 Z");
+        "M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z M12,5 L14.5,12 L12,19 L9.5,12 Z");
 }

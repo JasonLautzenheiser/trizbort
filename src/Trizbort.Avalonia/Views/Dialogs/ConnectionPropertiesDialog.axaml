@@ -1,11 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         xmlns:conv="using:Trizbort.Avalonia.Converters"
         x:Class="Trizbort.Avalonia.Views.Dialogs.ConnectionPropertiesDialog"
         x:DataType="vm:ConnectionPropertiesViewModel"
-        Title="Connection Properties"
+        Title="{l:T joinProperties.connectionProperties}"
         Width="520" Height="732"
         MinWidth="442" MinHeight="240"
         WindowStartupLocation="CenterOwner"
@@ -16,27 +17,27 @@
             <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="12">
                 <!-- Name -->
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,12,*">
-                    <Label Grid.Column="0" Classes="field-label" Content="_Name:" Target="{Binding #NameBox}" />
+                    <Label Grid.Column="0" Classes="field-label" Content="{l:T joinProperties.name}" Target="{Binding #NameBox}" />
                     <TextBox Grid.Column="2" x:Name="NameBox" Text="{Binding ConnectionName}" />
                 </Grid>
 
                 <!-- Style -->
-                <HeaderedContentControl Grid.Row="1" Classes="group" Header="Style">
+                <HeaderedContentControl Grid.Row="1" Classes="group" Header="{l:T joinProperties.style}">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="24">
-                            <CheckBox Content="_Dotted" IsChecked="{Binding IsDotted}" />
-                            <CheckBox x:Name="SplitBox" Content="Split" IsChecked="{Binding IsSplit}"
-                                      ToolTip.Tip="Draw the join as two short stubs, one out of each room, each labelled with the room at the other end: for a long join, or one into another part of the map" />
-                            <CheckBox Content="One Wa_y Arrow" IsChecked="{Binding IsDirectional}" />
-                            <Button x:Name="FlipButton" Content="Flip" Padding="8,2" VerticalAlignment="Center"
+                            <CheckBox Content="{l:T joinProperties.dotted}" IsChecked="{Binding IsDotted}" />
+                            <CheckBox x:Name="SplitBox" Content="{l:T joinProperties.split}" IsChecked="{Binding IsSplit}"
+                                      ToolTip.Tip="{l:T joinProperties.drawTheJoinAsTwo}" />
+                            <CheckBox Content="{l:T joinProperties.oneWayArrow}" IsChecked="{Binding IsDirectional}" />
+                            <Button x:Name="FlipButton" Content="{l:T joinProperties.flip}" Padding="8,2" VerticalAlignment="Center"
                                     Command="{Binding FlipCommand}" IsVisible="{Binding IsDirectional}"
-                                    ToolTip.Tip="Turn the arrow round: it points from the Start room to the End room, and Flip swaps them" />
+                                    ToolTip.Tip="{l:T joinProperties.turnTheArrowRoundIt}" />
                         </StackPanel>
-                        <CheckBox x:Name="UnreliableBox" Content="Unreliable: directions take it only when there's no other way"
+                        <CheckBox x:Name="UnreliableBox" Content="{l:T joinProperties.unreliableDirectionsTakeItOnly}"
                                   IsChecked="{Binding IsUnreliable}"
-                                  ToolTip.Tip="It doesn't always lead where it's drawn: the game picks at random (Bedquilt in Colossal Cave), or it depends on what you've done (a closet that stays on the floor it was left at)" />
+                                  ToolTip.Tip="{l:T joinProperties.itDoesntAlwaysLeadWhere}" />
                         <Grid ColumnDefinitions="Auto,12,*">
-                            <Label Grid.Column="0" Classes="field-label" Content="_Color:" Target="{Binding #LineColorButton}" />
+                            <Label Grid.Column="0" Classes="field-label" Content="{l:T joinProperties.color}" Target="{Binding #LineColorButton}" />
                             <controls:ColorPickerButton Grid.Column="2" x:Name="LineColorButton"
                                                         SelectedColor="{Binding ConnectionColor}" HorizontalAlignment="Left" />
                         </Grid>
@@ -44,64 +45,64 @@
                 </HeaderedContentControl>
 
                 <!-- Text -->
-                <HeaderedContentControl Grid.Row="2" Classes="group" Header="Text">
+                <HeaderedContentControl Grid.Row="2" Classes="group" Header="{l:T joinProperties.text}">
                     <StackPanel Spacing="8">
                         <!-- Start is always the room on the left (or the upper one), whichever end the join was drawn from -->
                         <Grid ColumnDefinitions="*,12,*,12,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
-                            <Label Grid.Row="0" Grid.Column="0" Content="_Start:" Target="{Binding #StartBox}" />
+                            <Label Grid.Row="0" Grid.Column="0" Content="{l:T joinProperties.start}" Target="{Binding #StartBox}" />
                             <TextBlock Grid.Row="1" Grid.Column="0" x:Name="StartRoomText" Text="{Binding StartRoomName}"
                                        FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                        ToolTip.Tip="{Binding StartRoomName}" />
                             <DockPanel Grid.Row="2" Grid.Column="0">
                                 <controls:DirectionPickerButton DockPanel.Dock="Right" x:Name="StartDirections" Margin="4,0,0,0"
                                                                 Text="{Binding StartText, Mode=TwoWay}"
-                                                                AutomationProperties.Name="Start directions" />
-                                <TextBox x:Name="StartBox" Text="{Binding StartText}" ToolTip.Tip="Text shown near this room's end of the connection line." />
+                                                                AutomationProperties.Name="{l:T joinProperties.startDirections}" />
+                                <TextBox x:Name="StartBox" Text="{Binding StartText}" ToolTip.Tip="{l:T joinProperties.textShownNearThisRooms}" />
                             </DockPanel>
-                            <Label Grid.Row="0" Grid.Column="2" Content="Midd_le:" Target="{Binding #MidBox}" />
-                            <TextBox Grid.Row="2" Grid.Column="2" x:Name="MidBox" Text="{Binding MidText}" ToolTip.Tip="Text shown at the middle of the connection line." />
-                            <Label Grid.Row="0" Grid.Column="4" Content="_End:" Target="{Binding #EndBox}" />
+                            <Label Grid.Row="0" Grid.Column="2" Content="{l:T joinProperties.middle}" Target="{Binding #MidBox}" />
+                            <TextBox Grid.Row="2" Grid.Column="2" x:Name="MidBox" Text="{Binding MidText}" ToolTip.Tip="{l:T joinProperties.textShownAtTheMiddle}" />
+                            <Label Grid.Row="0" Grid.Column="4" Content="{l:T joinProperties.end}" Target="{Binding #EndBox}" />
                             <TextBlock Grid.Row="1" Grid.Column="4" x:Name="EndRoomText" Text="{Binding EndRoomName}"
                                        FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                        ToolTip.Tip="{Binding EndRoomName}" />
                             <DockPanel Grid.Row="2" Grid.Column="4">
                                 <controls:DirectionPickerButton DockPanel.Dock="Right" x:Name="EndDirections" Margin="4,0,0,0"
                                                                 Text="{Binding EndText, Mode=TwoWay}"
-                                                                AutomationProperties.Name="End directions" />
-                                <TextBox x:Name="EndBox" Text="{Binding EndText}" ToolTip.Tip="Text shown near this room's end of the connection line." />
+                                                                AutomationProperties.Name="{l:T joinProperties.endDirections}" />
+                                <TextBox x:Name="EndBox" Text="{Binding EndText}" ToolTip.Tip="{l:T joinProperties.textShownNearThisRooms}" />
                             </DockPanel>
                         </Grid>
 
                         <!-- Presets: radios track the Start/Middle/End text -->
                         <WrapPanel Orientation="Horizontal">
-                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="_Up / Down"
+                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="{l:T joinProperties.upDown}"
                                          IsChecked="{Binding SelectedPreset, Converter={x:Static conv:TextPresetConverter.Instance}, ConverterParameter={x:Static vm:TextPreset.UpDown}}" />
-                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="Do_wn / Up"
+                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="{l:T joinProperties.downUp}"
                                          IsChecked="{Binding SelectedPreset, Converter={x:Static conv:TextPresetConverter.Instance}, ConverterParameter={x:Static vm:TextPreset.DownUp}}" />
-                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="_In / Out"
+                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="{l:T joinProperties.inOut}"
                                          IsChecked="{Binding SelectedPreset, Converter={x:Static conv:TextPresetConverter.Instance}, ConverterParameter={x:Static vm:TextPreset.InOut}}" />
-                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="Ou_t / In"
+                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="{l:T joinProperties.outIn}"
                                          IsChecked="{Binding SelectedPreset, Converter={x:Static conv:TextPresetConverter.Instance}, ConverterParameter={x:Static vm:TextPreset.OutIn}}" />
-                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="Custo_m"
+                            <RadioButton Margin="0,0,16,0" GroupName="TextPreset" Content="{l:T joinProperties.custom}"
                                          IsChecked="{Binding SelectedPreset, Converter={x:Static conv:TextPresetConverter.Instance}, ConverterParameter={x:Static vm:TextPreset.Custom}}" />
-                            <Button Content="Clear te_xt" Click="OnClearTextClick" />
+                            <Button Content="{l:T joinProperties.clearText}" Click="OnClearTextClick" />
                         </WrapPanel>
                     </StackPanel>
                 </HeaderedContentControl>
 
                 <!-- Door -->
                 <StackPanel Grid.Row="3" Spacing="8">
-                    <CheckBox Content="Doo_r" IsChecked="{Binding HasDoor}" />
+                    <CheckBox Content="{l:T joinProperties.door}" IsChecked="{Binding HasDoor}" />
                     <StackPanel Orientation="Horizontal" Spacing="16" Margin="16,0,0,0" IsEnabled="{Binding HasDoor}">
-                        <CheckBox Content="Open_able" IsChecked="{Binding Openable}" />
-                        <CheckBox Content="_Open" IsChecked="{Binding Open}" />
-                        <CheckBox Content="Locka_ble" IsChecked="{Binding Lockable}" />
-                        <CheckBox Content="Loc_ked" IsChecked="{Binding Locked}" />
+                        <CheckBox Content="{l:T joinProperties.openable}" IsChecked="{Binding Openable}" />
+                        <CheckBox Content="{l:T joinProperties.open}" IsChecked="{Binding Open}" />
+                        <CheckBox Content="{l:T joinProperties.lockable}" IsChecked="{Binding Lockable}" />
+                        <CheckBox Content="{l:T joinProperties.locked}" IsChecked="{Binding Locked}" />
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Description (label above, multi-line) -->
-                <Label Grid.Row="4" Content="Descri_ption:" Target="{Binding #DescriptionBox}" />
+                <Label Grid.Row="4" Content="{l:T joinProperties.description}" Target="{Binding #DescriptionBox}" />
                 <TextBox Grid.Row="5" x:Name="DescriptionBox" Text="{Binding ConnectionDescription}"
                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90"
                          VerticalContentAlignment="Top" />
@@ -110,8 +111,8 @@
 
         <!-- OK / Cancel Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

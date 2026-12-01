@@ -1,10 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
              xmlns:controls="using:Trizbort.Avalonia.Controls"
              x:Class="Trizbort.Avalonia.Controls.TranscriptMonitor"
              x:Name="root"
              Cursor="Hand"
-             ToolTip.Tip="The game so far. Click to see the whole transcript and copy text from it.">
+             ToolTip.Tip="{l:T transcriptMonitor.theGameSoFarClick}">
     <!-- a little 4:3 monochrome monitor: a bezel, a dark screen, green text and faint scan lines -->
     <Border Width="240" Height="197"
             CornerRadius="10"

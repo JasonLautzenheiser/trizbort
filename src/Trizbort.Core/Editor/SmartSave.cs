@@ -29,7 +29,7 @@ public interface ISmartSaveExporter
 /// <summary>File &gt; Smart Save (ticket 059): save the map, then write the PDF and/or image that the settings ask for.</summary>
 public static class SmartSave
 {
-  public const string Title = "Smart Save";
+  public static readonly UiText Title = new("smartSave.title");
 
   /// <summary>
   ///   Runs Smart Save. <paramref name="save" /> saves the map (its argument asks for Save As) and is only called after
@@ -42,9 +42,7 @@ public static class SmartSave
     var prompts = session.Prompts;
     if (!settings.SaveToPDF && !settings.SaveToImage)
     {
-      await prompts.ShowMessageAsync(
-        Title,
-        "Your settings are set to not save anything. Please check your App Settings if this is not what you want.");
+      await prompts.ShowMessageAsync(Title, new UiText("smartSave.nothingToSave"));
       return false;
     }
 
@@ -53,9 +51,7 @@ public static class SmartSave
     if (RecentFiles.IsUrl(project.FileName ?? string.Empty) || !project.HasFileName || project.IsDirty)
     {
       saved = false;
-      var yes = await prompts.ConfirmAsync(
-        "Your project needs to be saved before we can do a SmartSave.  Would you like to save the project now?",
-        "Save Project?");
+      var yes = await prompts.ConfirmAsync(new UiText("smartSave.saveFirst"), new UiText("smartSave.saveFirstTitle"));
       if (yes)
       {
         await save(RecentFiles.IsUrl(project.FileName ?? string.Empty));
@@ -66,11 +62,11 @@ public static class SmartSave
 
     if (!saved)
     {
-      await prompts.ShowMessageAsync(Title, "No files have been saved during the SmartSave.");
+      await prompts.ShowMessageAsync(Title, new UiText("smartSave.nothingSaved"));
       return false;
     }
 
-    var lines = new List<string>();
+    UiText said = null;
     var failed = false;
     var wanted = new List<SmartSaveKind>();
     if (settings.SaveToPDF) wanted.Add(SmartSaveKind.Pdf);
@@ -78,11 +74,11 @@ public static class SmartSave
 
     foreach (var kind in wanted)
     {
-      var name = kind == SmartSaveKind.Pdf ? "PDF" : "Image";
+      var pdf = kind == SmartSaveKind.Pdf;
       var exporter = exporters == null ? null : exporters.FirstOrDefault(e => e.Kind == kind);
       if (exporter == null)
       {
-        await prompts.ShowMessageAsync(Title, $"The {name} file could not be saved during the SmartSave: {name} export is not available yet.");
+        await prompts.ShowMessageAsync(Title, new UiText(pdf ? "smartSave.pdfNotAvailable" : "smartSave.imageNotAvailable"));
         failed = true;
         continue;
       }
@@ -90,18 +86,17 @@ public static class SmartSave
       try
       {
         var path = await exporter.ExportAsync(session, project.FileName, token);
-        lines.Add($"{name} file has been saved to {path}");
+        var line = new UiText(pdf ? "smartSave.pdfSaved" : "smartSave.imageSaved", path);
+        said = said == null ? line : new UiText("common.twoLines", said, line);
       }
       catch (Exception ex)
       {
-        await prompts.ShowMessageAsync(
-          Title,
-          $"There was an error saving the {name} file during the SmartSave.  Please make sure the {name} is not already opened.\n{ex.Message}");
+        await prompts.ShowMessageAsync(Title, new UiText(pdf ? "smartSave.pdfFailed" : "smartSave.imageFailed", UiTextException.Of(ex)));
         failed = true;
       }
     }
 
-    if (!failed) await prompts.ShowMessageAsync(Title, string.Join(Environment.NewLine, lines));
+    if (!failed && said != null) await prompts.ShowMessageAsync(Title, said);
     return !failed;
   }
 }

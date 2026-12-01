@@ -6,9 +6,9 @@ namespace Trizbort.Domain.Application;
 public class MapLoader
 {
   private readonly MapFileEngine _loader;
-  private readonly Action<string> _reportUnknownFile;
+  private readonly Action<UiText> _reportUnknownFile;
 
-  public static Action<string> DefaultUnknownFileReporter { get; set; }
+  public static Action<UiText> DefaultUnknownFileReporter { get; set; }
 
   public MapLoader(Project project) : this(
     project,
@@ -16,7 +16,7 @@ public class MapLoader
   {
   }
 
-  public MapLoader(Project project, Action<string> reportUnknownFile, MapFileEngine loader = null)
+  public MapLoader(Project project, Action<UiText> reportUnknownFile, MapFileEngine loader = null)
   {
     _loader = loader ?? new LegacyMapFileEngine(project);
     _reportUnknownFile = reportUnknownFile ?? (message => DefaultUnknownFileReporter?.Invoke(message));
@@ -26,7 +26,7 @@ public class MapLoader
   {
     if (Path.GetExtension(fileName) == ".trizbort") return _loader.Load(fileName);
 
-    _reportUnknownFile($"'{fileName}' is not a known Trizbort file.");
+    _reportUnknownFile(new UiText("map.unknownFile", fileName));
     return false;
   }
 

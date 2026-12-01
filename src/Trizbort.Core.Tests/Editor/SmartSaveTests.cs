@@ -41,13 +41,13 @@ public class SmartSaveTests
       return NonInteractiveEditorPrompts.Instance.DisambiguateRoomAsync(transcriptLine, roomDescription, candidates, token);
     }
 
-    public Task ShowMessageAsync(string title, string message, CancellationToken token = default)
+    public Task ShowMessageAsync(UiText title, UiText message, CancellationToken token = default)
     {
       Messages.Add(message);
       return Task.CompletedTask;
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default)
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default)
     {
       return Task.FromResult(ConfirmAnswer);
     }

@@ -30,22 +30,20 @@ public readonly record struct RoomBadge(RoomBadgeKind Kind, Vector Centre, float
   }
 
   /// <summary>The sign's tooltip title.</summary>
-  public string Title => Kind switch
+  public UiText Title => new(Kind switch
   {
-    RoomBadgeKind.StartRoom => "Start room",
-    RoomBadgeKind.Moves => "Moving room",
-    _ => "Don't automap from here"
-  };
+    RoomBadgeKind.StartRoom => "badge.startRoom",
+    RoomBadgeKind.Moves => "badge.movingRoom",
+    _ => "badge.automapOff"
+  });
 
   /// <summary>The sign's tooltip text.</summary>
-  public string Description => Kind switch
+  public UiText Description => new(Kind switch
   {
-    RoomBadgeKind.StartRoom => "The game starts here. Change it with Start Room in the room's menu or properties.",
-    RoomBadgeKind.Moves => "This room moves, taking you with it (a lift, a car, a train). Each room with this sign and " +
-                           "the same name is it at another stop. Ctrl-click a stop to go to the room itself.",
-    _ => "Automap maps nothing while you're in this room (a maze, a lift...), and carries on where you come out. " +
-         "Change it in the room's menu or properties."
-  };
+    RoomBadgeKind.StartRoom => "badge.startRoomText",
+    RoomBadgeKind.Moves => "badge.movingRoomText",
+    _ => "badge.automapOffText"
+  });
 }
 
 /// <summary>The signs a room shows in its top left corner, left to right; drawing and tooltips both use these.</summary>

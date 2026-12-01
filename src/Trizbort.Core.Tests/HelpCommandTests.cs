@@ -46,7 +46,7 @@ public class HelpCommandTests
       return Task.FromResult(Succeed);
     }
 
-    public Task MessageAsync(string message, string title, CancellationToken token = default)
+    public Task MessageAsync(UiText message, UiText title, CancellationToken token = default)
     {
       Messages.Add(title + "|" + message);
       return Task.CompletedTask;

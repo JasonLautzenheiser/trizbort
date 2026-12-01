@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Trizbort.Avalonia.Services;
@@ -12,7 +13,7 @@ public static class RecentMapsMenu
 {
     public static MenuItem Create(IRecentFilesService service, Func<string, Task> open)
     {
-        var item = new MenuItem { Header = "Recent _Maps" };
+        var item = new MenuItem { Header = Strings.Get("recentMenu.recentMaps", "Recent _Maps") };
         item.SubmenuOpened += (_, _) => Refresh(item, service, open);
         Refresh(item, service, open);
         return item;
@@ -27,7 +28,7 @@ public static class RecentMapsMenu
         foreach (var child in fileMenu.Items)
         {
             index++;
-            if (child is MenuItem { Header: string header } && header == "_Open Map...")
+            if (child is MenuItem { Header: string header } && header == Strings.Get("recentMenu.openMap", "_Open Map..."))
             {
                 position = index;
                 break;

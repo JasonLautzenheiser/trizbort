@@ -117,7 +117,7 @@ public sealed class MapTheme
   public static MapTheme Load(string fileName)
   {
     var theme = JsonConvert.DeserializeObject<MapTheme>(File.ReadAllText(fileName));
-    if (theme == null) throw new InvalidDataException("The file does not contain a theme.");
+    if (theme == null) throw new UiTextException(new UiText("theme.error.theFileDoesNotContainATheme"));
     theme.Validate();
     return theme;
   }
@@ -334,28 +334,28 @@ public sealed class MapTheme
   public void Validate()
   {
     if (Format != "trizbort-theme" || Version != 1)
-      throw new InvalidDataException("This is not a supported Trizbort theme (expected version 1).");
-    if (string.IsNullOrWhiteSpace(Name)) throw new InvalidDataException("The theme needs a name.");
+      throw new UiTextException(new UiText("theme.error.thisIsNotASupportedTrizbortThemeExpected"));
+    if (string.IsNullOrWhiteSpace(Name)) throw new UiTextException(new UiText("theme.error.theThemeNeedsAName"));
     if (Colors == null || Colors.Count != Domain.Misc.Colors.Count)
-      throw new InvalidDataException("The theme must include all map colours.");
+      throw new UiTextException(new UiText("theme.error.theThemeMustIncludeAllMapColours"));
     foreach (var pair in Colors)
     {
       if (!Domain.Misc.Colors.FromName(pair.Key, out _))
-        throw new InvalidDataException($"Unknown theme colour: {pair.Key}.");
+        throw new UiTextException(new UiText("theme.error.unknownColour", pair.Key));
       ParseColor(pair.Value);
     }
 
     for (var index = 0; index < Domain.Misc.Colors.Count; index++)
     {
       Domain.Misc.Colors.ToName(index, out var name);
-      if (!Colors.ContainsKey(name)) throw new InvalidDataException($"Missing theme colour: {name}.");
+      if (!Colors.ContainsKey(name)) throw new UiTextException(new UiText("theme.error.missingColour", name));
     }
 
     if (Regions == null || Regions.Count == 0 ||
         Regions.Any(region => region == null || !Region.ValidRegionName(region.Name)) ||
         Regions.Select(region => region.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != Regions.Count ||
         Regions.All(region => region.Name != Region.DefaultRegion))
-      throw new InvalidDataException("The theme needs uniquely named regions, including NoRegion.");
+      throw new UiTextException(new UiText("theme.error.theThemeNeedsUniquelyNamedRegionsIncludingNoregion"));
     foreach (var region in Regions)
     {
       ParseColor(region.Fill);
@@ -364,41 +364,41 @@ public sealed class MapTheme
 
     foreach (var font in new[] { RoomFont, ObjectFont, SubtitleFont, LineFont })
     {
-      if (font == null) throw new InvalidDataException("The theme must include all four fonts.");
+      if (font == null) throw new UiTextException(new UiText("theme.error.theThemeMustIncludeAllFourFonts"));
       font.Validate();
     }
 
     if (!Enum.IsDefined(typeof(RoomShape), DefaultRoomShape))
-      throw new InvalidDataException("Invalid default room shape.");
-    ValidateRange(LineWidth, 0, 100, "line width");
-    ValidateRange(GridSize, 2, 4096, "grid size");
-    ValidateRange(ArrowSize, 0, 4096, "arrow size");
-    ValidateRange(TextOffset, 0, 4096, "text offset");
-    ValidateRange(DarknessStripeSize, 0, 4096, "darkness stripe size");
-    ValidateRange(MarkProminence, -Settings.MaxMarkProminence, Settings.MaxMarkProminence, "mark prominence");
-    ValidateRange(ObjectListOffset, 0, 4096, "object list offset");
-    ValidateRange(ConnectionStalkLength, 0, 4096, "connection stalk length");
-    ValidateRange(HorizontalMargin, 0, 4096, "horizontal margin");
-    ValidateRange(VerticalMargin, 0, 4096, "vertical margin");
+      throw new UiTextException(new UiText("theme.error.invalidDefaultRoomShape"));
+    ValidateRange(LineWidth, 0, 100, "lineWidth");
+    ValidateRange(GridSize, 2, 4096, "gridSize");
+    ValidateRange(ArrowSize, 0, 4096, "arrowSize");
+    ValidateRange(TextOffset, 0, 4096, "textOffset");
+    ValidateRange(DarknessStripeSize, 0, 4096, "darknessStripeSize");
+    ValidateRange(MarkProminence, -Settings.MaxMarkProminence, Settings.MaxMarkProminence, "markProminence");
+    ValidateRange(ObjectListOffset, 0, 4096, "objectListOffset");
+    ValidateRange(ConnectionStalkLength, 0, 4096, "connectionStalkLength");
+    ValidateRange(HorizontalMargin, 0, 4096, "horizontalMargin");
+    ValidateRange(VerticalMargin, 0, 4096, "verticalMargin");
   }
 
   internal static Color ParseColor(string value)
   {
-    if (string.IsNullOrWhiteSpace(value)) throw new InvalidDataException("Empty theme colour.");
+    if (string.IsNullOrWhiteSpace(value)) throw new UiTextException(new UiText("theme.error.emptyThemeColour"));
     try
     {
       return ColorTranslator.FromHtml(value);
     }
     catch (ArgumentException exception)
     {
-      throw new InvalidDataException($"Invalid theme colour: {value}.", exception);
+      throw new UiTextException(new UiText("theme.error.invalidColour", value), exception);
     }
   }
 
   internal static void ValidateRange(float value, float min, float max, string name)
   {
     if (!float.IsFinite(value) || value < min || value > max)
-      throw new InvalidDataException($"Theme {name} must be between {min} and {max}.");
+      throw new UiTextException(new UiText("theme.error.range", new UiText("theme.field." + name), min, max));
   }
 
   public static IReadOnlyList<MapTheme> BuiltInThemes()
@@ -515,10 +515,10 @@ public sealed class ThemeFont
 
   public void Validate()
   {
-    if (string.IsNullOrWhiteSpace(Name)) throw new InvalidDataException("Empty theme font name.");
-    MapTheme.ValidateRange(Size, 2, 256, "font size");
+    if (string.IsNullOrWhiteSpace(Name)) throw new UiTextException(new UiText("theme.error.emptyThemeFontName"));
+    MapTheme.ValidateRange(Size, 2, 256, "fontSize");
     if ((Style & ~(FontStyle.Bold | FontStyle.Italic | FontStyle.Underline | FontStyle.Strikeout)) != 0)
-      throw new InvalidDataException("Invalid theme font style.");
+      throw new UiTextException(new UiText("theme.error.invalidThemeFontStyle"));
   }
 
   public Font CreateFont()
@@ -527,7 +527,7 @@ public sealed class ThemeFont
     if (!string.Equals(font.FontFamily.Name, Name, StringComparison.OrdinalIgnoreCase))
     {
       font.Dispose();
-      throw new InvalidDataException($"The theme font '{Name}' is not installed on this computer.");
+      throw new UiTextException(new UiText("theme.error.fontNotInstalled", Name));
     }
 
     return font;

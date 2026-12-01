@@ -64,7 +64,7 @@ public class MazeAllAlikeTests : IsolatedProjectTests
       return Task.FromResult(chosen == null ? RoomDisambiguation.CreateNew() : RoomDisambiguation.Choose(chosen));
     }
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       Task.FromResult(true);
   }
 

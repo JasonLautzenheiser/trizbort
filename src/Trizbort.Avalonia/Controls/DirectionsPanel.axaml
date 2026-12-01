@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
              xmlns:vm="using:Trizbort.Avalonia.ViewModels"
              x:Class="Trizbort.Avalonia.Controls.DirectionsPanel"
              x:DataType="vm:MainWindowViewModel">
@@ -33,9 +34,9 @@
             BorderThickness="1,0,0,0">
         <DockPanel>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="12,10,12,8">
-                <TextBlock Text="Directions" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <Button Grid.Column="1" x:Name="CloseButton" Content="Close" Padding="12,3" HorizontalAlignment="Right"
-                        Command="{Binding CloseDirectionsCommand}" ToolTip.Tip="Close the directions" />
+                <TextBlock Text="{l:T directionsPanel.directions}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button Grid.Column="1" x:Name="CloseButton" Content="{l:T common.close}" Padding="12,3" HorizontalAlignment="Right"
+                        Command="{Binding CloseDirectionsCommand}" ToolTip.Tip="{l:T directionsPanel.closeTheDirections}" />
             </Grid>
 
             <!-- where you choose the rooms: a box of its own, apart from the directions below -->
@@ -43,27 +44,27 @@
                     Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
                     BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
             <StackPanel Spacing="6">
-                <TextBlock Classes="section" Text="FROM" />
+                <TextBlock Classes="section" Text="{l:T directionsPanel.from}" />
                 <TextBlock x:Name="FromName" Text="{Binding DirectionsFrom}" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <!-- only while automapping: automap is what knows where you are -->
-                <Button x:Name="WhereYouAreButton" Content="From Where You Are"
+                <Button x:Name="WhereYouAreButton" Content="{l:T directionsPanel.fromWhereYouAre}"
                         IsVisible="{Binding IsAutomapActive}"
                         Command="{Binding DirectionsFromWhereYouAreCommand}"
-                        ToolTip.Tip="Start from the room automap has you in, and follow you as you play" />
-                <TextBlock Classes="section" Text="TO" Margin="0,4,0,0" />
+                        ToolTip.Tip="{l:T directionsPanel.startFromTheRoomAutomap}" />
+                <TextBlock Classes="section" Text="{l:T directionsPanel.to}" Margin="0,4,0,0" />
                 <TextBlock x:Name="ToName" Text="{Binding DirectionsTo}" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <Grid ColumnDefinitions="*,6,*" Margin="0,4,0,0">
                     <Button x:Name="GoButton" Content="{Binding GoDirectionsText}" Command="{Binding GoDirectionsCommand}"
                             ToolTip.Tip="{Binding GoDirectionsTip}" />
-                    <Button Grid.Column="2" x:Name="SwapButton" Content="⇅ Swap" Command="{Binding SwapDirectionsCommand}"
-                            ToolTip.Tip="Directions back the other way" />
+                    <Button Grid.Column="2" x:Name="SwapButton" Content="{l:T directionsPanel.swap}" Command="{Binding SwapDirectionsCommand}"
+                            ToolTip.Tip="{l:T directionsPanel.directionsBackTheOtherWay}" />
                 </Grid>
             </StackPanel>
             </Border>
 
             <!-- the directions, under their own heading -->
             <StackPanel DockPanel.Dock="Top" x:Name="StepsHeading" Margin="12,14,12,4" Spacing="4">
-                <TextBlock Classes="section" Text="STEPS" />
+                <TextBlock Classes="section" Text="{l:T directionsPanel.steps}" />
                 <Border Classes="divider" />
                 <TextBlock x:Name="Status" Text="{Binding DirectionsStatus}" FontSize="12" TextWrapping="Wrap" />
             </StackPanel>
@@ -71,7 +72,7 @@
             <StackPanel DockPanel.Dock="Bottom" Margin="12,4,12,10" Spacing="4">
                 <!-- the ways the directions go round, each with Allow to take it again -->
                 <StackPanel x:Name="AvoidingPanel" Spacing="4" IsVisible="{Binding IsAvoidingWays}">
-                    <TextBlock Classes="section" Text="AVOIDING" />
+                    <TextBlock Classes="section" Text="{l:T directionsPanel.avoiding}" />
                     <ItemsControl ItemsSource="{Binding DirectionsAvoiding}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:AvoidedWayItem">
@@ -80,20 +81,20 @@
                                         <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Where}" FontSize="11" Opacity="0.75" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="Allow" Padding="8,2" HorizontalAlignment="Right"
+                                    <Button Grid.Column="1" Content="{l:T directionsPanel.allow}" Padding="8,2" HorizontalAlignment="Right"
                                             VerticalAlignment="Center" Click="OnAllowWay"
-                                            ToolTip.Tip="Let the directions take this way again" />
+                                            ToolTip.Tip="{l:T directionsPanel.letTheDirectionsTakeThis}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
                 <Border Classes="divider" Margin="0,0,0,4" />
-                <Button x:Name="CopyButton" Content="Copy Commands" Click="OnCopy"
+                <Button x:Name="CopyButton" Content="{l:T directionsPanel.copyCommands}" Click="OnCopy"
                         IsEnabled="{Binding HasDirectionsSteps}"
-                        ToolTip.Tip="Copy the commands, one a line, to paste into the game" />
+                        ToolTip.Tip="{l:T directionsPanel.copyTheCommandsOneA}" />
                 <TextBlock Classes="small"
-                           Text="Follows the joins on the map: it can't solve puzzles. Click a step to see where it goes; right-click it to avoid it." />
+                           Text="{l:T directionsPanel.followsTheJoinsOnThe}" />
             </StackPanel>
 
             <ListBox x:Name="Steps" Margin="8,0" ItemsSource="{Binding DirectionsSteps}"
@@ -103,10 +104,10 @@
                         <StackPanel Spacing="1" Background="Transparent">
                             <StackPanel.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Avoid This Route" Click="OnAvoidStep"
-                                              ToolTip.Tip="Find a way round this step (to get there without a spell, say)" />
+                                    <MenuItem Header="{l:T directionsPanel.avoidThisRoute}" Click="OnAvoidStep"
+                                              ToolTip.Tip="{l:T directionsPanel.findAWayRoundThis}" />
                                     <MenuItem Header="{Binding UnreliableMenuText}" Click="OnToggleUnreliable"
-                                              ToolTip.Tip="An unreliable join doesn't always lead where it's drawn (the game picks at random, or it depends on what you've done). Directions take it only when there's no other way. Saved with the map." />
+                                              ToolTip.Tip="{l:T directionsPanel.anUnreliableJoinDoesntAlways}" />
                                 </ContextMenu>
                             </StackPanel.ContextMenu>
                             <TextBlock Text="{Binding Text}" FontWeight="SemiBold" />

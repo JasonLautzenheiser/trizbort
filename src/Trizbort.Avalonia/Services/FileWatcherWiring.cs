@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Trizbort.Avalonia.ViewModels;
@@ -13,8 +14,8 @@ namespace Trizbort.Avalonia.Services;
 /// </summary>
 public static class FileWatcherWiring
 {
-    public const string ReloadMessage = "The map was modified by another program. Reload it?";
-    public const string ReloadDirtyMessage = "The map was modified by another program. Reload it? Unsaved changes will be lost.";
+    public static string ReloadMessage => Strings.Get("fileWatcher.reload", "The map was modified by another program. Reload it?");
+    public static string ReloadDirtyMessage => Strings.Get("fileWatcher.reloadLosingChanges", "The map was modified by another program. Reload it? Unsaved changes will be lost.");
 
     public static void Wire(IDialogService dialogService, Func<Window?> getOwner, Action? afterReload = null,
         EditorSession? session = null)
@@ -45,8 +46,8 @@ public static class FileWatcherWiring
         }
         catch (Exception ex)
         {
-            _ = dialogService.ShowMessageAsync(getOwner(), "Reload Map Error",
-                $"Error reloading map file '{Path.GetFileName(path)}':\n{ex.Message}");
+            _ = dialogService.ShowMessageAsync(getOwner(), Strings.Get("fileWatcher.reloadMapError", "Reload Map Error"),
+                Strings.Text("fileWatcher.errorReloadingMapFile", "Error reloading map file '{0}':\n{1}", Path.GetFileName(path), ex.Message));
             return false;
         }
     }

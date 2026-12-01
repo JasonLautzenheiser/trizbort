@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         x:Class="Trizbort.Avalonia.Views.Dialogs.AutomapSameWayDialog"
         x:DataType="vm:AutomapSameWayViewModel"
-        Title="Automapping: A Way Leads Somewhere New"
+        Title="{l:T sameWay.automappingAWayLeadsSomewhere}"
         Width="560" SizeToContent="Height"
         MinWidth="440"
         CanResize="False"
@@ -12,7 +13,7 @@
 
     <StackPanel Margin="16" Spacing="10">
         <TextBlock x:Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" />
-        <TextBlock Text="Which is it? Automap waits for your answer, since a wrong one leads to more mistakes."
+        <TextBlock Text="{l:T sameWay.whichIsItAutomapWaits}"
                    TextWrapping="Wrap" Opacity="0.75" />
 
         <!-- the answers, each saying what it does -->

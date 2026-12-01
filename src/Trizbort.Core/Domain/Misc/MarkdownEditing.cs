@@ -21,12 +21,7 @@ public sealed record MarkdownLinkChoice(string Name, string Where, string Markdo
 public static class MarkdownEditing
 {
   /// <summary>A table to start from: two headings and a few rows.</summary>
-  public const string SampleTable =
-    "| Item | Where |\n" +
-    "|---|---|\n" +
-    "| Brass lantern | Inside Building |\n" +
-    "| Gold nugget | Nugget of Gold Room |\n" +
-    "| Bird cage | Cobble Crawl |";
+  public static string SampleTable => new UiText("markdown.sampleTable").InWords();
 
   public const string Rule = "---";
 

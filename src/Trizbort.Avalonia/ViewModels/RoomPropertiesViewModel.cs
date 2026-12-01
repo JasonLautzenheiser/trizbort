@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,13 +36,10 @@ public partial class RoomPropertiesViewModel : ViewModelBase
 
     public bool IsUnlocked => !IsAutomapLocked;
 
-    public const string LockTip =
-        "This room was automapped: automap knows it again by its name and description. Changing them could stop " +
-        "it recognising the room. Click to unlock.";
+    public static string LockTip => Strings.Text("roomProperties.lockTip",
+        "This room was automapped: automap knows it again by its name and description. Changing them could stop it recognising the room. Click to unlock.");
 
-    public const string UnlockQuestion =
-        "This room was automapped. Automap recognises it again by its name and description, so changing them could " +
-        "stop it knowing the room when you come back. Unlock them for editing?";
+    public static readonly UiText UnlockQuestion = new("roomProperties.unlock");
 
     /// <summary>The user has said they want to change the name and description anyway.</summary>
     public void Unlock() => IsAutomapLocked = false;
@@ -108,7 +106,8 @@ public partial class RoomPropertiesViewModel : ViewModelBase
     public IReadOnlyList<string> ColumnsChoices { get; } = Choices(Settings.ObjectsInColumns);
 
     private static IReadOnlyList<string> Choices(bool mapSays) =>
-        [$"As Map Settings ({(mapSays ? "yes" : "no")})", "Yes", "No"];
+        [mapSays ? Strings.Text("roomProperties.asMapSettingsYes", "As Map Settings (yes)") : Strings.Text("roomProperties.asMapSettingsNo", "As Map Settings (no)"),
+         Strings.Text("roomProperties.yes", "Yes"), Strings.Text("roomProperties.no", "No")];
 
     /// <summary>Whether this room grows to fit an object list inside it: 0 as the map, 1 yes, 2 no.</summary>
     [ObservableProperty]
@@ -127,8 +126,8 @@ public partial class RoomPropertiesViewModel : ViewModelBase
     private bool _objectListPlaced;
 
     public string ObjectListPositionText => ObjectListPlaced
-        ? "Placed by hand (drag it on the map to move it)."
-        : "Automatic: at the map's default spot, or out of the way of joins and other rooms.";
+        ? Strings.Text("roomProperties.placedByHand", "Placed by hand (drag it on the map to move it).")
+        : Strings.Text("roomProperties.placedAutomatically", "Automatic: at the map's default spot, or out of the way of joins and other rooms.");
 
     /// <summary>Back to automatic (on OK).</summary>
     [CommunityToolkit.Mvvm.Input.RelayCommand]
@@ -261,12 +260,12 @@ public partial class RoomPropertiesViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
-            return "The room name can't be empty";
+            return Strings.Text("roomProperties.nameEmpty", "The room name can't be empty");
         }
 
         if (!Name.Any(char.IsLetter))
         {
-            return "The room name must contain at least one letter";
+            return Strings.Text("roomProperties.nameNoLetter", "The room name must contain at least one letter");
         }
 
         return null;
@@ -300,7 +299,7 @@ public partial class RoomPropertiesViewModel : ViewModelBase
             if (other != null)
             {
                 var change = await prompts.ConfirmAsync(
-                    $"The room '{other.Name}' is set as the starting room.  Do you want to change it to this room?", "Change Starting Room");
+                    new UiText("roomProperties.changeStartRoom", other.Name), new UiText("roomProperties.changeStartRoomTitle"));
                 if (!change)
                 {
                     IsStartRoom = false;

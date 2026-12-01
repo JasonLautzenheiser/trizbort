@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
              xmlns:vm="using:Trizbort.Avalonia.ViewModels"
              xmlns:controls="using:Trizbort.Avalonia.Controls"
              x:Class="Trizbort.Avalonia.Controls.AutomapPanel"
@@ -36,13 +37,13 @@
         <Grid>
         <DockPanel>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="12,10,12,8">
-                <TextBlock Text="Automap" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{l:T automapPanel.automap}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
                     <Button x:Name="SettingsButton" Content="⚙" Padding="8,3" HorizontalAlignment="Right"
                             Command="{Binding ShowAutomapRunSettingsCommand}"
-                            ToolTip.Tip="Automap Settings: tidying as you go, best guess which room, and more" />
-                    <Button Content="Stop" Padding="12,3" HorizontalAlignment="Right"
-                            Command="{Binding StopAutomapCommand}" ToolTip.Tip="Stop automapping" />
+                            ToolTip.Tip="{l:T automapPanel.automapSettingsTidyingAsYou}" />
+                    <Button Content="{l:T automapPanel.stop}" Padding="12,3" HorizontalAlignment="Right"
+                            Command="{Binding StopAutomapCommand}" ToolTip.Tip="{l:T automapPanel.stopAutomapping}" />
                 </StackPanel>
             </Grid>
 
@@ -56,12 +57,12 @@
                            ToolTip.Tip="{Binding AutomapTranscriptPath}" />
                 <Button Grid.Column="2" x:Name="OpenTranscriptFolderButton" Padding="5,3"
                         HorizontalAlignment="Right" Click="OnOpenTranscriptFolder"
-                        ToolTip.Tip="Open Folder: show the transcript in its folder">
+                        ToolTip.Tip="{l:T automapPanel.openFolderShowTheTranscript}">
                     <PathIcon Data="{StaticResource IconOpen}" Width="14" Height="14" />
                 </Button>
                 <Button Grid.Column="3" x:Name="CopyTranscriptPathButton" Padding="5,3"
                         HorizontalAlignment="Right" Click="OnCopyTranscriptPath"
-                        ToolTip.Tip="Copy Full Path: put the transcript's full path on the clipboard">
+                        ToolTip.Tip="{l:T automapPanel.copyFullPathPutThe}">
                     <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
                 </Button>
             </Grid>
@@ -75,7 +76,7 @@
                     <ProgressBar x:Name="PlayToEndProgressBar" Minimum="0" Maximum="100" Height="8"
                                  Value="{Binding PlayToEndProgress}" />
                     <TextBlock Classes="small"
-                               Text="The map is locked until it's done. Pause stops it before the next move." />
+                               Text="{l:T automapPanel.theMapIsLockedUntil}" />
                 </StackPanel>
             </Border>
 
@@ -84,11 +85,11 @@
                     BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                     IsVisible="{Binding IsAutomapMoveByMove}">
                 <StackPanel Spacing="4">
-                    <Button x:Name="PlayButton" Content="Play to the End ⏭"
+                    <Button x:Name="PlayButton" Content="{l:T automapPanel.playToTheEnd}"
                             Command="{Binding PlayToEndCommand}"
-                            ToolTip.Tip="Play every move left without pausing, then follow the game as it goes on (F5)" />
+                            ToolTip.Tip="{l:T automapPanel.playEveryMoveLeftWithout}" />
                     <TextBlock Classes="small" HorizontalAlignment="Center"
-                               Text="Plays every move left; asks first if there are many." />
+                               Text="{l:T automapPanel.playsEveryMoveLeftAsks}" />
                 </StackPanel>
             </Border>
 
@@ -97,74 +98,74 @@
 
                     <!-- where you are -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="section" Text="WHERE YOU ARE" />
+                        <TextBlock Classes="section" Text="{l:T automapPanel.whereYouAre}" />
                         <Grid ColumnDefinitions="Auto,*">
                             <Ellipse Width="10" Height="10" Margin="0,5,8,0" VerticalAlignment="Top"
                                      Fill="{Binding AutomapStateBrush}"
-                                     ToolTip.Tip="Green: mapping. Amber: not changing the map. Grey: in the dark." />
+                                     ToolTip.Tip="{l:T automapPanel.greenMappingAmberNotChanging}" />
                             <TextBlock Grid.Column="1" x:Name="RoomName" Text="{Binding AutomapRoomName}"
                                        FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
                         </Grid>
                         <StackPanel Spacing="6">
-                            <Button x:Name="CentreButton" Content="Centre on Current Room"
+                            <Button x:Name="CentreButton" Content="{l:T automapPanel.centerOnCurrentRoom}"
                                     Command="{Binding GoToAutomapRoomCommand}"
-                                    ToolTip.Tip="Glide the map to the room automap thinks you're in" />
+                                    ToolTip.Tip="{l:T automapPanel.glideTheMapToThe}" />
                             <!-- the room you're in isn't on the map: only then -->
-                            <Button x:Name="AddRoomButton" Content="Add Current Room"
+                            <Button x:Name="AddRoomButton" Content="{l:T automapPanel.addCurrentRoom}"
                                     IsVisible="{Binding CanAddAutomapRoom}"
                                     Command="{Binding AddAutomapRoomCommand}"
-                                    ToolTip.Tip="Put the room you're in on the map, beside the room you came from, and map on from there" />
+                                    ToolTip.Tip="{l:T automapPanel.putTheRoomYoureIn}" />
                         </StackPanel>
                         <!-- automap guessed which room you came into (there are others with its name): why, and put it right -->
                         <Border x:Name="AssumptionBar" IsVisible="{Binding HasAutomapAssumption}" CornerRadius="4"
                                 Padding="10,8" Background="#33FFB300" BorderBrush="#FFB300" BorderThickness="1">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Automap guessed where you are" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:T automapPanel.automapGuessedWhereYouAre}" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding AutomapAssumption}" TextWrapping="Wrap" />
                                 <WrapPanel Orientation="Horizontal">
-                                    <Button x:Name="NotThisRoomButton" Content="Wrong Room: Choose…" Margin="0,0,6,0"
+                                    <Button x:Name="NotThisRoomButton" Content="{l:T automapPanel.wrongRoomChoose}" Margin="0,0,6,0"
                                             Command="{Binding CorrectAutomapRoomCommand}"
-                                            ToolTip.Tip="You're somewhere else: pick the room you're really in (another with this name, or a new one), and the way you came moves there" />
-                                    <Button x:Name="GuessRightButton" Content="That's Right"
+                                            ToolTip.Tip="{l:T automapPanel.youreSomewhereElsePickThe}" />
+                                    <Button x:Name="GuessRightButton" Content="{l:T automapPanel.thatsRight}"
                                             Command="{Binding AcceptAutomapRoomCommand}"
-                                            ToolTip.Tip="Automap guessed right: put this away" />
+                                            ToolTip.Tip="{l:T automapPanel.automapGuessedRightPutThis}" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
                         <TextBlock Classes="small"
-                                   Text="Wrong room? Right-click the room you're in and choose Automap: I'm Here." />
+                                   Text="{l:T automapPanel.wrongRoomRightClickThe}" />
                     </StackPanel>
 
                     <!-- the transcript: moving through it -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="section" Text="TRANSCRIPT" />
+                        <TextBlock Classes="section" Text="{l:T automapPanel.transcript}" />
                         <!-- paused move by move, and the game has gone on: it's being played now -->
                         <Border x:Name="GoLiveBar" IsVisible="{Binding IsAutomapGameLive}" CornerRadius="4"
                                 Padding="10,8" Background="#332196F3" BorderBrush="#2196F3" BorderThickness="1">
                             <StackPanel Spacing="6">
                                 <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
-                                           Text="You're playing the game, but automap is paused." />
+                                           Text="{l:T automapPanel.yourePlayingTheGameBut}" />
                                 <TextBlock Classes="small" TextWrapping="Wrap"
-                                           Text="Go live to map each move as you play it, or keep stepping with Next Move." />
-                                <Button x:Name="GoLiveButton" Content="Go Live" HorizontalAlignment="Left"
+                                           Text="{l:T automapPanel.goLiveToMapEach}" />
+                                <Button x:Name="GoLiveButton" Content="{l:T automapPanel.goLive}" HorizontalAlignment="Left"
                                         Command="{Binding PlayToEndCommand}"
-                                        ToolTip.Tip="Play the moves waiting, then follow the game as it goes on (F5)" />
+                                        ToolTip.Tip="{l:T automapPanel.playTheMovesWaitingThen}" />
                             </StackPanel>
                         </Border>
                         <TextBlock Classes="note" x:Name="TranscriptNote" Text="{Binding AutomapTranscriptNote}" />
                         <TextBlock Classes="small" x:Name="MoveCount" Text="{Binding AutomapMoveCount}"
-                                   ToolTip.Tip="Moves in the transcript: each command typed at the prompt" />
+                                   ToolTip.Tip="{l:T automapPanel.movesInTheTranscriptEach}" />
                         <Grid ColumnDefinitions="*,6,*">
-                            <Button x:Name="PreviousMoveButton" Content="◀ Previous Move"
+                            <Button x:Name="PreviousMoveButton" Content="{l:T automapPanel.previousMove}"
                                     Command="{Binding GoBackAutomapCommand}"
-                                    ToolTip.Tip="Go back a move in the transcript, leaving the map as it is (F9)" />
-                            <Button Grid.Column="2" x:Name="NextMoveButton" Content="Next Move ▶"
+                                    ToolTip.Tip="{l:T automapPanel.goBackAMoveIn}" />
+                            <Button Grid.Column="2" x:Name="NextMoveButton" Content="{l:T automapPanel.nextMove}"
                                     Command="{Binding PlayNextMoveCommand}"
-                                    ToolTip.Tip="Play the next move, then pause (F10)" />
+                                    ToolTip.Tip="{l:T automapPanel.playTheNextMoveThen}" />
                         </Grid>
-                        <Button x:Name="PauseButton" Content="Pause" IsVisible="{Binding !IsAutomapMoveByMove}"
+                        <Button x:Name="PauseButton" Content="{l:T automapPanel.pause}" IsVisible="{Binding !IsAutomapMoveByMove}"
                                 Command="{Binding PauseAutomapCommand}"
-                                ToolTip.Tip="Pause before the next move, to step through the transcript a move at a time" />
+                                ToolTip.Tip="{l:T automapPanel.pauseBeforeTheNextMove}" />
                         <!-- scaled with the panel: drag the panel's left edge to make it bigger -->
                         <Viewbox x:Name="MonitorBox" Width="240" Stretch="Uniform" HorizontalAlignment="Center"
                                  Margin="0,4,0,0" IsVisible="{Binding IsGameMonitorShown}">
@@ -175,18 +176,18 @@
 
                     <!-- mapping: whether automap changes the map -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="section" Text="MAPPING" />
+                        <TextBlock Classes="section" Text="{l:T automapPanel.mapping}" />
                         <StackPanel Orientation="Horizontal" Spacing="16">
-                            <RadioButton x:Name="MappingRadio" GroupName="AutomapMode" Content="Mapping"
+                            <RadioButton x:Name="MappingRadio" GroupName="AutomapMode" Content="{l:T automapPanel.mapping2}"
                                          IsChecked="{Binding IsAutomapMapping}"
-                                         ToolTip.Tip="Add rooms and joins as you go" />
-                            <RadioButton x:Name="TrackingRadio" GroupName="AutomapMode" Content="Tracking only"
+                                         ToolTip.Tip="{l:T automapPanel.addRoomsAndJoinsAs}" />
+                            <RadioButton x:Name="TrackingRadio" GroupName="AutomapMode" Content="{l:T automapPanel.trackingOnly}"
                                          IsChecked="{Binding IsAutomapSuspended}"
-                                         ToolTip.Tip="Follow where you are without changing the map" />
+                                         ToolTip.Tip="{l:T automapPanel.followWhereYouAreWithout}" />
                         </StackPanel>
                         <TextBlock Classes="note" x:Name="MappingNote" Text="{Binding AutomapMappingNote}" />
                         <TextBlock Classes="small"
-                                   Text="Tracking only lets you step back and forward through the transcript to check automap follows the rooms you expect. Fix the map if not, then switch back to Mapping." />
+                                   Text="{l:T automapPanel.trackingOnlyLetsYouStep}" />
                     </StackPanel>
 
                     <TextBlock Classes="small" Text="{Binding AutomapStatusText}" />
@@ -195,7 +196,7 @@
         </DockPanel>
         <!-- drag to make the panel (and the game screen in it) wider; double-click for the usual width -->
         <Border x:Name="ResizeGrip" Width="6" HorizontalAlignment="Left" Background="Transparent"
-                Cursor="SizeWestEast" ToolTip.Tip="Drag to make the panel wider (double-click: the usual width)" />
+                Cursor="SizeWestEast" ToolTip.Tip="{l:T automapPanel.dragToMakeThePanel}" />
         </Grid>
     </Border>
 </UserControl>

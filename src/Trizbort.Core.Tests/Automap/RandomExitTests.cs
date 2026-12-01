@@ -27,7 +27,7 @@ public class RandomExitTests : IsolatedProjectTests
   {
     public int SameWay { get; private set; }
 
-    public Task<AutomapSameDirectionResult> ChooseSameWayAsync(Room from, string way, Room existing, string newRoomName,
+    public Task<AutomapSameDirectionResult> ChooseSameWayAsync(Room from, UiText way, Room existing, string newRoomName,
       CancellationToken token = default)
     {
       SameWay++;
@@ -38,7 +38,7 @@ public class RandomExitTests : IsolatedProjectTests
       IReadOnlyList<Room> candidates, CancellationToken token = default) =>
       Task.FromResult(RoomDisambiguation.CreateNew());
 
-    public Task<bool> ConfirmAsync(string message, string title, CancellationToken token = default) =>
+    public Task<bool> ConfirmAsync(UiText message, UiText title, CancellationToken token = default) =>
       Task.FromResult(true);
   }
 

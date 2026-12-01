@@ -20,8 +20,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "select.regions",
-      Title = "Select Rooms in _Regions",
-      MenuPath = "Edit/Select Special",
+      MenuPath = "edit/selectSpecial",
       Group = "1-select",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.A, ModifierKeys.Primary | ModifierKeys.Shift) },
@@ -31,8 +30,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "select.startRoom",
-      Title = "Select _Start Room",
-      MenuPath = "Edit/Select Special",
+      MenuPath = "edit/selectSpecial",
       Group = "1-select",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.D0, none), new KeyGesture(InputKey.NumPad0, none) },
@@ -42,7 +40,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "select.nearestToCentre",
-      Title = "Select Room Nearest _Centre",
       Hidden = true,
       CanExecuteFunc = s => s.Project.Elements.OfType<Room>().Any(),
       ExecuteAsyncFunc = s => Run(() => s.SelectRoomNearestViewportCentre())
@@ -52,8 +49,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "edit.properties",
-      Title = "_Properties...",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "3-properties",
       Gestures = new[] { new KeyGesture(InputKey.Enter, ModifierKeys.Alt) },
       ContextTargets = ContextTargets.Room | ContextTargets.Connection | ContextTargets.Label | ContextTargets.Background,
@@ -64,7 +60,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "edit.enter",
-      Title = "Enter",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.Enter, none) },
@@ -74,8 +69,7 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "room.rename",
-      Title = "_Rename",
-      MenuPath = "Edit",
+      MenuPath = "edit",
       Group = "3-properties",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.F2, none) },
@@ -86,17 +80,16 @@ public sealed partial class CommandCatalogue
     });
 
     // Connection labels (031).
-    RegisterLabel(catalogue, "connection.label.up", "_Up", InputKey.U, ConnectionLabel.Up, 54);
-    RegisterLabel(catalogue, "connection.label.down", "_Down", InputKey.D, ConnectionLabel.Down, 55);
-    RegisterLabel(catalogue, "connection.label.in", "_In", InputKey.I, ConnectionLabel.In, 56);
-    RegisterLabel(catalogue, "connection.label.out", "_Out", InputKey.O, ConnectionLabel.Out, 57);
+    RegisterLabel(catalogue, "connection.label.up", InputKey.U, ConnectionLabel.Up, 54);
+    RegisterLabel(catalogue, "connection.label.down", InputKey.D, ConnectionLabel.Down, 55);
+    RegisterLabel(catalogue, "connection.label.in", InputKey.I, ConnectionLabel.In, 56);
+    RegisterLabel(catalogue, "connection.label.out", InputKey.O, ConnectionLabel.Out, 57);
 
     // Join rooms (028).
     catalogue.Register(new EditorCommand
     {
       Id = "room.join",
-      Title = "_Join Rooms",
-      MenuPath = "Edit/Rooms",
+      MenuPath = "edit/rooms",
       Group = "7-join",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.J, none) },
@@ -139,7 +132,6 @@ public sealed partial class CommandCatalogue
       catalogue.Register(new EditorCommand
       {
         Id = "nav.select." + direction.Name,
-        Title = "Select Room " + direction.Name,
         Hidden = true,
         Scope = CommandScope.Canvas,
         Gestures = new[] { new KeyGesture(direction.Keypad, ModifierKeys.None) },
@@ -154,7 +146,6 @@ public sealed partial class CommandCatalogue
       catalogue.Register(new EditorCommand
       {
         Id = "nav.selectConnection." + direction.Name,
-        Title = "Select Connection or Room " + direction.Name,
         Hidden = true,
         Scope = CommandScope.Canvas,
         Gestures = shiftGestures,
@@ -168,7 +159,6 @@ public sealed partial class CommandCatalogue
       catalogue.Register(new EditorCommand
       {
         Id = "nav.addOrConnect." + direction.Name,
-        Title = "Select or Add Room " + direction.Name,
         Hidden = true,
         Scope = CommandScope.Canvas,
         Gestures = addGestures,
@@ -182,7 +172,6 @@ public sealed partial class CommandCatalogue
         catalogue.Register(new EditorCommand
         {
           Id = "room.addUnexplored." + direction.Name,
-          Title = "Add Unexplored Connection " + direction.Name,
           Hidden = true,
           Scope = CommandScope.Canvas,
           Gestures = new[] { new KeyGesture(direction.Keypad, unexplored.Value) },
@@ -238,7 +227,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "selection.nextActive",
-      Title = "Make Next Selected Element Active",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.F3, ModifierKeys.None) },
@@ -248,7 +236,6 @@ public sealed partial class CommandCatalogue
     catalogue.Register(new EditorCommand
     {
       Id = "selection.previousActive",
-      Title = "Make Previous Selected Element Active",
       Hidden = true,
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(InputKey.F3, ModifierKeys.Shift) },
@@ -258,13 +245,12 @@ public sealed partial class CommandCatalogue
   }
 
   private static void RegisterLabel(
-    CommandCatalogue catalogue, string id, string title, InputKey key, ConnectionLabel label, int contextOrder)
+    CommandCatalogue catalogue, string id, InputKey key, ConnectionLabel label, int contextOrder)
   {
     catalogue.Register(new EditorCommand
     {
       Id = id,
-      Title = title,
-      MenuPath = "Edit/Joins/Line Styles",
+      MenuPath = "edit/joins/lineStyles",
       Group = "3-label",
       Scope = CommandScope.Canvas,
       Gestures = new[] { new KeyGesture(key, ModifierKeys.None) },

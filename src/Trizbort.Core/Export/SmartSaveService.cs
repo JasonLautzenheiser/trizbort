@@ -27,13 +27,13 @@ public sealed class SmartSavePlan
   public bool NeedsSave { get; set; }
 
   /// <summary>Why Smart Save cannot run now; null when it can.</summary>
-  public string Reason { get; set; }
+  public UiText Reason { get; set; }
 
   public bool CanRun => Reason == null;
 }
 
 /// <summary>The outcome of one Smart Save file. <see cref="Error" /> is null on success.</summary>
-public sealed record SmartSaveFileResult(SmartSaveKind Kind, string Path, string Error)
+public sealed record SmartSaveFileResult(SmartSaveKind Kind, string Path, UiText Error)
 {
   public bool Succeeded => Error == null;
 }
@@ -41,7 +41,7 @@ public sealed record SmartSaveFileResult(SmartSaveKind Kind, string Path, string
 /// <summary>The outcome of a Smart Save run.</summary>
 public sealed class SmartSaveResult
 {
-  public SmartSaveResult(IReadOnlyList<SmartSaveFileResult> files, string summary)
+  public SmartSaveResult(IReadOnlyList<SmartSaveFileResult> files, UiText summary)
   {
     Files = files;
     Summary = summary;
@@ -50,7 +50,7 @@ public sealed class SmartSaveResult
   public IReadOnlyList<SmartSaveFileResult> Files { get; }
 
   /// <summary>The message to show the user (or print): files written, per-file errors, or the "no files" text.</summary>
-  public string Summary { get; }
+  public UiText Summary { get; }
 
   /// <summary>True when at least one file was written and none failed.</summary>
   public bool Succeeded => Files.Count > 0 && Files.All(f => f.Succeeded);
@@ -62,13 +62,11 @@ public sealed class SmartSaveResult
 /// </summary>
 public static class SmartSaveService
 {
-  public const string NothingEnabledMessage =
-    "Your settings are set to not save anything. Please check your App Settings if this is not what you want.";
+  public static readonly UiText NothingEnabledMessage = new("smartSave.nothingToSave");
 
-  public const string NeedsSaveMessage =
-    "Your project needs to be saved before we can do a SmartSave.  Would you like to save the project now?";
+  public static readonly UiText NeedsSaveMessage = new("smartSave.saveFirst");
 
-  public const string NoFilesMessage = "No files have been saved during the SmartSave.";
+  public static readonly UiText NoFilesMessage = new("smartSave.nothingSaved");
 
   public static string PdfPath(string mapFileName)
   {
@@ -121,12 +119,12 @@ public static class SmartSaveService
   {
     if (kind == SmartSaveKind.Pdf)
     {
-      if (pdf == null) throw new NotSupportedException("PDF export is not supported.");
+      if (pdf == null) throw new UiTextException(new UiText("smartSave.pdfNotSupported"));
       await pdf.WriteAsync(project, path, PdfMetadata.FromProject(project));
     }
     else
     {
-      if (image == null) throw new NotSupportedException("Image export is not supported.");
+      if (image == null) throw new UiTextException(new UiText("smartSave.imageNotSupported"));
       await image.WriteAsync(project, path, format);
     }
   }
@@ -155,18 +153,19 @@ public static class SmartSaveService
   }
 
   /// <summary>The summary text for a set of file results.</summary>
-  public static string Summarise(IReadOnlyList<SmartSaveFileResult> files)
+  public static UiText Summarise(IReadOnlyList<SmartSaveFileResult> files)
   {
-    var lines = new List<string>();
+    UiText summary = null;
     foreach (var file in files)
     {
-      var name = file.Kind == SmartSaveKind.Pdf ? "PDF" : "Image";
-      lines.Add(file.Succeeded
-        ? $"{name} file has been saved to {file.Path}"
-        : $"There was an error saving the {name} file during the SmartSave.  Please make sure the {name} is not already opened.\n{file.Error}");
+      var pdf = file.Kind == SmartSaveKind.Pdf;
+      var line = file.Succeeded
+        ? new UiText(pdf ? "smartSave.pdfSaved" : "smartSave.imageSaved", file.Path)
+        : new UiText(pdf ? "smartSave.pdfFailed" : "smartSave.imageFailed", file.Error);
+      summary = summary == null ? line : new UiText("common.twoLines", summary, line);
     }
 
-    return lines.Count == 0 ? NoFilesMessage : string.Join(Environment.NewLine, lines);
+    return summary ?? NoFilesMessage;
   }
 
   private static async Task<SmartSaveFileResult> TryWriteAsync(
@@ -180,7 +179,7 @@ public static class SmartSaveService
     }
     catch (Exception ex)
     {
-      return new SmartSaveFileResult(kind, path, ex.Message);
+      return new SmartSaveFileResult(kind, path, UiTextException.Of(ex));
     }
   }
 }

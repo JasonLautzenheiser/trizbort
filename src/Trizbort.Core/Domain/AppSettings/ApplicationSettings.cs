@@ -10,6 +10,12 @@ public class ApplicationSettings
 
   public bool ApplyStyleToNewRooms { get; set; }
 
+  /// <summary>
+  ///   The app's language, as "en-GB" (built in) or "en-US" (a downloaded pack), used from the next start (language
+  ///   packs, Lee 29 Nov 2026).
+  /// </summary>
+  public string Language { get; set; } = "en-GB";
+
   /// <summary>How Recast updates itself: tell me, download and ask, or update for me.</summary>
   public UpdateMode Updates { get; set; } = UpdateMode.DownloadAndAsk;
 

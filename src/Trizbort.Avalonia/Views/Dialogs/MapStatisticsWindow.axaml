@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         x:Class="Trizbort.Avalonia.Views.Dialogs.MapStatisticsWindow"
-        Title="Map Statistics"
+        Title="{l:T statsWindow.mapStatistics}"
         Width="850" Height="666"
         MinWidth="400" MinHeight="260"
         WindowStartupLocation="CenterOwner"
@@ -13,9 +14,9 @@
                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                  ScrollViewer.HorizontalScrollBarVisibility="Auto" />
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
-            <Button x:Name="CopyButton" Classes="dialog-button" Content="_Copy" Click="OnCopyClick" />
-            <Button x:Name="SaveButton" Classes="dialog-button" Content="_Save as..." Click="OnSaveClick" />
-            <Button x:Name="CloseButton" Classes="dialog-button" Content="C_lose" IsDefault="True" IsCancel="True"
+            <Button x:Name="CopyButton" Classes="dialog-button" Content="{l:T statsWindow.copy}" Click="OnCopyClick" />
+            <Button x:Name="SaveButton" Classes="dialog-button" Content="{l:T statsWindow.saveAs}" Click="OnSaveClick" />
+            <Button x:Name="CloseButton" Classes="dialog-button" Content="{l:T common.close}" IsDefault="True" IsCancel="True"
                     Click="OnCloseClick" />
         </StackPanel>
     </Grid>

@@ -14,6 +14,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Trizbort.Editor;
 using Trizbort.Editor.Commands;
+using Trizbort.Avalonia.Localisation;
 
 namespace Trizbort.Avalonia.Controls;
 
@@ -83,7 +84,7 @@ internal sealed class CatalogueCommandAdapter : ICommand
 /// </summary>
 public static class CatalogueMenuBuilder
 {
-    private static readonly string[] _rootOrder = { "File", "Edit", "View", "Project", "Help" };
+    private static readonly string[] _rootOrder = { "file", "edit", "view", "project", "help" };
 
     private sealed class Entry
     {
@@ -135,7 +136,7 @@ public static class CatalogueMenuBuilder
         var result = new List<MenuItem>();
         foreach (var root in ordered)
         {
-            var top = new MenuItem { Header = Mnemonic(root) };
+            var top = new MenuItem { Header = Mnemonic(Strings.Get(Strings.MenuKey(root))) };
             foreach (var child in BuildLevel(entries.Where(e => e.Segments[0] == root).ToList(), 1, session, commandFor, refreshers))
             {
                 top.Items.Add(child);
@@ -173,7 +174,9 @@ public static class CatalogueMenuBuilder
             // for a submenu ("Room" under Add) needs the whole title when there's no submenu.
             var inSubmenu = useSubmenus && command.ContextSubmenu != null;
             var item = CreateMenuItem(command, session, commandFor, refreshers, showGesture: false,
-                header: inSubmenu || command.ContextSubmenu == null ? command.ContextTitle : null);
+                header: (inSubmenu || command.ContextSubmenu == null) && command.ContextTitleKey != null
+                    ? Strings.Get(command.ContextTitleKey)
+                    : null);
 
             if (inSubmenu && command.ContextSubmenu is { } name)
             {
@@ -182,7 +185,7 @@ public static class CatalogueMenuBuilder
                     // the submenu goes where its first command would have
                     if (previousGroup != null && group != previousGroup) menu.Items.Add(new Separator());
                     previousGroup = group;
-                    submenu = (new MenuItem { Header = name }, new List<MenuItem>(), null);
+                    submenu = (new MenuItem { Header = Strings.Get("contextMenu." + name) }, new List<MenuItem>(), null);
                     menu.Items.Add(submenu.Item);
                 }
 
@@ -248,7 +251,7 @@ public static class CatalogueMenuBuilder
             previousGroup = group;
 
             var adapter = new CatalogueCommandAdapter(command, session, commandFor?.Invoke(command));
-            var title = StripMnemonic(command.TitleFor(session));
+            var title = StripMnemonic(Strings.TitleOf(command, session));
             var tip = title;
             if (command.Gestures.Count > 0)
             {
@@ -335,7 +338,8 @@ public static class CatalogueMenuBuilder
                 .ThenBy(e => e.Index)
                 .First();
 
-            var submenu = new MenuItem { Header = Mnemonic(name) };
+            var path = string.Join("/", children[0].Segments.Take(level + 1));
+            var submenu = new MenuItem { Header = Mnemonic(Strings.Get(Strings.MenuKey(path))) };
             foreach (var child in BuildLevel(children, level + 1, session, commandFor, refreshers))
             {
                 submenu.Items.Add(child);
@@ -370,7 +374,7 @@ public static class CatalogueMenuBuilder
         var macOS = AvaloniaKeyMapper.IsMacOS;
         var adapter = new CatalogueCommandAdapter(command, session, commandFor?.Invoke(command));
         // the command's id, so the Mac menu bar can find About, Settings and Quit, and text boxes' copy and paste
-        var item = new MenuItem { Header = header ?? command.TitleFor(session), Tag = command.Id };
+        var item = new MenuItem { Header = header ?? Strings.TitleOf(command, session), Tag = command.Id };
         var dynamic = command.DynamicChildren != null;
         if (!dynamic) item.Command = adapter;
 
@@ -397,7 +401,7 @@ public static class CatalogueMenuBuilder
             // Items in a closed submenu are not attached yet, so do not rely on the command to set this.
             item.IsEnabled = adapter.CanExecute(null);
             if (command.IsCheckedFunc != null) item.IsChecked = command.IsChecked(session) == true;
-            if (command.DynamicTitle != null) item.Header = command.TitleFor(session);
+            if (command.DynamicTitle != null) item.Header = Strings.TitleOf(command, session);
             if (dynamic) PopulateDynamic(item, command, session);
         });
         return item;
@@ -416,8 +420,8 @@ public static class CatalogueMenuBuilder
             var executeAsync = child.ExecuteAsync;
             var item = new MenuItem
             {
-                // Dynamic titles are data, not mnemonics.
-                Header = child.Title.Replace("_", "__"),
+                // a region's name is the user's: its underscores aren't access keys
+                Header = Strings.Format(child.Text, menu: true),
                 ToggleType = child.IsCheckable ? MenuItemToggleType.CheckBox : MenuItemToggleType.None,
                 IsChecked = child.IsCheckable && child.IsChecked,
                 IsEnabled = child.IsEnabled

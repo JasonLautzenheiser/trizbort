@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         x:Class="Trizbort.Avalonia.Views.Dialogs.WhatMovedItDialog"
         x:DataType="vm:WhatMovedItViewModel"
-        Title="What Moved It?"
+        Title="{l:T whatMovedIt.whatMovedIt}"
         Width="620" Height="360"
         MinWidth="480" MinHeight="280"
         ShowInTaskbar="False"
@@ -26,15 +27,15 @@
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="ExplanationText" Text="{Binding Explanation}" TextWrapping="Wrap" />
                     <TextBox x:Name="OtherBox" IsVisible="{Binding AsksOther}" Text="{Binding OtherText}"
-                             Watermark="e.g. push button" />
+                             Watermark="{l:T whatMovedIt.eGPushButton}" />
                 </StackPanel>
             </ScrollViewer>
         </Grid>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Command="{Binding OkCommand}" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Command="{Binding CancelCommand}"
-                    ToolTip.Tip="Don't say: the join is labelled '?', and automap asks again next time" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Command="{Binding OkCommand}" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Command="{Binding CancelCommand}"
+                    ToolTip.Tip="{l:T whatMovedIt.dontSayTheJoinIs}" />
         </StackPanel>
     </Grid>
 </Window>

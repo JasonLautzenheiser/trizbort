@@ -587,19 +587,17 @@ public class Connection : Element
     return Door == null ? Color.Yellow : Color.GreenYellow;
   }
 
-  public override string GetToolTipFooter()
+  public override UiText GetToolTipFooter()
   {
-    return IsDrawnSplit
-      ? $"Split join between {GetSourceRoom()?.Name} and {GetTargetRoom()?.Name}: Ctrl-click a stub to go to the room at its other end."
-      : string.Empty;
+    return IsDrawnSplit ? new UiText("tooltip.splitJoin", GetSourceRoom()?.Name, GetTargetRoom()?.Name) : null;
   }
 
-  public override string GetToolTipHeader()
+  public override UiText GetToolTipHeader()
   {
-    return $"{Name}{(Door != null ? " (Door)" : string.Empty)}";
+    return Door != null ? new UiText("tooltip.joinDoor", Name) : UiText.Plain(Name);
   }
 
-  public override string GetToolTipText()
+  public override UiText GetToolTipText()
   {
     var desc = string.Empty;
     if (ApplicationSettingsController.AppSettings.ShowDescriptionsInTooltips)
@@ -614,7 +612,7 @@ public class Connection : Element
       }
     }
 
-    return desc;
+    return UiText.Plain(desc);
   }
 
   public override bool HasTooltip()

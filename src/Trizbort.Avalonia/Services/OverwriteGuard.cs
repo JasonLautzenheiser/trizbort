@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Avalonia.Controls;
 
 namespace Trizbort.Avalonia.Services;
@@ -21,7 +22,7 @@ internal static class OverwriteGuard
 
         return await dialogService.ShowConfirmationAsync(
             owner,
-            "Confirm Overwrite",
-            $"'{Path.GetFileName(path)}' already exists. Replace it?");
+            Strings.Get("overwrite.confirmOverwrite", "Confirm Overwrite"),
+            Strings.Text("overwrite.alreadyExistsReplaceIt", "'{0}' already exists. Replace it?", Path.GetFileName(path)));
     }
 }

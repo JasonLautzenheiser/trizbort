@@ -219,7 +219,7 @@ public class ConnectionGestureTests : CanvasGestureTestBase
 
     DrawConnection(a, new Vector(300, 200));
 
-    Session.Undo.UndoTitle.ShouldBe("Add connection");
+    Session.Undo.UndoTitle.InWords().ShouldBe("Add connection");
     Session.PerformUndo();
     Session.Project.Elements.OfType<Connection>().ShouldBeEmpty();
     Session.Undo.CanUndo.ShouldBeFalse();

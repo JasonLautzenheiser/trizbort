@@ -1,11 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:sys="using:System"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         x:Class="Trizbort.Avalonia.Views.Dialogs.BackgroundPropertiesDialog"
         x:DataType="vm:BackgroundPropertiesViewModel"
-        Title="Background Properties"
+        Title="{l:T backgroundProperties.backgroundProperties}"
         Width="460" Height="440"
         MinWidth="400" MinHeight="400"
         WindowStartupLocation="CenterOwner"
@@ -21,21 +22,21 @@
                         <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Label Grid.Column="0" Classes="field-label" Content="Colou_r:" Target="{Binding #FillColorButton}" />
+                    <Label Grid.Column="0" Classes="field-label" Content="{l:T backgroundProperties.colour}" Target="{Binding #FillColorButton}" />
                     <controls:ColorPickerButton Grid.Column="2" x:Name="FillColorButton"
                                                 SelectedColor="{Binding FillColor}" HorizontalAlignment="Left" />
                 </Grid>
 
-                <HeaderedContentControl Classes="group" Header="Border">
+                <HeaderedContentControl Classes="group" Header="{l:T backgroundProperties.border}">
                     <StackPanel Spacing="8">
-                        <CheckBox x:Name="BorderCheck" Content="_Enabled" IsChecked="{Binding HasBorder}" />
+                        <CheckBox x:Name="BorderCheck" Content="{l:T backgroundProperties.enabled}" IsChecked="{Binding HasBorder}" />
                         <Grid RowDefinitions="Auto,Auto" RowSpacing="8" Margin="16,0,0,0" IsEnabled="{Binding HasBorder}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Line st_yle:" Target="{Binding #BorderStyleCombo}" />
+                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T backgroundProperties.lineStyle}" Target="{Binding #BorderStyleCombo}" />
                             <ComboBox Grid.Row="0" Grid.Column="2" x:Name="BorderStyleCombo" ItemsSource="{Binding AvailableBorderStyles}"
                                       SelectedItem="{Binding BorderStyle}" HorizontalAlignment="Stretch">
                                 <ComboBox.ItemTemplate>
@@ -43,7 +44,7 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
-                            <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Co_lour:" Target="{Binding #BorderColorButton}" />
+                            <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T backgroundProperties.colour2}" Target="{Binding #BorderColorButton}" />
                             <controls:ColorPickerButton Grid.Row="1" Grid.Column="2" x:Name="BorderColorButton"
                                                         SelectedColor="{Binding BorderColor}" HorizontalAlignment="Left" />
                         </Grid>
@@ -56,7 +57,7 @@
                         <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Shape:" Target="{Binding #ShapeCombo}" />
+                    <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="{l:T backgroundProperties.shape}" Target="{Binding #ShapeCombo}" />
                     <ComboBox Grid.Row="0" Grid.Column="2" x:Name="ShapeCombo" ItemsSource="{Binding AvailableShapes}"
                               SelectedItem="{Binding Shape}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
@@ -64,7 +65,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
 
-                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="Li_nes:" Target="{Binding #LinesCombo}" />
+                    <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="{l:T backgroundProperties.lines}" Target="{Binding #LinesCombo}" />
                     <ComboBox Grid.Row="1" Grid.Column="2" x:Name="LinesCombo" ItemsSource="{Binding AvailableHandDrawnStyles}"
                               SelectedItem="{Binding HandDrawnStyle}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
@@ -74,13 +75,13 @@
                 </Grid>
 
                 <TextBlock Classes="hint" TextWrapping="Wrap"
-                           Text="Inside a background is map like any other: click or box the rooms on it. Pick the background up by its edge, or Alt+click inside it." />
+                           Text="{l:T backgroundProperties.insideABackgroundIsMap}" />
             </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="dialog-button" x:Name="OkButton" Content="_OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="_Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" x:Name="OkButton" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

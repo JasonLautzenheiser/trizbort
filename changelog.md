@@ -29,6 +29,11 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
   rooms (a corner, a band along an edge, a pattern or a badge). The properties and their marks belong to the map:
   add and change them on Map Settings' Room properties page. A theme leaves them alone, but says how prominent marks
   are: Map Theme makes them all bolder or fainter.
+- **Languages.** Choose the language Recast is in under **Application Settings > General > Language**. English (UK)
+  is built in; other languages are downloaded when you choose them (so Recast doesn't carry every language) and used
+  from the next start. English (US) is the first. Nearly all of Recast's text can be translated: the menus, messages,
+  windows, panels and tooltips. Translators: everything to translate is in `lang/`, with a sheet saying what each
+  piece of text is and where it's shown.
 
 ### Changed
 
@@ -44,6 +49,8 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
   map has some. The checkbox for this has gone.
 - **Infer Default Room Style has gone**: it now happens as a map opens. Styling most rooms share becomes the map's
   default, so the map looks the same and themes and Map Settings changes reach those rooms.
+- Wording: **Center on Current Room**, **Select Room Nearest Center** and the label alignment **Center** (the middle,
+  as in English everywhere), and **Glow around the room** in Application Settings.
 - **Automap:** each way that leads straight back into the room you're in gets a loop of its own on its own side. Going
   west and then south in a maze room used to give one loop on the left labelled "w / s".
 

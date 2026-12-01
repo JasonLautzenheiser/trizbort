@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         x:Class="Trizbort.Avalonia.Views.Dialogs.ImageExportOptionsDialog"
-        Title="Export Image"
+        Title="{l:T exportImage.exportImage}"
         Width="420" SizeToContent="Height"
         MinWidth="357"
         WindowStartupLocation="CenterOwner"
@@ -9,31 +10,31 @@
 
     <!-- sized to what it holds: at a fixed height, a Mac's taller text pushed OK and Cancel off the bottom (the Mac test, 28 Nov 2026) -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12" Margin="16">
-        <HeaderedContentControl Grid.Row="0" Classes="group" Header="Scale">
+        <HeaderedContentControl Grid.Row="0" Classes="group" Header="{l:T exportImage.scale}">
             <StackPanel Spacing="8">
-                <RadioButton x:Name="ActualSizeRadio" GroupName="Scale" Content="_Actual size (100%)" />
-                <RadioButton x:Name="CurrentZoomRadio" GroupName="Scale" Content="Whole map at current _zoom" ToolTip.Tip="Scales the whole map by the current zoom factor. It does not export only what is visible on screen." />
+                <RadioButton x:Name="ActualSizeRadio" GroupName="Scale" Content="{l:T exportImage.actualSize100}" />
+                <RadioButton x:Name="CurrentZoomRadio" GroupName="Scale" Content="{l:T exportImage.wholeMapAtCurrentZoom}" ToolTip.Tip="{l:T exportImage.scalesTheWholeMapBy}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <RadioButton x:Name="CustomRadio" GroupName="Scale" Content="C_ustom:" VerticalAlignment="Center" />
+                    <RadioButton x:Name="CustomRadio" GroupName="Scale" Content="{l:T exportImage.custom}" VerticalAlignment="Center" />
                     <NumericUpDown x:Name="CustomPercent" Minimum="1" Maximum="800" Increment="10" FormatString="0"
                                    Value="100" Width="120" IsEnabled="{Binding #CustomRadio.IsChecked}"
-                                   AutomationProperties.Name="Custom scale percent" />
+                                   AutomationProperties.Name="{l:T exportImage.customScalePercent}" />
                     <TextBlock Text="%" VerticalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
         </HeaderedContentControl>
 
-        <HeaderedContentControl Grid.Row="1" Classes="group" Header="Content">
+        <HeaderedContentControl Grid.Row="1" Classes="group" Header="{l:T exportImage.content}">
             <StackPanel Spacing="4">
-                <CheckBox x:Name="SelectionOnlyCheck" Content="_Selection only"
-                          ToolTip.Tip="Export only the selected rooms, labels and connections." />
-                <TextBlock x:Name="NoSelectionHint" Classes="hint" Text="Nothing is selected." />
+                <CheckBox x:Name="SelectionOnlyCheck" Content="{l:T exportImage.selectionOnly}"
+                          ToolTip.Tip="{l:T exportImage.exportOnlyTheSelectedRooms}" />
+                <TextBlock x:Name="NoSelectionHint" Classes="hint" Text="{l:T exportImage.nothingIsSelected}" />
             </StackPanel>
         </HeaderedContentControl>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="dialog-button" Content="_OK" IsDefault="True" Click="OnOkClick" />
-            <Button Classes="dialog-button" Content="_Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Click="OnOkClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

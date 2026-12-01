@@ -120,10 +120,10 @@ public class ResetViewAndMiniMapTests
     _project.Elements.Add(new Room(_project));
 
     await Run("edit.selectAll");
-    _session.StatusMessage.ShouldBe("Selected all 2 elements");
+    _session.StatusMessage.InWords().ShouldBe("Selected all 2 elements");
 
     await Run("edit.delete");
-    _session.StatusMessage.ShouldBe("Deleted 2 element(s)");
+    _session.StatusMessage.InWords().ShouldBe("Deleted 2 element(s)");
   }
 
   [Test]

@@ -87,7 +87,7 @@ public sealed class UpdateCoordinator
   public int Progress { get; private set; }
 
   /// <summary>Why it failed, in a few words.</summary>
-  public string Error { get; private set; }
+  public UiText Error { get; private set; }
 
   /// <summary>True once the user has put the bar away (Not Now, Later); it comes back with something new.</summary>
   public bool Dismissed { get; private set; }
@@ -148,7 +148,7 @@ public sealed class UpdateCoordinator
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
       if (check != _checks) return;
-      if (asked) Fail("Couldn't check for updates: " + ex.Message);
+      if (asked) Fail(new UiText("updates.couldntCheck", ex.Message));
       else if (waiting == null && State == UpdateState.Checking) Set(UpdateState.None);
       return;
     }
@@ -197,7 +197,7 @@ public sealed class UpdateCoordinator
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
-      Fail("Couldn't download Recast " + update.Version + ": " + ex.Message);
+      Fail(new UiText("updates.couldntDownload", update.Version, ex.Message));
       return;
     }
 
@@ -228,7 +228,7 @@ public sealed class UpdateCoordinator
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
     {
-      Fail("Couldn't look for the last full release: " + ex.Message);
+      Fail(new UiText("updates.couldntFindRelease", ex.Message));
       return false;
     }
 
@@ -272,7 +272,7 @@ public sealed class UpdateCoordinator
   private static bool SameVersion(AppUpdate a, AppUpdate b) =>
     string.Equals(a.Version, b.Version, StringComparison.OrdinalIgnoreCase);
 
-  private void Fail(string error)
+  private void Fail(UiText error)
   {
     Error = error;
     Set(UpdateState.Failed);

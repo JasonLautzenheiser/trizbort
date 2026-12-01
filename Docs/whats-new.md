@@ -14,6 +14,9 @@ The highlights of each release, newest first. Every change is listed in the [cha
 - **Map Theme** shows each theme as a picture, highlights the one your map uses, and keeps the themes you import or
   export in a **My themes** list for every map. See [Themes](settings.md#themes).
 - Styling most rooms share becomes the map's default as a map opens, so themes reach rooms that were styled one by one.
+- **Languages.** Choose the language Recast is in, in [App settings](settings.md#languages). English (UK) is built
+  in; English (US) is the first to download, and more can follow: each is a small download, so Recast doesn't carry
+  them all.
 
 ## 0.16 (26 November 2026)
 

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using Trizbort.Avalonia.Services;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -81,57 +82,57 @@ public sealed partial class UpdateBarViewModel : ObservableObject
         var automatic = _updates.Mode == UpdateMode.Automatic;
         ShowDownload = ShowRestart = ShowWhatsNew = ShowReleases = ShowTryAgain = ShowProgress = false;
         DismissText = "OK";
-        RestartText = "Restart to Update";
+        RestartText = Strings.Get("updateBar.restartToUpdate", "Restart to Update");
         Progress = _updates.Progress;
 
         switch (_updates.State)
         {
             case UpdateState.Checking:
-                Message = "Looking for a new version of Recast...";
+                Message = Strings.Get("updateBar.lookingForANewVersion", "Looking for a new version of Recast...");
                 break;
             case UpdateState.Available:
-                Message = $"Recast {version} is out.";
+                Message = Strings.Text("updateBar.recastIsOut", "Recast {0} is out.", version);
                 ShowDownload = ShowWhatsNew = true;
-                DismissText = "Not Now";
+                DismissText = Strings.Get("updateBar.notNow", "Not Now");
                 break;
             case UpdateState.Downloading:
-                Message = $"Downloading Recast {version}...";
+                Message = Strings.Text("updateBar.downloadingRecast", "Downloading Recast {0}...", version);
                 ShowProgress = true;
-                DismissText = "Hide";
+                DismissText = Strings.Get("updateBar.hide", "Hide");
                 break;
             case UpdateState.Ready when _updates.Update?.GoesBack == true:
                 // going back from a test version, after turning off Get test versions
-                Message = $"Recast {version}, the last full release, is ready to go back to."
-                          + (automatic ? " It will be installed when you close Recast." : string.Empty);
+                Message = Strings.Text("updateBar.recastTheLastFullRelease", "Recast {0}, the last full release, is ready to go back to.", version)
+                          + (automatic ? Strings.Get("updateBar.itWillBeInstalledWhen", " It will be installed when you close Recast.") : string.Empty);
                 ShowRestart = true;
-                RestartText = "Restart to Go Back";
-                DismissText = "Later";
+                RestartText = Strings.Get("updateBar.restartToGoBack", "Restart to Go Back");
+                DismissText = Strings.Get("updateBar.later", "Later");
                 break;
             case UpdateState.Ready when automatic:
-                Message = $"Recast {version} is ready. It will be installed when you close Recast.";
+                Message = Strings.Text("updateBar.recastIsReadyItWill", "Recast {0} is ready. It will be installed when you close Recast.", version);
                 ShowRestart = ShowWhatsNew = true;
-                RestartText = "Restart Now";
+                RestartText = Strings.Get("updateBar.restartNow", "Restart Now");
                 break;
             case UpdateState.Ready:
-                Message = $"Recast {version} is ready to install.";
+                Message = Strings.Text("updateBar.recastIsReadyToInstall", "Recast {0} is ready to install.", version);
                 ShowRestart = ShowWhatsNew = true;
-                DismissText = "Later";
+                DismissText = Strings.Get("updateBar.later", "Later");
                 break;
             case UpdateState.UpToDate:
                 Message = string.IsNullOrEmpty(_updates.CurrentVersion)
-                    ? "You have the newest version of Recast."
-                    : $"You have the newest version of Recast ({_updates.CurrentVersion}).";
+                    ? Strings.Get("updateBar.youHaveTheNewestVersion", "You have the newest version of Recast.")
+                    : Strings.Text("updateBar.youHaveTheNewestVersion2", "You have the newest version of Recast ({0}).", _updates.CurrentVersion);
                 break;
             case UpdateState.NotInstalled:
-                Message = $"This copy of Recast wasn't installed, so it can't update itself. To get updates, {UpdateDownload.HowToInstall()}.";
+                Message = Strings.Text("updateBar.thisCopyOfRecastWasnt", "This copy of Recast wasn't installed, so it can't update itself. To get updates, {0}.", UpdateDownload.HowToInstall());
                 ShowReleases = true;
                 break;
             case UpdateState.Failed:
-                Message = _updates.Error ?? "Couldn't check for updates.";
+                Message = _updates.Error ?? Strings.Get("updateBar.couldntCheckForUpdates", "Couldn't check for updates.");
                 ShowTryAgain = true;
                 break;
             case UpdateState.Updated:
-                Message = $"Recast has been updated to {version}.";
+                Message = Strings.Text("updateBar.recastHasBeenUpdatedTo", "Recast has been updated to {0}.", version);
                 ShowWhatsNew = true;
                 break;
             default:

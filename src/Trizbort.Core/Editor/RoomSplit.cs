@@ -29,22 +29,21 @@ public static class RoomSplit
   ///   How a join reads from <paramref name="room" />'s side: its ways out to the room at the other end, and back
   ///   ("east to Pit (west back)", "xyzzy to Building").
   /// </summary>
-  public static string Describe(Connection join, Room room)
+  public static UiText Describe(Connection join, Room room)
   {
     var source = join.GetSourceRoom();
     var target = join.GetTargetRoom();
     var atStart = source == room;
     var other = atStart ? target : source;
     var ways = JoinWays.Of(join);
-    string Words(bool fromStart) => string.Join(" / ", ways.Where(way => way.AtStart == fromStart)
-      .Select(way => way.IsDirection ? DirectionWords.Word(way.Direction) : way.Text)
-      .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.OrdinalIgnoreCase));
+    UiText Words(bool fromStart) => WaysText(ways, fromStart);
     var outward = Words(atStart);
     var back = Words(!atStart);
-    var name = source == target ? room.Name + " itself" : other?.Name ?? "nowhere";
-    var text = string.IsNullOrEmpty(outward) ? "to " + name : outward + " to " + name;
-    if (string.IsNullOrEmpty(outward) && !string.IsNullOrEmpty(back)) text = "from " + name;
-    if (!string.IsNullOrEmpty(back)) text += $" ({back} back)";
+    var name = source == target ? new UiText("split.itself", room.Name)
+      : other == null ? new UiText("split.nowhere") : UiText.Plain(other.Name);
+    var text = outward == null ? new UiText("split.to", name) : new UiText("split.wayTo", outward, name);
+    if (outward == null && back != null) text = new UiText("split.from", name);
+    if (back != null) text = new UiText("split.withBack", text, back);
     return text;
   }
 
@@ -73,21 +72,19 @@ public static class RoomSplit
   ///   How a join reads in Split Room, from <paramref name="room" />: "east to Pit", "east, back here" (a loop),
   ///   "in from Hall (its south)" (one way into the room), "north to Pit, one way".
   /// </summary>
-  public static string Exit(Connection join, Room room)
+  public static UiText Exit(Connection join, Room room)
   {
     var source = join.GetSourceRoom();
     var target = join.GetTargetRoom();
     var atStart = source == room;
     var other = atStart ? target : source;
     var ways = JoinWays.Of(join);
-    string Words(bool fromStart) => string.Join(" / ", ways.Where(way => way.AtStart == fromStart)
-      .Select(way => way.IsDirection ? DirectionWords.Word(way.Direction) : way.Text)
-      .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.OrdinalIgnoreCase));
-    var otherName = other?.Name ?? "nowhere";
+    UiText Words(bool fromStart) => WaysText(ways, fromStart);
+    var otherName = other == null ? new UiText("split.nowhere") : UiText.Plain(other.Name);
     if (IsLoop(join, room))
     {
       var round = Words(true);
-      return (string.IsNullOrEmpty(round) ? "a way" : round) + ", back here";
+      return round == null ? new UiText("split.aWayBackHere") : new UiText("split.wayBackHere", round);
     }
 
     var oneWay = join.Flow == ConnectionFlow.OneWay;
@@ -95,14 +92,14 @@ public static class RoomSplit
     if (oneWay && !atStart)
     {
       var theirs = Words(true);
-      return "in from " + otherName + (string.IsNullOrEmpty(theirs) ? string.Empty : $" (its {theirs})");
+      return theirs == null ? new UiText("split.inFrom", otherName) : new UiText("split.inFromIts", otherName, theirs);
     }
 
     var outward = Words(atStart);
-    var text = (string.IsNullOrEmpty(outward) ? "to " : outward + " to ") + otherName;
-    if (oneWay) return text + ", one way";
+    var text = outward == null ? new UiText("split.to", otherName) : new UiText("split.wayTo", outward, otherName);
+    if (oneWay) return new UiText("split.oneWay", text);
     var back = Words(!atStart);
-    return string.IsNullOrEmpty(back) ? text : $"{text} ({back} back)";
+    return back == null ? text : new UiText("split.withBack", text, back);
   }
 
   /// <summary>
@@ -119,30 +116,33 @@ public static class RoomSplit
       var atStart = join.GetSourceRoom() == room;
       var other = atStart ? join.GetTargetRoom() : join.GetSourceRoom();
       var ways = JoinWays.Of(join);
-      string Words(bool fromStart) => string.Join(" / ", ways.Where(way => way.AtStart == fromStart)
+      UiText Words(bool fromStart) => WaysText(ways, fromStart);
+      // as the map labels them, for the diagram
+      string Labels(bool fromStart) => string.Join(" / ", ways.Where(way => way.AtStart == fromStart)
         .Select(way => way.IsDirection ? DirectionWords.Word(way.Direction) : way.Text)
         .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.OrdinalIgnoreCase));
       if (IsLoop(join, room))
       {
         var round = Words(true);
-        exits.Add(new SplitExit(join, true, side, (string.IsNullOrEmpty(round) ? "a way" : round) + " → back here", true)
-          { Way = round, Other = "back here", Loop = true });
+        exits.Add(new SplitExit(join, true, side,
+            round == null ? new UiText("split.aWayArrowBackHere") : new UiText("split.arrowBackHere", round), true)
+          { Way = Labels(true), Other = new UiText("split.backHere"), Loop = true });
         continue;
       }
 
       var there = Called(room.Project, other);
       var outward = Words(atStart);
       var inward = Words(!atStart);
-      var outText = (string.IsNullOrEmpty(outward) ? "→ " : outward + " → ") + there;
-      var inText = "from " + there + (string.IsNullOrEmpty(inward) ? string.Empty : ", going " + inward);
+      var outText = outward == null ? new UiText("split.arrowToOnly", there) : new UiText("split.arrowTo", outward, there);
+      var inText = inward == null ? new UiText("split.fromOnly", there) : new UiText("split.fromGoing", there, inward);
       if (join.Flow == ConnectionFlow.OneWay)
         exits.Add(atStart
-          ? new SplitExit(join, false, side, outText, true) { Way = outward, Other = there }
-          : new SplitExit(join, true, side, inText, true) { Way = inward, Other = there });
+          ? new SplitExit(join, false, side, outText, true) { Way = Labels(atStart), Other = there }
+          : new SplitExit(join, true, side, inText, true) { Way = Labels(!atStart), Other = there });
       else
       {
-        exits.Add(new SplitExit(join, false, side, outText, false) { Way = outward, Other = there });
-        exits.Add(new SplitExit(join, true, side, inText, false) { Way = inward, Other = there });
+        exits.Add(new SplitExit(join, false, side, outText, false) { Way = Labels(atStart), Other = there });
+        exits.Add(new SplitExit(join, true, side, inText, false) { Way = Labels(!atStart), Other = there });
       }
     }
 
@@ -161,14 +161,32 @@ public static class RoomSplit
     return halves.FirstOrDefault(exit => exit.Inward) ?? halves.First();
   }
 
-  /// <summary>A room's name, with its objects when other rooms share the name ("Maze (rod)").</summary>
-  public static string Called(Project project, Room room)
+  /// <summary>
+  ///   The ways of a join from one end, for a sentence: directions in words ("east"), commands as the game has them
+  ///   ("xyzzy"), more than one "east / up"; null when there are none.
+  /// </summary>
+  private static UiText WaysText(IEnumerable<JoinWay> ways, bool fromStart)
   {
-    if (room == null) return "nowhere";
+    UiText said = null;
+    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var way in ways.Where(way => way.AtStart == fromStart))
+    {
+      var label = way.IsDirection ? DirectionWords.Word(way.Direction) : way.Text;
+      if (string.IsNullOrWhiteSpace(label) || !seen.Add(label)) continue;
+      var text = way.IsDirection ? new UiText("direction." + DirectionWords.Word(way.Direction)) : UiText.Plain(way.Text);
+      said = said == null ? text : new UiText("common.or", said, text);
+    }
+    return said;
+  }
+
+  /// <summary>A room's name, with its objects when other rooms share the name ("Maze (rod)").</summary>
+  public static UiText Called(Project project, Room room)
+  {
+    if (room == null) return new UiText("split.nowhere");
     var shared = project != null && project.Elements.OfType<Room>().Count(other => other.Name == room.Name) > 1;
     var objects = (room.Objects ?? string.Empty).Replace("\r", string.Empty).Split('\n')
       .Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
-    return shared && objects.Count > 0 ? $"{room.Name} ({string.Join(", ", objects)})" : room.Name;
+    return shared && objects.Count > 0 ? new UiText("room.withObjects", room.Name, string.Join(", ", objects)) : UiText.Plain(room.Name);
   }
 
   /// <summary>
@@ -304,13 +322,13 @@ public sealed record RoomSplitChoice(IReadOnlyList<Connection> Moving, RoomSplit
 ///   false) and the way back in (true), which can go to different rooms: west from the gold room to the rod room, but
 ///   east from the rod room into another maze room. A one-way join, or a loop, is one.
 /// </summary>
-public sealed record SplitExit(Connection Join, bool Inward, CompassPoint Side, string Text, bool Whole)
+public sealed record SplitExit(Connection Join, bool Inward, CompassPoint Side, UiText Text, bool Whole)
 {
   /// <summary>The way it goes, as the map labels it: out of the room ("west"), or, a way in, out of the other ("east").</summary>
   public string Way { get; init; } = string.Empty;
 
   /// <summary>The room at the other end ("Maze (rod)"), or "back here" for a loop.</summary>
-  public string Other { get; init; } = string.Empty;
+  public UiText Other { get; init; } = UiText.Plain(string.Empty);
 
   /// <summary>It leaves the room and comes back into it.</summary>
   public bool Loop { get; init; }

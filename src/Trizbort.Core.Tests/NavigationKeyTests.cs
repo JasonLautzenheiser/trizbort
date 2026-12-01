@@ -626,8 +626,8 @@ public class NavigationKeyTests
   public void ASplitJoinsLabelOffset_IsSavedAndLoaded()
   {
     var join = SplitJoinWithLabels(out _, out _);
-    using (_session.BeginTransaction("Move label")) join.SetSplitLabelOffset(false, new Vector(12.5f, -8));
-    using (_session.BeginTransaction("Something else")) AddRoomAt(-500, -500, "Elsewhere");
+    using (_session.BeginTransaction(UiText.Plain("Move label"))) join.SetSplitLabelOffset(false, new Vector(12.5f, -8));
+    using (_session.BeginTransaction(UiText.Plain("Something else"))) AddRoomAt(-500, -500, "Elsewhere");
 
     _session.Undo.Undo(_session);
 

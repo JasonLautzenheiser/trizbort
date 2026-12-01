@@ -97,7 +97,7 @@ public class SmartSaveServiceTests
 
     plan.CanRun.ShouldBeFalse();
     plan.NeedsSave.ShouldBeFalse();
-    plan.Reason.ShouldStartWith("Your settings are set to not save anything.");
+    plan.Reason.InWords().ShouldStartWith("Your settings are set to not save anything.");
   }
 
   [Test]
@@ -109,7 +109,7 @@ public class SmartSaveServiceTests
 
     plan.CanRun.ShouldBeFalse();
     plan.NeedsSave.ShouldBeTrue();
-    plan.Reason.ShouldBe(SmartSaveService.NeedsSaveMessage);
+    plan.Reason.InWords().ShouldBe(SmartSaveService.NeedsSaveMessage);
     plan.PdfPath.ShouldBeNull();
   }
 
@@ -136,8 +136,8 @@ public class SmartSaveServiceTests
     writers.Written.Count.ShouldBe(2);
     writers.LastFormat.ShouldBe(ImageFormat.Jpeg);
     writers.PdfTitle.ShouldBe("The Castle");
-    result.Summary.ShouldContain("PDF file has been saved to " + plan.PdfPath);
-    result.Summary.ShouldContain("Image file has been saved to " + plan.ImagePath);
+    result.Summary.InWords().ShouldContain("PDF file has been saved to " + plan.PdfPath);
+    result.Summary.InWords().ShouldContain("Image file has been saved to " + plan.ImagePath);
   }
 
   [Test]
@@ -150,12 +150,12 @@ public class SmartSaveServiceTests
 
     result.Succeeded.ShouldBeFalse();
     result.Files.Count.ShouldBe(2);
-    result.Files[0].Error.ShouldBe("pdf locked");
+    result.Files[0].Error.InWords().ShouldBe("pdf locked");
     result.Files[1].Succeeded.ShouldBeTrue();
     writers.Written.ShouldBe(new[] { plan.ImagePath });
-    result.Summary.ShouldContain("There was an error saving the PDF file");
-    result.Summary.ShouldContain("pdf locked");
-    result.Summary.ShouldContain("Image file has been saved to");
+    result.Summary.InWords().ShouldContain("There was an error saving the PDF file");
+    result.Summary.InWords().ShouldContain("pdf locked");
+    result.Summary.InWords().ShouldContain("Image file has been saved to");
   }
 
   [Test]
@@ -167,7 +167,7 @@ public class SmartSaveServiceTests
     var result = await SmartSaveService.RunAsync(_project, plan, writers, null);
 
     result.Files[0].Kind.ShouldBe(SmartSaveKind.Pdf);
-    result.Files[0].Error.ShouldContain("not supported");
+    result.Files[0].Error.InWords().ShouldContain("not supported");
     result.Files[1].Succeeded.ShouldBeTrue();
   }
 
@@ -181,9 +181,9 @@ public class SmartSaveServiceTests
     var nothingOn = await SmartSaveService.RunAsync(_project, SmartSaveService.Plan(_project, Settings(false, false)), writers, writers);
 
     writers.Written.ShouldBeEmpty();
-    needsSave.Summary.ShouldBe(SmartSaveService.NoFilesMessage);
+    needsSave.Summary.InWords().ShouldBe(SmartSaveService.NoFilesMessage);
     needsSave.Succeeded.ShouldBeFalse();
-    nothingOn.Summary.ShouldBe(SmartSaveService.NothingEnabledMessage);
+    nothingOn.Summary.InWords().ShouldBe(SmartSaveService.NothingEnabledMessage);
   }
 
   [Test]

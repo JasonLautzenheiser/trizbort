@@ -73,7 +73,7 @@ public sealed partial class EditorSession : IDisposable
     {
       if (Settings.IsGridVisible == value) return;
       // a setting saved in the map: an undoable edit that leaves the map unsaved
-      Execute(value ? "Show grid" : "Hide grid", () => Settings.IsGridVisible = value);
+      Execute(value ? new UiText("undo.showGrid") : new UiText("undo.hideGrid"), () => Settings.IsGridVisible = value);
       RaiseChanged(EditorChange.Viewport);
     }
   }
@@ -110,7 +110,7 @@ public sealed partial class EditorSession : IDisposable
   ///   Open an undo transaction; disposing the handle records one step if the map changed. Call
   ///   <see cref="UndoTransaction.Cancel" /> to roll back without recording.
   /// </summary>
-  public UndoTransaction BeginTransaction(string title, IEnumerable<Element> touched = null)
+  public UndoTransaction BeginTransaction(UiText title, IEnumerable<Element> touched = null)
   {
     return Undo.Begin(title, touched);
   }
@@ -120,7 +120,7 @@ public sealed partial class EditorSession : IDisposable
   ///   the exception is rethrown. (The ticket sketched an <c>IDisposable</c> return value; there is nothing left
   ///   to dispose once the step is recorded, so this returns nothing.)
   /// </summary>
-  public void Execute(string title, Action edit, IEnumerable<Element> touched = null)
+  public void Execute(UiText title, Action edit, IEnumerable<Element> touched = null)
   {
     if (edit == null) throw new ArgumentNullException(nameof(edit));
 
@@ -222,7 +222,7 @@ public sealed partial class EditorSession : IDisposable
     var selected = GetSelectedOrActive();
     if (selected.Count == 0) return 0;
 
-    Execute("Delete", () =>
+    Execute(new UiText("undo.delete"), () =>
     {
       foreach (var element in selected)
       {
@@ -233,7 +233,7 @@ public sealed partial class EditorSession : IDisposable
     Selection.Clear();
     Project.ActiveSelectedElement = null;
     RaiseChanged(EditorChange.Model);
-    PostStatusMessage($"Deleted {selected.Count} element(s)");
+    PostStatusMessage(new UiText("status.deleted", selected.Count));
     return selected.Count;
   }
 
@@ -265,7 +265,7 @@ public sealed partial class EditorSession : IDisposable
   public void SelectAll()
   {
     Selection.Set(Project.Elements);
-    PostStatusMessage(Selection.Count > 0 ? $"Selected all {Selection.Count} elements" : "No elements to select");
+    PostStatusMessage(Selection.Count > 0 ? new UiText("status.selectedAll", Selection.Count) : new UiText("status.nothingToSelect"));
   }
 
   public void ClearSelection()
@@ -279,7 +279,7 @@ public sealed partial class EditorSession : IDisposable
     if (delta == Vector.Zero || Selection.Count == 0) return;
 
     var items = Selection.Items.ToList();
-    Execute("Move", () =>
+    Execute(new UiText("undo.move"), () =>
     {
       MapEditing.Move(Project.Elements, items, delta);
       foreach (var room in items.OfType<Room>()) room.PlacedByHand = true;
@@ -298,7 +298,7 @@ public sealed partial class EditorSession : IDisposable
     var sizeables = Selection.Items.OfType<ISizeable>().ToList();
     if (sizeables.Count == 0) return;
 
-    Execute("Resize", () =>
+    Execute(new UiText("undo.resize"), () =>
     {
       foreach (var sizeable in sizeables)
       {
@@ -314,7 +314,7 @@ public sealed partial class EditorSession : IDisposable
   }
 
   /// <summary>Run <paramref name="apply"/> (typically a dialog's OK handler) as one undo step.</summary>
-  public void Apply(string title, Element element, Action apply)
+  public void Apply(UiText title, Element element, Action apply)
   {
     Execute(title, apply, new[] { element });
     RaiseChanged(EditorChange.Model);

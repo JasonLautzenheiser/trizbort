@@ -25,7 +25,7 @@ public sealed class UndoStack
   private bool _isOpen;
   private int _depth;
   private int _serial;
-  private string _openTitle;
+  private UiText _openTitle;
   private int[] _openTouched;
   private SnapshotMemento _openBefore;
 
@@ -45,9 +45,9 @@ public sealed class UndoStack
 
   public bool CanRedo => _redo.Count > 0;
 
-  public string UndoTitle => _undo.Count > 0 ? _undo[_undo.Count - 1].Title : null;
+  public UiText UndoTitle => _undo.Count > 0 ? _undo[_undo.Count - 1].Title : null;
 
-  public string RedoTitle => _redo.Count > 0 ? _redo[_redo.Count - 1].Title : null;
+  public UiText RedoTitle => _redo.Count > 0 ? _redo[_redo.Count - 1].Title : null;
 
   /// <summary>True when the stack position differs from the position at the last <see cref="MarkSaved" />.</summary>
   public bool IsDirty => _savedIndex != _undo.Count;
@@ -95,7 +95,7 @@ public sealed class UndoStack
   ///   Elements the edit will change. Stored on the step but ignored in v1; v2 element-level mementos (D1) will
   ///   use it.
   /// </param>
-  public UndoTransaction Begin(string title, IEnumerable<Element> touched = null)
+  public UndoTransaction Begin(UiText title, IEnumerable<Element> touched = null)
   {
     if (_session == null)
       throw new InvalidOperationException("The undo stack is not attached to an editor session.");
@@ -107,7 +107,7 @@ public sealed class UndoStack
     }
 
     _openBefore = SnapshotMemento.Capture(_session);
-    _openTitle = title ?? string.Empty;
+    _openTitle = title ?? new UiText("undo.change");
     _openTouched = touched == null
       ? Array.Empty<int>()
       : touched.Where(element => element != null).Select(element => element.Id).ToArray();
@@ -227,14 +227,14 @@ public sealed class UndoStack
 
   private sealed class Step
   {
-    public Step(string title, IUndoMemento memento, int[] touched)
+    public Step(UiText title, IUndoMemento memento, int[] touched)
     {
       Title = title;
       Memento = memento;
       Touched = touched;
     }
 
-    public string Title { get; }
+    public UiText Title { get; }
 
     public IUndoMemento Memento { get; }
 

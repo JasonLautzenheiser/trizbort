@@ -27,8 +27,8 @@ public static class RoomTells
     {
       (room, _) => string.IsNullOrWhiteSpace(room.SubTitle) ? string.Empty : room.SubTitle.Trim(),
       Description,
-      (room, _) => Objects(room) is { Length: > 0 } objects ? "objects: " + objects : "no objects",
-      (room, _) => Ways(room) is { Length: > 0 } ways ? "ways: " + ways : "no ways out"
+      (room, _) => (Objects(room) is { Length: > 0 } objects ? new UiText("tells.objects", objects) : new UiText("tells.noObjects")).InWords(),
+      (room, _) => (Ways(room) is { Length: > 0 } ways ? new UiText("tells.ways", ways) : new UiText("tells.noWays")).InWords()
     };
 
     var all = parts.Keys.ToList();
@@ -66,7 +66,7 @@ public static class RoomTells
       var ways = Ways(room);
       // ways the others share too say nothing
       if (alike.All(other => string.Equals(Ways(other), ways, StringComparison.OrdinalIgnoreCase))) return string.Empty;
-      return ways.Length > 0 ? "ways: " + ways : "no ways out";
+      return (ways.Length > 0 ? new UiText("tells.ways", ways) : new UiText("tells.noWays")).InWords();
     });
   }
 
@@ -86,7 +86,7 @@ public static class RoomTells
     var others = rooms.Where(other => other != room).Select(other => Sentences(other.PrimaryDescription)).ToList();
     var different = mine.FirstOrDefault(sentence =>
       others.Any(other => !other.Contains(sentence, StringComparer.OrdinalIgnoreCase)));
-    if (different == null) return mine.Count == 0 && others.Any(other => other.Count > 0) ? "no description" : string.Empty;
+    if (different == null) return mine.Count == 0 && others.Any(other => other.Count > 0) ? new UiText("tells.noDescription").InWords() : string.Empty;
     return different.Length > 90 ? different[..87].TrimEnd() + "…" : different;
   }
 
@@ -110,8 +110,8 @@ public static class RoomTells
   private static string Objects(Room room) => string.Join(", ", ObjectItems(room));
 
   /// <summary>
-  ///   The ways out of the room and where they lead ("east to Maze, south to Dead End"), directions in full words as a
-  ///   dialog shows them (the map may abbreviate them; a dialog has room to spell them out).
+  ///   The ways out of the room and where they lead ("east to Maze, south to Dead End", in the app's language), directions
+  ///   in full words as a dialog shows them (the map may abbreviate them; a dialog has room to spell them out).
   /// </summary>
   private static string Ways(Room room)
   {
@@ -123,7 +123,7 @@ public static class RoomTells
       var atStart = source == room;
       if (!atStart && connection.Flow == ConnectionFlow.OneWay) continue;
       var other = atStart ? target : source;
-      var to = other == null ? "nowhere" : other == room ? "here" : other.Name;
+      var to = other == null ? new UiText("tells.nowhere").InWords() : other == room ? new UiText("tells.here").InWords() : other.Name;
       var named = JoinWays.Of(connection)
         .Where(way => way.AtStart == atStart && (way.IsDirection || way.IsCommand))
         .Select(way => way.IsDirection ? Short(way.Direction) : way.Text)
@@ -134,7 +134,7 @@ public static class RoomTells
     }
 
     return string.Join(", ", ways.OrderBy(way => Order(way.Way)).ThenBy(way => way.Way)
-      .Select(way => $"{way.Way} to {way.To}"));
+      .Select(way => new UiText("tells.wayTo", Order(way.Way) < _compass.Length ? new UiText("direction." + way.Way.ToLowerInvariant()) : UiText.Plain(way.Way), way.To).InWords()));
   }
 
   private static readonly string[] _compass =

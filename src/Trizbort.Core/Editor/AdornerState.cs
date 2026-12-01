@@ -41,7 +41,7 @@ public enum TooltipElementKind
 }
 
 /// <summary>What the canvas tooltip shows: title, body and footer are styled separately by the host.</summary>
-public sealed record TooltipModel(string Title, string Body, string Footer, TooltipElementKind Kind, Element Element)
+public sealed record TooltipModel(UiText Title, UiText Body, UiText Footer, TooltipElementKind Kind, Element Element)
 {
   /// <summary>
   ///   The tooltip for <paramref name="element" />, or null when tooltips are off, the element has none, or it has
@@ -56,20 +56,20 @@ public sealed record TooltipModel(string Title, string Body, string Footer, Tool
   public static TooltipModel Create(Element element, Vector? at)
   {
     if (element is Room badged && at != null && RoomBadges.At(badged, at.Value) is { } badge)
-      return new TooltipModel(badge.Title, badge.Description, string.Empty, TooltipElementKind.Room, element);
+      return new TooltipModel(badge.Title, badge.Description, null, TooltipElementKind.Room, element);
 
     if (element == null || !ApplicationSettingsController.AppSettings.ShowTooltips || !element.HasTooltip()) return null;
 
     if (element is Room room) room.CheckValidation();
 
-    var title = element.GetToolTipHeader() ?? string.Empty;
-    var body = element.GetToolTipText() ?? string.Empty;
-    if (title.Length == 0 && body.Length == 0) return null;
+    var title = element.GetToolTipHeader();
+    var body = element.GetToolTipText();
+    if (UiText.IsEmpty(title) && UiText.IsEmpty(body)) return null;
 
     var kind = element is Room ? TooltipElementKind.Room
       : element is Connection ? TooltipElementKind.Connection
       : TooltipElementKind.Other;
-    return new TooltipModel(title, body, element.GetToolTipFooter() ?? string.Empty, kind, element);
+    return new TooltipModel(title, body, element.GetToolTipFooter(), kind, element);
   }
 }
 

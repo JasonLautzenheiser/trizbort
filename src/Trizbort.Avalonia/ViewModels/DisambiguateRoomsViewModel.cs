@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using CommunityToolkit.Mvvm.Input;
 using Trizbort.Domain.Elements;
 using Trizbort.Editor;
@@ -35,10 +36,10 @@ public sealed record DisambiguationChoice(
 /// </summary>
 public class DisambiguateRoomsViewModel : ViewModelBase
 {
-    public const string NewRoomName = "<Add a new room>";
+    public static string NewRoomName => Strings.Get("whichRoom.addANewRoom", "<Add a new room>");
 
     /// <summary>The new-room line while tracking only: nothing is added to the map.</summary>
-    public const string NotOnTheMapName = "<Somewhere not on the map>";
+    public static string NotOnTheMapName => Strings.Get("whichRoom.somewhereNotOnTheMap", "<Somewhere not on the map>");
 
     private DisambiguationChoice? _selected;
     private bool _dontAskAgain;
@@ -58,7 +59,7 @@ public class DisambiguateRoomsViewModel : ViewModelBase
                 ways.TryGetValue(room, out var way) ? way : string.Empty,
                 room.SubTitle?.Trim() ?? string.Empty, Trizbort.Automap.RoomTells.ObjectList(room)))
             .Append(new DisambiguationChoice(trackingOnly ? NotOnTheMapName : NewRoomName,
-                description.Length == 0 ? "(The transcript doesn't describe it.)" : description, null))
+                description.Length == 0 ? Strings.Get("whichRoom.theTranscriptDoesntDescribeIt", "(The transcript doesn't describe it.)") : description, null))
             .ToList();
         OkCommand = new RelayCommand(ChooseSelected, () => _selected != null);
         CancelCommand = new RelayCommand(() => Complete(RoomDisambiguation.Nothing()));
@@ -69,13 +70,8 @@ public class DisambiguateRoomsViewModel : ViewModelBase
     }
 
     public string IntroText => TrackingOnly
-        ? "Trizbort isn't sure which room the transcript means. Several rooms have this name, or the room's " +
-          "description has changed during play. Pick the room it is: if it's the same room described differently " +
-          "now, its new description is kept with it, so you won't be asked again. Automap is tracking only, so it " +
-          "adds no rooms: to add one, switch to Mapping on the automap panel first."
-        : "Trizbort isn't sure which room the transcript means. Several rooms have this name, or the room's " +
-          "description has changed during play. Pick the room it is: if it's the same room described differently " +
-          "now, its new description is kept with it, so you won't be asked again. Or add a new room.";
+        ? Strings.Get("whichRoom.trizbortIsntSureWhichRoom", "Trizbort isn't sure which room the transcript means. Several rooms have this name, or the room's description has changed during play. Pick the room it is: if it's the same room described differently now, its new description is kept with it, so you won't be asked again. Automap is tracking only, so it adds no rooms: to add one, switch to Mapping on the automap panel first.")
+        : Strings.Get("whichRoom.trizbortIsntSureWhichRoom2", "Trizbort isn't sure which room the transcript means. Several rooms have this name, or the room's description has changed during play. Pick the room it is: if it's the same room described differently now, its new description is kept with it, so you won't be asked again. Or add a new room.");
 
     /// <summary>Automap is tracking only (not mapping): a room not on the map isn't added.</summary>
     public bool TrackingOnly { get; }
@@ -137,9 +133,7 @@ public class DisambiguateRoomsViewModel : ViewModelBase
     }
 
     public string DontAskAgainTip =>
-        "From now on automap makes a best guess instead of asking: the room whose description starts the same way; " +
-        "if the game shows a description none of them has, a new room when you moved, the room you're in when you " +
-        "didn't. To be asked again, turn it off in Automap Settings (the cog on the automap panel).";
+        Strings.Get("whichRoom.fromNowOnAutomapMakes", "From now on automap makes a best guess instead of asking: the room whose description starts the same way; if the game shows a description none of them has, a new room when you moved, the room you're in when you didn't. To be asked again, turn it off in Automap Settings (the cog on the automap panel).");
 
     public RelayCommand OkCommand { get; }
 

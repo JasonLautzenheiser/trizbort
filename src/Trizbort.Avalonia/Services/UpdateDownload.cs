@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Runtime.InteropServices;
 
 namespace Trizbort.Avalonia.Services;
@@ -20,12 +21,12 @@ public static class UpdateDownload
     /// <summary>What to download from the releases page and what to do with it, as a sentence.</summary>
     public static string HowToInstall(Platform platform) => platform switch
     {
-        Platform.Linux => "download the .AppImage from the Releases page, make it executable and run it",
+        Platform.Linux => Strings.Get("updates.downloadTheAppimageFromThe", "download the .AppImage from the Releases page, make it executable and run it"),
         Platform.MacAppleSilicon =>
-            "download TrizbortRecast-osx-arm64-Portable.zip from the Releases page, unzip it and drag Trizbort Recast to Applications",
+            Strings.Get("updates.downloadTrizbortrecastOsxArm64Portable", "download TrizbortRecast-osx-arm64-Portable.zip from the Releases page, unzip it and drag Trizbort Recast to Applications"),
         Platform.MacIntel =>
-            "download TrizbortRecast-osx-x64-Portable.zip from the Releases page, unzip it and drag Trizbort Recast to Applications",
-        _ => "download TrizbortRecast-win-x64-Setup.exe from the Releases page and run it",
+            Strings.Get("updates.downloadTrizbortrecastOsxX64Portable", "download TrizbortRecast-osx-x64-Portable.zip from the Releases page, unzip it and drag Trizbort Recast to Applications"),
+        _ => Strings.Get("updates.downloadTrizbortrecastWinX64Setup", "download TrizbortRecast-win-x64-Setup.exe from the Releases page and run it"),
     };
 
     public static string HowToInstall() => HowToInstall(ThisComputer);

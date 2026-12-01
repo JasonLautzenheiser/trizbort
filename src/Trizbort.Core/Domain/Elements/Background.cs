@@ -42,7 +42,7 @@ public class Background : Element, ISizeable
 
   public override bool HasDialog => true;
 
-  public override string Name { get => "Background"; set { } }
+  public override string Name { get => new UiText("element.background").InWords(); set { } }
 
   public RoomShape Shape {
     get => _shape;

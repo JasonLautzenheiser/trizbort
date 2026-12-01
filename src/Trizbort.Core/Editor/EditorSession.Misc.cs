@@ -41,7 +41,7 @@ public sealed partial class EditorSession
     await _clipboard.SetTextAsync(text);
     _clipboardHasData = true;
     _lastPasteText = null;
-    PostStatusMessage("Copied colours");
+    PostStatusMessage(new UiText("status.copiedColours"));
     return true;
   }
 
@@ -64,8 +64,8 @@ public sealed partial class EditorSession
     var copyObj = JsonConvert.DeserializeObject<CopyController.CopyObject>(text);
     var controller = new CopyController();
     var step = offset ?? Settings.GridSize;
-    Execute("Duplicate", () => PasteElements(copyObj, controller, null, step));
-    PostStatusMessage("Duplicated " + ((copyObj.Rooms?.Count ?? 0) + (copyObj.Labels?.Count ?? 0) + (copyObj.Connections?.Count ?? 0)) + " element(s)");
+    Execute(new UiText("undo.duplicate"), () => PasteElements(copyObj, controller, null, step));
+    PostStatusMessage(new UiText("status.duplicated", (copyObj.Rooms?.Count ?? 0) + (copyObj.Labels?.Count ?? 0) + (copyObj.Connections?.Count ?? 0)));
     return true;
   }
 
@@ -85,7 +85,7 @@ public sealed partial class EditorSession
 
     if (!File.Exists(project.FileName))
     {
-      await Prompts.ShowMessageAsync("Backup", "The project has not been saved yet, so there is nothing to back up.");
+      await Prompts.ShowMessageAsync(new UiText("backup.title"), new UiText("backup.notSaved"));
       return null;
     }
 
@@ -96,14 +96,14 @@ public sealed partial class EditorSession
     }
     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
     {
-      await Prompts.ShowMessageAsync("Backup failed", ex.Message);
+      await Prompts.ShowMessageAsync(new UiText("backup.failed"), UiText.Plain(ex.Message));
       return null;
     }
 
     if (path == null) return null;
 
-    PostStatusMessage("Backup saved to " + path);
-    await Prompts.ShowMessageAsync("Backup", "A backup of the project was saved to:" + Environment.NewLine + path);
+    PostStatusMessage(new UiText("status.backupSaved", path));
+    await Prompts.ShowMessageAsync(new UiText("backup.title"), new UiText("backup.saved", path));
     return path;
   }
 
@@ -121,7 +121,7 @@ public sealed partial class EditorSession
 
     var room = (Room)Selection.Primary;
     Connection connection = null;
-    Execute("Add unexplored connection", () => connection = AddRoomConnection(room, direction, room, direction), new Element[] { room });
+    Execute(new UiText("undo.addUnexploredConnection"), () => connection = AddRoomConnection(room, direction, room, direction), new Element[] { room });
     if (connection != null) Selection.Set(new Element[] { room });
     RaiseChanged(EditorChange.Model);
     return true;

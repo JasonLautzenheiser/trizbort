@@ -17,7 +17,7 @@ public sealed class RoomStyleInference
 {
   public const double DefaultThreshold = 0.75;
   public const int MinimumRooms = 3;
-  private readonly List<string> _changes = new();
+  private readonly List<UiText> _changes = new();
   private readonly Dictionary<int, Color> _colorUpdates = new();
   private readonly Dictionary<Region, Color> _fillUpdates = new();
 
@@ -30,7 +30,7 @@ public sealed class RoomStyleInference
   }
 
   public RoomShape? InferredShape { get; private set; }
-  public IReadOnlyList<string> Changes => _changes;
+  public IReadOnlyList<UiText> Changes => _changes;
   public int RedundantOverrides { get; private set; }
   public int RoomsSimplified { get; private set; }
 
@@ -46,37 +46,37 @@ public sealed class RoomStyleInference
     if (shape.HasValue && shape.Value != Settings.DefaultRoomShape)
     {
       inference.InferredShape = shape.Value;
-      inference._changes.Add($"Default room shape: {Settings.DefaultRoomShape} -> {shape.Value}");
+      inference._changes.Add(new UiText("infer.shape", ShapeName(Settings.DefaultRoomShape), ShapeName(shape.Value)));
     }
 
     foreach (var group in rooms.GroupBy(RegionOf))
     {
       var region = group.Key;
-      var label = region.RegionName == Region.DefaultRegion ? "rooms with no region" : $"region '{region.RegionName}'";
+      var label = region.RegionName == Region.DefaultRegion ? new UiText("infer.noRegion") : new UiText("infer.region", region.RegionName);
       inference.InferColor(
         group.ToList(),
         room => room.RoomFillColor,
         region.RColor,
         threshold,
         color => inference._fillUpdates[region] = color,
-        $"Fill colour for {label}");
+        new UiText("infer.fill", label));
       inference.InferColor(
         group.ToList(),
         room => room.RoomNameColor,
         region.TextColor,
         threshold,
         color => inference._textUpdates[region] = color,
-        $"Name text colour for {label}");
+        new UiText("infer.nameText", label));
     }
 
-    inference.InferGlobal(rooms, room => room.RoomBorderColor, MapColors.Border, threshold, "Room border colour");
-    inference.InferGlobal(rooms, room => room.RoomSubtitleColor, MapColors.Subtitle, threshold, "Room subtitle colour");
+    inference.InferGlobal(rooms, room => room.RoomBorderColor, MapColors.Border, threshold, new UiText("infer.border"));
+    inference.InferGlobal(rooms, room => room.RoomSubtitleColor, MapColors.Subtitle, threshold, new UiText("infer.subtitle"));
     inference.InferGlobal(
       rooms,
       room => room.RoomObjectTextColor,
       MapColors.SmallText,
       threshold,
-      "Room object text colour");
+      new UiText("infer.objectText"));
 
     inference.CountRedundantOverrides(rooms);
     return inference;
@@ -117,13 +117,13 @@ public sealed class RoomStyleInference
     Color current,
     double threshold,
     Action<Color> update,
-    string description)
+    UiText description)
   {
     var argb = Majority(rooms, room => Effective(overrideOf(room), current).ToArgb(), threshold);
     if (!argb.HasValue || argb.Value == current.ToArgb()) return;
     var color = Color.FromArgb(argb.Value);
     update(color);
-    _changes.Add($"{description}: {ColorTranslator.ToHtml(current)} -> {ColorTranslator.ToHtml(color)}");
+    _changes.Add(new UiText("infer.change", description, ColorTranslator.ToHtml(current), ColorTranslator.ToHtml(color)));
   }
 
   private void InferGlobal(
@@ -131,7 +131,7 @@ public sealed class RoomStyleInference
     Func<Room, Color> overrideOf,
     int index,
     double threshold,
-    string description)
+    UiText description)
   {
     InferColor(rooms, overrideOf, Settings.Color[index], threshold, color => _colorUpdates[index] = color, description);
   }
@@ -181,4 +181,8 @@ public sealed class RoomStyleInference
   {
     return roomOverride != Color.Transparent && roomOverride.ToArgb() == fallback.ToArgb();
   }
+
+  /// <summary>A room shape's name, for the user.</summary>
+  public static UiText ShapeName(RoomShape shape) =>
+    new("shape." + char.ToLowerInvariant(shape.ToString()[0]) + shape.ToString().Substring(1));
 }

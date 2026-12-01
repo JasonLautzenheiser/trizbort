@@ -248,7 +248,7 @@ public class AvaloniaAutomapCanvas : IAutomapCanvas
         }
     }
 
-    public IDisposable BeginBatch(string title)
+    public IDisposable BeginBatch(UiText title)
     {
         return Dispatcher.UIThread.CheckAccess()
             ? _innerCanvas.BeginBatch(title)

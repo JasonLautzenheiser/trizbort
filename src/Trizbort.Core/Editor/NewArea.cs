@@ -30,12 +30,12 @@ public sealed class AreaBranch
   public IReadOnlyList<Room> Rooms { get; }
 
   /// <summary>"Living Room and 9 more rooms", "Living Room", "Dining Room and 1 more room".</summary>
-  public string Description =>
+  public UiText Description =>
     Rooms.Count switch
     {
-      1 => First.Name,
-      2 => First.Name + " and 1 more room",
-      _ => First.Name + " and " + (Rooms.Count - 1) + " more rooms"
+      1 => UiText.Plain(First.Name),
+      2 => new UiText("area.branch", First.Name),
+      _ => new UiText("area.branchMore", First.Name, Rooms.Count - 1)
     };
 }
 

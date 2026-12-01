@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -1562,13 +1563,13 @@ public class MapCanvasControl : Control
                 _fpsWatch.Restart();
             }
 
-            DrawDebugLine(context, $"{_fps} fps", Brushes.Red, ref y);
+            DrawDebugLine(context, Strings.Text("canvas.fps", "{0} fps", _fps), Brushes.Red, ref y);
         }
 
         if (session.ShowMouseCoordinates)
         {
             var pointer = session.PointerMapPosition;
-            DrawDebugLine(context, pointer == null ? "X:-  Y:-" : $"X:{pointer.Value.X:0}  Y:{pointer.Value.Y:0}", Brushes.Green, ref y);
+            DrawDebugLine(context, pointer == null ? "X:-  Y:-" : Strings.Text("canvas.xY", "X:{0:0}  Y:{1:0}", pointer.Value.X, pointer.Value.Y), Brushes.Green, ref y);
         }
     }
 

@@ -35,7 +35,7 @@ public sealed class ImageExportPlan
   public bool SelectionOnly { get; set; }
 
   /// <summary>An explanation for the user when the plan differs from the request, otherwise null.</summary>
-  public string Message { get; set; }
+  public UiText Message { get; set; }
 }
 
 /// <summary>Works out how big an exported image is and which part of the map it shows.</summary>
@@ -53,7 +53,7 @@ public static class ImageExportPlanner
   /// </summary>
   public static Func<ThemeFont, float> LineHeightMeasurer { get; set; }
 
-  public const string EmptySelectionMessage = "Nothing is selected, so the whole map was exported.";
+  public static readonly UiText EmptySelectionMessage = new("exportImage.emptySelection");
 
   public static ImageExportPlan Plan(
     Project project,

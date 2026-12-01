@@ -23,7 +23,7 @@ public sealed class HttpMapDownloader : IMapDownloader
   {
     using var response = await _client.GetAsync(uri, token).ConfigureAwait(false);
     if (!response.IsSuccessStatusCode)
-      throw new InvalidOperationException($"the server answered {(int)response.StatusCode} {response.ReasonPhrase}");
+      throw new UiTextException(new UiText("loadFromWeb.serverAnswered", (int)response.StatusCode, response.ReasonPhrase));
     return await response.Content.ReadAsByteArrayAsync(token).ConfigureAwait(false);
   }
 }
@@ -31,17 +31,17 @@ public sealed class HttpMapDownloader : IMapDownloader
 /// <summary>Validation of the text typed into the Load from Web dialog.</summary>
 public static class MapUrl
 {
-  public const string InvalidUrlMessage = "Please enter a valid http or https address.";
+  public static readonly UiText InvalidUrlMessage = new("loadFromWeb.invalid");
 
   /// <summary>Accepts only absolute http and https addresses (surrounding white space is ignored).</summary>
-  public static bool TryParse(string text, out Uri uri, out string error)
+  public static bool TryParse(string text, out Uri uri, out UiText error)
   {
     uri = null;
     error = null;
     var trimmed = text == null ? string.Empty : text.Trim();
     if (trimmed.Length == 0)
     {
-      error = "Please enter an address.";
+      error = new UiText("loadFromWeb.empty");
       return false;
     }
 
@@ -68,7 +68,7 @@ public static class MapUrl
 /// <summary>File &gt; Open Map from Web (tickets 060 and 089).</summary>
 public static class OpenFromUrl
 {
-  public const string Title = "Load from Web";
+  public static readonly UiText Title = new("loadFromWeb.title");
 
   /// <summary>
   ///   Checks for unsaved changes (<paramref name="canLoseProject" />), asks for a URL and opens it. Returns true when a
@@ -80,7 +80,7 @@ public static class OpenFromUrl
   {
     if (canLoseProject != null && !await canLoseProject()) return false;
 
-    var text = await session.Prompts.PromptUrlAsync(Title, "URL:", token);
+    var text = await session.Prompts.PromptUrlAsync(Title, new UiText("loadFromWeb.url"), token);
     if (string.IsNullOrWhiteSpace(text)) return false;
 
     return await OpenAsync(session, downloader, text, recordOpened, token);
@@ -110,13 +110,13 @@ public static class OpenFromUrl
     }
     catch (Exception ex)
     {
-      await Fail(session, url, ex.Message);
+      await Fail(session, url, UiTextException.Of(ex));
       return false;
     }
 
     if (!loaded)
     {
-      await Fail(session, url, loadError != null ? loadError.Message : "the file is not a valid Trizbort map.");
+      await Fail(session, url, loadError != null ? UiTextException.Of(loadError) : new UiText("loadFromWeb.notAMap"));
       return false;
     }
 
@@ -129,8 +129,8 @@ public static class OpenFromUrl
     return true;
   }
 
-  private static Task Fail(EditorSession session, string url, string reason)
+  private static Task Fail(EditorSession session, string url, UiText reason)
   {
-    return session.Prompts.ShowMessageAsync(Title, $"Could not open {url}: {reason}");
+    return session.Prompts.ShowMessageAsync(Title, new UiText("loadFromWeb.cantOpen", url, reason));
   }
 }

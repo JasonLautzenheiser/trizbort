@@ -19,26 +19,26 @@ public class RegionNamingTests
   [TestCase("   ")]
   public void Validate_RejectsEmpty(string name)
   {
-    RegionNaming.Validate(name, new string[0], null).ShouldBe(RegionNaming.EmptyMessage);
+    RegionNaming.Validate(name, new string[0], null).InWords().ShouldBe(RegionNaming.EmptyMessage);
   }
 
   [TestCase("a_b")]
   [TestCase("a:b")]
   public void Validate_RejectsUnderscoreAndColon(string name)
   {
-    RegionNaming.Validate(name, new string[0], null).ShouldBe(RegionNaming.InvalidCharacterMessage);
+    RegionNaming.Validate(name, new string[0], null).InWords().ShouldBe(RegionNaming.InvalidCharacterMessage);
   }
 
   [Test]
   public void Validate_RejectsDuplicateIgnoringCase()
   {
-    RegionNaming.Validate("forest", new[] { "Forest" }, null).ShouldBe(RegionNaming.DuplicateMessage("forest"));
+    RegionNaming.Validate("forest", new[] { "Forest" }, null).InWords().ShouldBe(RegionNaming.DuplicateMessage("forest"));
   }
 
   [Test]
   public void Validate_AllowsOwnNameAndNewNames()
   {
-    RegionNaming.Validate("FOREST", new[] { "Forest" }, "Forest").ShouldBe(string.Empty);
-    RegionNaming.Validate("Castle", new[] { "Forest" }, "Forest").ShouldBe(string.Empty);
+    RegionNaming.Validate("FOREST", new[] { "Forest" }, "Forest").ShouldBeNull();
+    RegionNaming.Validate("Castle", new[] { "Forest" }, "Forest").ShouldBeNull();
   }
 }

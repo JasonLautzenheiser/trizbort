@@ -38,8 +38,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.new",
-            Title = "_New Map",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-a-new",
             Gestures = new[] { new KeyGesture(InputKey.N, primary) },
             ShowInToolbar = true, ToolbarOrder = 10, ToolbarGroup = "1-file", IconKey = "IconNew",
@@ -48,8 +47,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.open",
-            Title = "_Open Map...",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-b-open",
             Gestures = new[] { new KeyGesture(InputKey.O, primary) },
             ShowInToolbar = true, ToolbarOrder = 20, ToolbarGroup = "1-file", IconKey = "IconOpen",
@@ -58,8 +56,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.save",
-            Title = "_Save Map",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-c-save",
             Gestures = new[] { new KeyGesture(InputKey.S, primary) },
             ShowInToolbar = true, ToolbarOrder = 30, ToolbarGroup = "1-file", IconKey = "IconSave",
@@ -68,8 +65,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.saveAs",
-            Title = "Save Map _As...",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-c-save",
             Gestures = new[] { new KeyGesture(InputKey.S, primary | ModifierKeys.Shift) },
             ExecuteAsyncFunc = Run(() => vm!.SaveMapAsAsync())
@@ -77,8 +73,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.openWeb",
-            Title = "Open Map from _Web...",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-b-open",
             Gestures = new[] { new KeyGesture(InputKey.O, primary | ModifierKeys.Shift) },
             ExecuteAsyncFunc = s => vm == null ? Task.CompletedTask : WebAndSmartSaveCommands.OpenFromWebAsync(s, vm)
@@ -88,8 +83,7 @@ public static class AppCommands
             // Ctrl+W / Cmd+W closes, as everywhere (Lee, 29 Nov 2026): the map, asking to save it first, leaving
             // an empty one
             Id = "file.close",
-            Title = "_Close Map",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-b-open",
             Gestures = new[] { new KeyGesture(InputKey.W, primary) },
             ExecuteAsyncFunc = Run(() => vm!.NewMapAsync())
@@ -97,16 +91,15 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "file.smartSave",
-            Title = "Sma_rt Save",
-            MenuPath = "File",
+            MenuPath = "file",
             Group = "1-c-save",
             Gestures = new[] { new KeyGesture(InputKey.S, primary | ModifierKeys.Alt) },
             ExecuteAsyncFunc = s => vm == null ? Task.CompletedTask : WebAndSmartSaveCommands.SmartSaveAsync(s, vm)
         });
 
         // Group is "<group in File menu>/<group in Export submenu>".
-        RegisterExport(c, "file.export.png", "_Image...", "2-export/1-image", Run(() => vm!.ExportImageAsync()));
-        RegisterExport(c, "file.export.pdf", "_PDF...", "2-export/1-image", Run(() => vm!.ExportPdfAsync()));
+        RegisterExport(c, "file.export.png", "2-export/1-image", Run(() => vm!.ExportImageAsync()));
+        RegisterExport(c, "file.export.pdf", "2-export/1-image", Run(() => vm!.ExportPdfAsync()));
         ExportCommands.Register(
             c,
             language => vm == null ? Task.CompletedTask : RunFileExportAsync(vm, language),
@@ -121,8 +114,7 @@ public static class AppCommands
         {
             // F11 on Windows and Linux, Control+Cmd+F on a Mac (Lee, 29 Nov 2026)
             Id = "view.fullScreen",
-            Title = "_Full Screen",
-            MenuPath = "View",
+            MenuPath = "view",
             Group = "2-display",
             Gestures = OperatingSystem.IsMacOS()
                 ? new[] { new KeyGesture(InputKey.F, ModifierKeys.Control | primary) }
@@ -138,8 +130,8 @@ public static class AppCommands
         {
             Id = "file.exit",
             // Exit on Windows, Quit on Linux and Mac, as each calls it
-            Title = OperatingSystem.IsWindows() ? "E_xit" : "_Quit",
-            MenuPath = "File",
+            TitleKey = OperatingSystem.IsWindows() ? "command.file.exit" : "command.file.exit.quit",
+            MenuPath = "file",
             Group = "3-exit",
             // Windows: Alt+F4 is handled by the OS (shown only). Linux: Primary+Q. macOS: Cmd+Q (Primary).
             Gestures = OperatingSystem.IsWindows()
@@ -156,8 +148,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "edit.mapSettings",
-            Title = "_Map Settings...",
-            MenuPath = "Edit",
+            MenuPath = "edit",
             Group = "4-settings",
             Gestures = new[] { new KeyGesture(InputKey.OemComma, primary | ModifierKeys.Shift) },
             // right-click the empty map for these: a room's or join's menu is about the room or join
@@ -169,8 +160,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "edit.mapTheme",
-            Title = "Map _Theme...",
-            MenuPath = "Edit",
+            MenuPath = "edit",
             Group = "4-settings",
             ContextTargets = ContextTargets.Empty,
             ContextOrder = 91, ContextGroup = "9-settings",
@@ -180,8 +170,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "edit.appSettings",
-            Title = "_Application Settings...",
-            MenuPath = "Edit",
+            MenuPath = "edit",
             Group = "4-settings",
             Gestures = new[] { new KeyGesture(InputKey.OemComma, primary) },
             // not on any right-click menu: it's about the app, not the map (Edit menu, or Ctrl+,)
@@ -193,8 +182,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "project.startAutomap",
-            Title = "_Start Automap...",
-            MenuPath = "Project/Automap",
+            MenuPath = "project/automap",
             Group = "2-automap/1-run",
             ShowInToolbar = true, ToolbarOrder = 110, ToolbarGroup = "4-tools", IconKey = "IconAutomap",
             CanExecuteFunc = s => !s.Automap.IsRunning,
@@ -203,8 +191,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "project.stopAutomap",
-            Title = "Sto_p Automap",
-            MenuPath = "Project/Automap",
+            MenuPath = "project/automap",
             Group = "2-automap/1-run",
             CanExecuteFunc = s => s.Automap.IsRunning,
             ExecuteAsyncFunc = Run(() =>
@@ -218,8 +205,7 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "edit.quickFind",
-            Title = "_Quick Find...",
-            MenuPath = "Edit",
+            MenuPath = "edit",
             Group = "6-find",
             Gestures = new[] { new KeyGesture(InputKey.F, ModifierKeys.Primary) },
             ExecuteAsyncFunc = s => QuickFind.RunAsync(s)
@@ -227,24 +213,21 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "tools.mapStatistics",
-            Title = "Map _Statistics...",
-            MenuPath = "Project",
+            MenuPath = "project",
             Group = "3-statistics",
             ExecuteAsyncFunc = s => MapStatisticsCommands.ShowAsync(s, ComputeDimensions(s.Project))
         });
         c.Register(new EditorCommand
         {
             Id = "tools.mapStatisticsExport",
-            Title = "_Export Map Statistics...",
-            MenuPath = "Project",
+            MenuPath = "project",
             Group = "3-statistics",
             ExecuteAsyncFunc = s => MapStatisticsCommands.ExportAsync(s, ComputeDimensions(s.Project))
         });
         c.Register(new EditorCommand
         {
             Id = "help.online",
-            Title = "Online _Help (User Guide)",
-            MenuPath = "Help",
+            MenuPath = "help",
             Group = "1-help",
             Gestures = new[] { new KeyGesture(InputKey.F1, ModifierKeys.None) },
             ExecuteAsyncFunc = s => HelpLinks.OpenAsync(s, HelpLinks.UserGuide)
@@ -252,16 +235,14 @@ public static class AppCommands
         c.Register(new EditorCommand
         {
             Id = "help.checkUpdates",
-            Title = "Check for _Updates...",
-            MenuPath = "Help",
+            MenuPath = "help",
             Group = "2-about",
             ExecuteAsyncFunc = s => vm?.Updates?.CheckNowAsync() ?? Task.CompletedTask
         });
         c.Register(new EditorCommand
         {
             Id = "help.about",
-            Title = "_About Trizbort...",
-            MenuPath = "Help",
+            MenuPath = "help",
             Group = "2-about",
             ExecuteAsyncFunc = Run(() => vm!.ShowAboutAsync())
         });
@@ -290,13 +271,12 @@ public static class AppCommands
         };
     }
 
-    private static void RegisterExport(CommandCatalogue c, string id, string title, string group, Func<EditorSession, Task> execute)
+    private static void RegisterExport(CommandCatalogue c, string id, string group, Func<EditorSession, Task> execute)
     {
         c.Register(new EditorCommand
         {
             Id = id,
-            Title = title,
-            MenuPath = "File/Export",
+            MenuPath = "file/export",
             Group = group,
             ExecuteAsyncFunc = execute
         });

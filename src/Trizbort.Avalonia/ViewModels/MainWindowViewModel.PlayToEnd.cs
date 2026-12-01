@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Trizbort.Avalonia.Controls;
@@ -79,6 +80,6 @@ public partial class MainWindowViewModel
         var done = Math.Clamp(played - _playToEndFrom, 0, moves);
         PlayToEndProgress = 100.0 * done / moves;
         PlayToEndText = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-            "Playing to the end: move {0:N0} of {1:N0}", played, _playToEndTarget);
+            Strings.Get("automapPanel.playingToTheEndMove", "Playing to the end: move {0:N0} of {1:N0}"), played, _playToEndTarget);
     }
 }

@@ -186,12 +186,12 @@ public static class RoomProperties
   }
 
   /// <summary>A name a property can have: not empty, no <see cref="Separator" />, and not taken (ignoring case).</summary>
-  public static string NameProblem(string name, IEnumerable<string> others)
+  public static UiText NameProblem(string name, IEnumerable<string> others)
   {
-    if (string.IsNullOrWhiteSpace(name)) return "A property needs a name.";
-    if (name.Contains(Separator)) return $"A property's name can't have '{Separator}' in it.";
+    if (string.IsNullOrWhiteSpace(name)) return new UiText("roomProperty.error.noName");
+    if (name.Contains(Separator)) return new UiText("roomProperty.error.separator", Separator);
     if (others.Any(other => string.Equals(other, name.Trim(), StringComparison.OrdinalIgnoreCase)))
-      return "There's a property with that name already.";
+      return new UiText("roomProperty.error.taken");
     return null;
   }
 

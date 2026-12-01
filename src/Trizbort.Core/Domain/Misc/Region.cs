@@ -17,13 +17,11 @@ public class Region
   /// <summary>The default region's name in the file. Kept as it is, so the original Trizbort reads the map.</summary>
   public static string DefaultRegion => "NoRegion";
 
-  /// <summary>What people see for the default region. Lee, 24 Nov 2026.</summary>
-  public const string NoRegionDisplayName = "No Region";
 
   /// <summary>A region's name as shown: "No Region" for the default (or none), otherwise the name.</summary>
-  public static string DisplayName(string regionName)
+  public static UiText DisplayName(string regionName)
   {
-    return string.IsNullOrEmpty(regionName) || regionName == DefaultRegion ? NoRegionDisplayName : regionName;
+    return string.IsNullOrEmpty(regionName) || regionName == DefaultRegion ? new UiText("region.none") : UiText.Plain(regionName);
   }
 
   /// <summary>True for a name that reads as the default region's, "No Region" or "NoRegion" in any case.</summary>

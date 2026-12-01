@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Drawing;
 using Avalonia;
 using Avalonia.Automation;
@@ -77,13 +78,13 @@ public partial class ColorPickerButton : UserControl
         // several rooms that differ (Lee, 24 Nov 2026): "Mixed", and the × to set them all to no colour
         var mixed = SelectedColor.ToArgb() == Trizbort.Editor.RoomsEdit.MixedColor.ToArgb();
         var isSet = SelectedColor != Color.Transparent && !mixed;
-        ColorLabel.Text = mixed ? "Mixed"
+        ColorLabel.Text = mixed ? Strings.Get("colourPicker.mixed", "Mixed")
             : isSet
             ? CoreColorToNameOrHexConverter.Instance.Convert(SelectedColor, typeof(string), null, System.Globalization.CultureInfo.CurrentCulture) as string
             : NoColorText;
         NoColorHatch.IsVisible = !isSet;
         ClearButton.IsVisible = AllowNoColor && (isSet || mixed);
-        AutomationProperties.SetName(PickerButton, "Colour: " + ColorLabel.Text);
+        AutomationProperties.SetName(PickerButton, Strings.Text("colourPicker.named", "Colour: {0}", ColorLabel.Text));
 
         if (isSet)
         {

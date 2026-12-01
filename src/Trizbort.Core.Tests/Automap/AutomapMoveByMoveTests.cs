@@ -105,7 +105,7 @@ public class AutomapMoveByMoveTests : IsolatedProjectTests
       File.AppendAllText(path, "north\nKitchen\nA small kitchen.\n\n>");
       await WaitFor(() => engine.NextCommand == "north");
       engine.GameWentOn.ShouldBeTrue();
-      engine.Status.ShouldContain("The game has gone on");
+      engine.Status.InWords().ShouldContain("The game has gone on");
       Rooms().ShouldBe(new[] { "Hall" });
 
       engine.PlayToEnd();

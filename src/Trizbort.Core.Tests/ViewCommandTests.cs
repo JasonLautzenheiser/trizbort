@@ -105,12 +105,13 @@ public class ViewCommandTests
   [Test]
   public void UndoTitle_ShowsInDynamicTitle()
   {
-    Command("edit.undo").TitleFor(_session).ShouldContain("Undo");
+    Command("edit.undo").TitleFor(_session).ShouldBe(new UiText("command.edit.undo"));
     _session.AddRoom(new Vector(0, 0));
 
     var title = Command("edit.undo").TitleFor(_session);
 
-    title.ShouldContain(_session.Undo.UndoTitle);
+    title.Key.ShouldBe("command.edit.undo.named");
+    title.Args.ShouldBe(new object[] { _session.Undo.UndoTitle });
   }
 
   [Test]
@@ -323,7 +324,7 @@ public class ViewCommandTests
   [Test]
   public void ZoomPresets_AreInViewMenu()
   {
-    var ids = _catalogue.Menu("View").Select(c => c.Id).ToList();
+    var ids = _catalogue.Menu("view").Select(c => c.Id).ToList();
 
     ids.ShouldContain("view.zoom50");
     ids.ShouldContain("view.zoom200");

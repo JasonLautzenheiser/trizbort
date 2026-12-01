@@ -1,0 +1,311 @@
+Automap/Automap.cs: (by itself)
+Automap/Automap.cs: Automap error
+Automap/Automap.cs: Automap's reasoning for the last {RecentTraceLines} lines (most recent last):
+Automap/Automap.cs: Automap: Error reading line in file.\nError message: 
+Automap/Automap.cs: Automap: Gentle thread exit.
+Automap/Automap.cs: Automap: carried on after the user's change.
+Automap/Automap.cs: Automap: followed the join labelled \"{0}\" to {1}.
+Automap/Automap.cs: Automap: the game started again; back in the first room.
+Automap/Automap.cs: Automap: waiting for the user to finish a change.
+Automap/Automap.cs: Automap: went back to before \"{0}\".
+Automap/Automap.cs: Current room: 
+Automap/Automap.cs: Settings: verbose transcript {_settings.VerboseTranscript}, 
+Automap/Automap.cs: [Previous turn undone.]
+Automap/Automap.cs: \"{0}\" leads to more than one room; waiting to see where.
+Automap/Automap.cs: \"{0}\": no heading in the reply, so still in {1}.
+Automap/Automap.cs: \b(can't|cannot|can not|won't|go|going)\b
+Automap/Automap.cs: \b(release|serial number|copyright|interactive fiction|trademark|inform)\b|\(c\)|©
+Automap/Automap.cs: \byou(?: have|'ve| are|'re)? (?:died|dead|been killed)\b|\byou die\b|^\s*\*{2,}.*\*{2,}\s*$
+Automap/Automap.cs: ^\s*(Here begins a transcript of interaction with|Start of a transcript of)\b
+Automap/Automap.cs: ^\s*(Here begins a transcript of interaction with|Start of a transcript of)\b|\bRelease \d+ / Serial number \d+
+Automap/Automap.cs: after stripping suffixes from the line, it didn't end with a letter or a number
+Automap/Automap.cs: after stripping suffixes from the line, it was blank
+Automap/Automap.cs: all directions
+Automap/Automap.cs: all words longer than {0} letters, such as \"{1}\", must start with a capital or non letter
+Automap/Automap.cs: at least one word must not be all caps
+Automap/Automap.cs: continue transcript {_settings.ContinueTranscript}, single step {_settings.SingleStep}
+Automap/Automap.cs: every direction
+Automap/Automap.cs: https://github.com/leeoades/trizbort/issues
+Automap/Automap.cs: not a room name because 
+Automap/Automap.cs: nowhere known
+Automap/Automap.cs: pitch black
+Automap/Automap.cs: pitch dark
+Automap/Automap.cs: somewhere new
+Automap/Automap.cs: the line contains unmatched quotation marks
+Automap/Automap.cs: the line is blank
+Automap/Automap.cs: the line must start with a letter or a number
+Automap/Automap.cs: the line only contains whitespace
+Automap/Automap.cs: the line starts with a letter, but it isn't capitalised
+Automap/Automap.cs: the line starts with whitespace
+Automap/Automap.cs: the previous line, if any, must be blank or a prompt
+Automap/Automap.cs: the word \"{0}\" doesn't look like a room description word{1}{2}{3}
+Automap/Automap.cs: the word contains no text
+Automap/Automap.cs: the word must begin with a letter or a digit
+Automap/Automap.cs: there are no words on the line
+Automap/Automap.cs: there must be at least {0} word(s) over {1} letter(s) long
+Automap/Automap.cs: this line looks more like a sentence
+Automap/Automap.cs: too dark
+Automap/Automap.cs: two-way connections {_settings.AssumeTwoWayConnections}, guess exits {_settings.GuessExits}, 
+Automap/Automap.cs: {0} is at another stop.
+Automap/Automap.cs: {0}: \"{1}\" is only what's lying about, not a description.
+Automap/Automap.cs: {0}: a different {1}; {2} is {3} from it.
+Automap/Automap.cs: {0}: back in {1}.
+Automap/Automap.cs: {0}: first room, {1}.
+Automap/Automap.cs: {0}: in {1}, which isn't on the map.
+Automap/Automap.cs: {0}: not joined, as the user asked; in {1}.
+Automap/Automap.cs: {0}: skipped, as the user asked.
+Automap/Automap.cs: {0}: somewhere dark, not mapped until it can be seen.
+Automap/Automap.cs: {0}: still in {1}, which automap doesn't map from.
+Automap/Automap.cs: {0}: still in {1}, which isn't on the map.
+Automap/Automap.cs: {0}: still in {1}.
+Automap/Automap.cs: {0}: teleported to new room, {1}.
+Automap/Automap.cs: {0}: the player died, or the game ended.
+Automap/Automap.cs: {0}: {1} and {2} are one place at different times.
+Automap/Automap.cs: {0}: {1} is now {2} from {3}.
+Automap/Automap.cs: {0}: {1} leads from {2} back to itself.
+Automap/Automap.cs: {0}: {1} leads to {2} as well as {3}.
+Automap/Automap.cs: {0}: {1} moves; {2} is {3} from this stop.
+Automap/Automap.cs: {0}: {1} reached from {2} by \"{3}\".
+Automap/Automap.cs: {0}: {1} rooms are all alike; the map doesn't say which this is.
+Automap/Automap.cs: {0}: {1} rooms with this name are each described their own way, and none like this: a new room.
+Automap/Automap.cs: {0}: {1} still leads to {2}; not joined.
+Automap/Automap.cs: {0}: {1}, described differently now; the description is kept with it.
+Automap/Automap.cs: {0}: {1}, joined to nothing.
+Automap/Automap.cs: {0}: {1}, reached from {2} by a way automap didn't map.
+Automap/AutomapSettings.cs: tb region
+Automap/AutomapSettings.cs: tb see
+Automap/LayoutTidy.Solver.cs: sym{r}_{one.Other}_{other.Other}
+Automap/Utility/PeekingStreamReader.cs: PeekingStreamReader reads whole lines.
+Domain/AppSettings/AppPaths.cs: Application Support
+Domain/AppSettings/ApplicationSettings.cs: .\appsettings.json
+Domain/AppSettings/ApplicationSettings.cs: en-GB
+Domain/AppSettings/ApplicationSettings.cs: wooden-disc
+Domain/AppSettings/ApplicationSettingsController.cs: Could not read settings file '{path}': {ex.Message}
+Domain/AppSettings/ApplicationSettingsController.cs: Could not rename corrupt settings file: {moveException.Message}
+Domain/AppSettings/ApplicationSettingsController.cs: Settings file is empty.
+Domain/AppSettings/ApplicationSettingsController.cs: Settings.xml
+Domain/AppSettings/RecentFiles.cs: &{result.Count + 1} {Shorten(path, MaxLabelPathLength)}
+Domain/Application/CommandLineOptions.cs: config-dir
+Domain/Elements/Room.cs: Room '{Name}' (id {Id}) has no {point} port ({PortList.Count} ports: 
+Domain/Elements/Room.cs: {ReferenceRoom.Name} (ref)
+Domain/Misc/CompassPoint.cs: Automap direction vector should not be zero.
+Domain/Misc/CompassPoint.cs: Couldn't work out the compass direction for the given automap direction.
+Domain/Misc/CompassPoint.cs: Couldn't work out the opposite of the given direction.
+Domain/Misc/CompassPoint.cs: Direction vector not found.
+Domain/Misc/CompassPoint.cs: Opposite compass point not found.
+Domain/Misc/LabelMarkdown.cs: [[{room.Name}#{room.Id}]]
+Domain/Misc/LabelMarkdown.cs: [[{room.Name}]]
+Domain/Misc/MarkdownEditing.cs: {region}#{room.Id}
+Domain/Recovery/RecoveryStore.cs: (no exception)
+Domain/Recovery/RecoveryStore.cs: Could not delete {path}: {ex.Message}
+Domain/Recovery/RecoveryStore.cs: Crash log failed: {ex}
+Domain/Recovery/RecoveryStore.cs: Listing recovery copies failed: {ex.Message}
+Domain/Recovery/RecoveryStore.cs: Recovery copy failed: {ex}
+Domain/Recovery/RecoveryStore.cs: Skipping recovery entry {metaPath}: {ex.Message}
+Domain/Recovery/RecoveryStore.cs: Time (UTC): 
+Domain/Recovery/RecoveryStore.cs: crash-logs
+Domain/Recovery/RecoveryStore.cs: yyyyMMdd-HHmmssfff
+Editor/Commands/CatalogueValidator.cs: Command '{command.Id}' has no menu path and is not hidden.
+Editor/Commands/CatalogueValidator.cs: Command '{command.Id}' has no right-click title ({command.ContextTitleKey}).
+Editor/Commands/CatalogueValidator.cs: Command '{command.Id}' has no title ({command.TitleKey}).
+Editor/Commands/CatalogueValidator.cs: Command '{command.Id}' is hidden but shown in the toolbar.
+Editor/Commands/CatalogueValidator.cs: Command '{command.Id}' lists gesture {gesture} twice.
+Editor/Commands/CatalogueValidator.cs: Gesture {gesture} is used by '{other.Id}' ({other.Scope}) and '{command.Id}' ({command.Scope}); a Window binding would shadow the Canvas one.
+Editor/Commands/CatalogueValidator.cs: Gesture {gesture} is used by both '{other.Id}' and '{command.Id}' in scope {command.Scope}.
+Editor/Commands/CommandCatalogue.View.cs: 1-zoom-presets
+Editor/Commands/CommandCatalogue.cs: Command id is required.
+Editor/Commands/CommandCatalogue.cs: Duplicate command id '{command.Id}'.
+Editor/EditorSession.ConnectionsSelection.cs: Paste failed: {ex}
+Editor/HelpLinks.cs: https://leeoades.github.io/trizbort/
+Editor/IEditorPrompts.cs: \u0001new region
+Editor/RoomsEdit.cs: No rooms
+Editor/SnapshotMemento.cs: The undo snapshot could not be restored.
+Editor/UndoStack.cs: Cannot undo or redo inside a transaction.
+Editor/UndoStack.cs: The undo stack already belongs to another editor session.
+Editor/UndoStack.cs: The undo stack is not attached to an editor session.
+Export/CodeExportService.cs: A file path is required.
+Export/CodeExporter.cs: A Trizbort Map
+Export/CodeExporter.cs: A Trizbort User
+Export/Domain/Exit.cs: Alleged opposite direction appears to lead somewhere else. Something went wrong whilst building the set of exits from each room.
+Export/Domain/Exit.cs: Unexpected compass point found on 
+Export/Domain/Thing.cs:  has the invalid character
+Export/Domain/Thing.cs:  then male.\n
+Export/Domain/Thing.cs:  then neuter.\n
+Export/Domain/Thing.cs: The properties string 
+Export/Domain/Thing.cs: You defined this as a person and a supporter. This will cause Inform to throw an error.\n
+Export/Domain/Thing.cs: You defined this as a person and container. This will cause Inform to throw an error.\n
+Export/Domain/Thing.cs: You defined this as a person and scenery. Inform allows that, but you may not want to hide this person.\n
+Export/Domain/Thing.cs: You defined this object as both singular and plural.\n
+Export/Domain/Thing.cs: You defined two different genders: 
+Export/Languages/AdventuronExporter.cs:    from, direction, to = [\n
+Export/Languages/AdventuronExporter.cs: Cannot convert a direction to its Adventuron version.
+Export/Languages/AlanExporter.cs:       \"This was marked as a conditional exit in Trizbort, so you'll want to change it.\"
+Export/Languages/AlanExporter.cs:       \"You can't go that way.\"
+Export/Languages/AlanExporter.cs:   End exit.
+Export/Languages/AlanExporter.cs:   Exit {0} to nowhere
+Export/Languages/AlanExporter.cs:   Is Not lit.
+Export/Languages/AlanExporter.cs: -- Alan currently does not process metadata such as {0}, so those will be in the metadata below.
+Export/Languages/AlanExporter.cs: -- All other metadata will be in comments below.
+Export/Languages/AlanExporter.cs: -- Trizbort exports History to the 'about' verb.
+Export/Languages/AlanExporter.cs: Cannot convert a direction to its Inform 7 equivalent.
+Export/Languages/AlanExporter.cs: End The Hero.
+Export/Languages/AlanExporter.cs: End The {0}.
+Export/Languages/AlanExporter.cs: End Verb about.
+Export/Languages/AlanExporter.cs: Story.ni
+Export/Languages/AlanExporter.cs: The hero Isa actor at {0}
+Export/Languages/AlanExporter.cs: The {0} isa location Name '{1}'
+Export/Languages/AlanExporter.cs: Verb about
+Export/Languages/AlanExporter.cs: end The {0}.
+Export/Languages/AlanExporter.cs: title and author
+Export/Languages/AlanExporter.cs: title, author, or description
+Export/Languages/AlanExporter.cs: {name}{(spaceless ? string.Empty : 
+Export/Languages/HugoExporter.cs: ! {0} is an extra StartRoom. 
+Export/Languages/HugoExporter.cs: #include \"verblib.g\" ! grammar must come first
+Export/Languages/HugoExporter.cs: Unrecognised automap direction.
+Export/Languages/HugoExporter.cs: \tFont(BOLD_OFF)
+Export/Languages/HugoExporter.cs: \tFont(BOLD_ON)
+Export/Languages/HugoExporter.cs: \tMovePlayer(location)
+Export/Languages/HugoExporter.cs: \tSTATUSTYPE = 1 !1 = score / turns, 2 = time, 3 = moves: score:
+Export/Languages/HugoExporter.cs: \t\t{location.Room.PrimaryDescription}
+Export/Languages/HugoExporter.cs: \tis not light
+Export/Languages/HugoExporter.cs: \tregion {location.Room.Region}
+Export/Languages/HugoExporter.cs: \t{ToHugoPropertyName(direction)} {exit.Target.ExportName}
+Export/Languages/HugoExporter.cs: player_character you \"you\"
+Export/Languages/HugoExporter.cs: property region
+Export/Languages/HugoExporter.cs: room {location.ExportName}
+Export/Languages/HugoExporter.cs: routine init
+Export/Languages/Inform6Exporter.cs:         door_dir [; if (self in {0}) return {1}; return {2}; ],
+Export/Languages/Inform6Exporter.cs:         door_to [; if (self in {0}) return {1}; return {0};],
+Export/Languages/Inform6Exporter.cs:     ! \"^^Your opening paragraph here...^^\";
+Export/Languages/Inform6Exporter.cs:   has   door {0} {1} {2} {3} ;
+Export/Languages/Inform6Exporter.cs:   with  description
+Export/Languages/Inform6Exporter.cs:   with  name {0},
+Export/Languages/Inform6Exporter.cs: ! {0} is a second start-room according to Trizbort.
+Export/Languages/Inform6Exporter.cs: Constant Headline {0};
+Export/Languages/Inform6Exporter.cs: Constant Story {0};
+Export/Languages/Inform6Exporter.cs: Unrecognized AutoMap direction.
+Export/Languages/Inform6Exporter.cs: Verb meta 'about' * -> About;
+Export/Languages/Inform7Exporter.cs:  It is dark.
+Export/Languages/Inform7Exporter.cs:  It is in {0}.
+Export/Languages/Inform7Exporter.cs:  It is privately-named. The printed name of it is {0}{1} Understand {2} as {3}.
+Export/Languages/Inform7Exporter.cs:  The printed name of it is {0}.
+Export/Languages/Inform7Exporter.cs:  carried by {thing.Container.ExportName}.
+Export/Languages/Inform7Exporter.cs:  in {thing.Container.ExportName}.
+Export/Languages/Inform7Exporter.cs:  in {thing.Location.ExportName}.
+Export/Languages/Inform7Exporter.cs:  part of {thing.Container.ExportName}.
+Export/Languages/Inform7Exporter.cs:  worn by {thing.Container.ExportName}.
+Export/Languages/Inform7Exporter.cs:  {GetInform7Name(oppositeDirection)} of {exit.Target.ExportName} is nowhere.
+Export/Languages/Inform7Exporter.cs: )} and {(exit.Door.Lockable ? 
+Export/Languages/Inform7Exporter.cs: )} and {(exit.Door.Openable ? 
+Export/Languages/Inform7Exporter.cs: . {thing.ExportName} is a container
+Export/Languages/Inform7Exporter.cs: . {thing.ExportName} is a supporter
+Export/Languages/Inform7Exporter.cs: . {thing.ExportName} is scenery
+Export/Languages/Inform7Exporter.cs: Cannot convert a direction to its Inform 7 equivalent.
+Export/Languages/Inform7Exporter.cs: Instead of going {0} from {1}, block conditional exits.
+Export/Languages/Inform7Exporter.cs: Story.ni
+Export/Languages/Inform7Exporter.cs: The description of {exit.ConnectionName} is {ToInform7PrintableString(exit.ConnectionDescription)}.
+Export/Languages/Inform7Exporter.cs: The player is in {0}.
+Export/Languages/Inform7Exporter.cs: The story description is {0}{1}
+Export/Languages/Inform7Exporter.cs: There is a region called {0}.
+Export/Languages/Inform7Exporter.cs: There is a room called {0}.
+Export/Languages/Inform7Exporter.cs: To block conditional exits:
+Export/Languages/Inform7Exporter.cs: Volume Trizbort generated map
+Export/Languages/Inform7Exporter.cs: [Note: there were errors with your bracketed definitions.\n{thing.WarningText}]
+Export/Languages/Inform7Exporter.cs: \"{StripOddCharacters(text, '\'')}\"
+Export/Languages/Inform7Exporter.cs: \"{text.Replace(
+Export/Languages/Inform7Exporter.cs: \r\n[line break]
+Export/Languages/Inform7Exporter.cs: \tsay \"An export nymph appears on your keyboard. She says, 'You can't go that way, as that exit was marked as conditional, you know, a dotted line, in Trizbort. Obviously in your game you'll have a better rationale for this than, er, me.' She looks embarrassed. 'Bye!'\"
+Export/Languages/Inform7Exporter.cs: abouting is an action out of world.
+Export/Languages/Inform7Exporter.cs: book Regionless Rooms
+Export/Languages/Inform7Exporter.cs: book conditional exit warning
+Export/Languages/Inform7Exporter.cs: carry out abouting: say \"{historyCoded}\".
+Export/Languages/Inform7Exporter.cs: chapter about
+Export/Languages/Inform7Exporter.cs: plural-named 
+Export/Languages/Inform7Exporter.cs: proper-named 
+Export/Languages/Inform7Exporter.cs: understand \"about\" as abouting.
+Export/Languages/Inform7Exporter.cs: understand the command \"about\" as something new.
+Export/Languages/Inform7Exporter.cs: {GetArticle(thing)}{thing.ExportName} 
+Export/Languages/Inform7Exporter.cs: {GetInform7Name(direction)} of {location.ExportName} is {exit.Target.ExportName}.
+Export/Languages/Inform7Exporter.cs: {WhatItIs(thing)}
+Export/Languages/Inform7Exporter.cs: {exit.ConnectionName} is a door. {exit.ConnectionName} is {direction.ToString().ToLower()} of {location.ExportName} and {oppositeDirection.ToString().ToLower()} of {exit.Target.ExportName}.  
+Export/Languages/Inform7Exporter.cs: {exit.ConnectionName} is {(exit.Door.Locked ? 
+Export/Languages/Inform7Exporter.cs: {exit.ConnectionName} is {(exit.Door.Open ? 
+Export/Languages/Inform7Exporter.cs: {name}{(spaceless ? string.Empty : 
+Export/Languages/Inform7Exporter.cs: {thing.ExportName} is a 
+Export/Languages/QuestExporter.cs:       <inherit name=\"container_closed\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"editor_object\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"editor_player\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"female\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"male\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"namedfemale\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"namedmale\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"plural\" />
+Export/Languages/QuestExporter.cs:       <inherit name=\"{0}direction\" />
+Export/Languages/QuestExporter.cs:     <attr name=\"grid_border\">{0}</attr>
+Export/Languages/QuestExporter.cs:     <attr name=\"grid_fill\">{0}</attr>
+Export/Languages/QuestExporter.cs:     <attr name=\"grid_length\" type=\"int\">{0}</attr>
+Export/Languages/QuestExporter.cs:     <attr name=\"grid_width\" type=\"int\">{0}</attr>
+Export/Languages/QuestExporter.cs:     <attr name=\"implementation_notes\">{0}</attr>
+Export/Languages/QuestExporter.cs:     <exit alias=\"{0}\" to=\"{1}\">
+Export/Languages/QuestExporter.cs:     <inherit name=\"editor_room\" />
+Export/Languages/QuestExporter.cs:     <object name=\"player\">
+Export/Languages/QuestExporter.cs:     <object name=\"{0}\">
+Export/Languages/QuestExporter.cs:   <game name=\"{0}\">
+Export/Languages/QuestExporter.cs:   <include ref=\"Core.aslx\"/>
+Export/Languages/QuestExporter.cs:   <include ref=\"English.aslx\"/>
+Export/Languages/QuestExporter.cs:   <object name=\"{0}\">
+Export/Languages/QuestExporter.cs: <asl version=\"550\">
+Export/Languages/QuestExporter.cs: Unrecognised automap direction.
+Export/Languages/TadsExporter.cs: #charset \"us-ascii\"
+Export/Languages/TadsExporter.cs: /( {0} is an extra StartRoom. /*
+Export/Languages/TadsExporter.cs: Unrecognised automap direction.
+Export/Languages/TadsExporter.cs: gameMain: GameMainDef
+Export/Languages/TadsExporter.cs: me: Actor
+Export/Languages/TadsExporter.cs: versionInfo : GameID
+Export/Languages/ZilExporter.cs:                       <APPLY <GETP ,HERE ,P?ACTION> ,M-END>
+Export/Languages/ZilExporter.cs:                <COND (<NOT <GAME-VERB?>>
+Export/Languages/ZilExporter.cs:                <PERFORM ,PRSA ,PRSO ,PRSI>
+Export/Languages/ZilExporter.cs:         <SETG HERE <LOC ,WINNER>>>>
+Export/Languages/ZilExporter.cs:     (ADJECTIVE {string.Join($
+Export/Languages/ZilExporter.cs:     (DESC {ToZilString(location.Room.Name)})
+Export/Languages/ZilExporter.cs:     (DESC {ToZilString(thing.DisplayName)})
+Export/Languages/ZilExporter.cs:     (FLAGS LIGHTBIT)
+Export/Languages/ZilExporter.cs:     (FLAGS {GetFlags(thing)})>
+Export/Languages/ZilExporter.cs:     (IN ROOMS)
+Export/Languages/ZilExporter.cs:     (IN {thing.Container.ExportName})
+Export/Languages/ZilExporter.cs:     (IN {thing.Location.ExportName})
+Export/Languages/ZilExporter.cs:     (LDESC {ToZilString(location.Room.PrimaryDescription)})
+Export/Languages/ZilExporter.cs:     (SYNONYM {words[words.Count - 1]})
+Export/Languages/ZilExporter.cs:     ({ToZilPropertyName(direction)} PER TRIZBORT-CONDITIONAL-EXIT)
+Export/Languages/ZilExporter.cs:     ({ToZilPropertyName(direction)} TO {exit.Target.ExportName})
+Export/Languages/ZilExporter.cs:     <MOVE ,PLAYER ,HERE>
+Export/Languages/ZilExporter.cs:     <SETG HERE ,{startingRoom.ExportName}>
+Export/Languages/ZilExporter.cs:     <TELL {DoubleQuote}An export nymph appears on your keyboard. She says, 'You can't go that way, as that exit was marked as conditional, you know, a dotted line, in Trizbort. Obviously in your game you'll have a better rationale for this than, er, me.' She looks embarrassed. 'Bye!'{DoubleQuote} CR>
+Export/Languages/ZilExporter.cs:     <TELL {ToZilString(description)} CR CR>
+Export/Languages/ZilExporter.cs:     <TELL {ToZilString(history)} CR>>
+Export/Languages/ZilExporter.cs: , words.Take(words.Count - 1))})
+Export/Languages/ZilExporter.cs: <CONSTANT GAME-BANNER {DoubleQuote}{title}|An interactive fiction by {author}{DoubleQuote}>
+Export/Languages/ZilExporter.cs: <CONSTANT RELEASEID 1>
+Export/Languages/ZilExporter.cs: <INSERT-FILE {DoubleQuote}parser{DoubleQuote}>
+Export/Languages/ZilExporter.cs: <OBJECT {thing.ExportName}
+Export/Languages/ZilExporter.cs: <ROOM {location.ExportName}
+Export/Languages/ZilExporter.cs: <ROUTINE GO ()
+Export/Languages/ZilExporter.cs: <ROUTINE TRIZBORT-CONDITIONAL-EXIT ()
+Export/Languages/ZilExporter.cs: <SYNTAX ABOUT = V-ABOUT>
+Export/Languages/ZilExporter.cs: <VERSION ZIP>
+Export/Languages/ZilExporter.cs: {DoubleQuote}Main Loop{DoubleQuote}
+Export/Languages/ZilExporter.cs: {DoubleQuote}{title} main file{DoubleQuote}
+Export/PdfMetadata.cs: A Trizbort Map
+Export/PdfMetadata.cs: A Trizbort User
+Extensions/FileExtensions.cs: The pattern must include an index place-holder
+Properties/AssemblyInfo.cs: Trizbort.Core.Tests
+Properties/AssemblyInfo.cs: Trizbort.Tests
+Setup/MapTheme.cs: High contrast
+Setup/MapTheme.cs: Segoe Print
+Setup/MapTheme.cs: Segoe UI
+Setup/MapTheme.cs: trizbort-theme
+Setup/RoomProperties.cs: Light source
+Setup/ThemeLibrary.cs: .trizbort-theme
+UiText.cs: , Args ?? System.Array.Empty<object>())})
+UiText.cs: {Key}({string.Join(
+Util/PathHelper.cs: AS IS

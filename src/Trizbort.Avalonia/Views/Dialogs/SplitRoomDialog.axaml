@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         x:Class="Trizbort.Avalonia.Views.Dialogs.SplitRoomDialog"
         x:DataType="vm:SplitRoomViewModel"
-        Title="Split Room"
+        Title="{l:T splitRoom.splitRoom}"
         Width="1080" SizeToContent="Height"
         MinWidth="720"
         ShowInTaskbar="False"
@@ -27,8 +28,8 @@
         </Grid>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="dialog-button" Content="OK" IsDefault="True" Command="{Binding OkCommand}" />
-            <Button Classes="dialog-button" Content="Cancel" IsCancel="True" Command="{Binding CancelCommand}" />
+            <Button Classes="dialog-button" Content="{l:T common.ok}" IsDefault="True" Command="{Binding OkCommand}" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Command="{Binding CancelCommand}" />
         </StackPanel>
     </StackPanel>
 </Window>

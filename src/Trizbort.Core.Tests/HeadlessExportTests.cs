@@ -47,7 +47,7 @@ public class HeadlessExportTests : IsolatedProjectTests
     results.Count.ShouldBe(9);
     foreach (var result in results)
     {
-      result.Error.ShouldBeNull(result.Flag);
+      result.Error.InWords().ShouldBeNull(result.Flag);
       File.Exists(result.File).ShouldBeTrue(result.Flag);
       new FileInfo(result.File).Length.ShouldBeGreaterThan(0, result.Flag);
     }
@@ -74,8 +74,8 @@ public class HeadlessExportTests : IsolatedProjectTests
     var results = HeadlessExport.Run(options, Project.Current);
 
     results.Count.ShouldBe(2);
-    results.Single(r => r.Flag == "alan").Error.ShouldNotBeNullOrEmpty();
-    results.Single(r => r.Flag == "tads").Error.ShouldBeNull();
+    results.Single(r => r.Flag == "alan").Error.InWords().ShouldNotBeNullOrEmpty();
+    results.Single(r => r.Flag == "tads").Error.InWords().ShouldBeNull();
   }
 
   [Test]

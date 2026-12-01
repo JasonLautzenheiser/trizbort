@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
              xmlns:converters="using:Trizbort.Avalonia.Converters"
              x:Class="Trizbort.Avalonia.Controls.ColorPickerButton"
              x:Name="root">
@@ -19,10 +20,10 @@
                             <Setter Property="BorderThickness" Value="1" />
                         </Style>
                     </StackPanel.Styles>
-                    <TextBlock Text="Choose Colour" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{l:T colourPicker.chooseColour}" FontWeight="SemiBold" FontSize="12" />
 
                     <!-- Transparent / Default option -->
-                    <Button Content="Default / Transparent"
+                    <Button Content="{l:T colourPicker.defaultTransparent}"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
                             Height="28"
@@ -32,38 +33,38 @@
 
                     <!-- Preset Palette Grid -->
                     <WrapPanel Width="340" Margin="0,2">
-                        <Button Width="24" Height="24" Margin="2" Background="Black" Click="OnPaletteColorClick" Tag="Black" ToolTip.Tip="Black" />
-                        <Button Width="24" Height="24" Margin="2" Background="White" Click="OnPaletteColorClick" Tag="White" ToolTip.Tip="White" />
-                        <Button Width="24" Height="24" Margin="2" Background="Gray" Click="OnPaletteColorClick" Tag="Gray" ToolTip.Tip="Gray" />
-                        <Button Width="24" Height="24" Margin="2" Background="LightGray" Click="OnPaletteColorClick" Tag="LightGray" ToolTip.Tip="LightGray" />
-                        <Button Width="24" Height="24" Margin="2" Background="DarkRed" Click="OnPaletteColorClick" Tag="DarkRed" ToolTip.Tip="DarkRed" />
-                        <Button Width="24" Height="24" Margin="2" Background="Red" Click="OnPaletteColorClick" Tag="Red" ToolTip.Tip="Red" />
-                        <Button Width="24" Height="24" Margin="2" Background="Orange" Click="OnPaletteColorClick" Tag="Orange" ToolTip.Tip="Orange" />
-                        <Button Width="24" Height="24" Margin="2" Background="Gold" Click="OnPaletteColorClick" Tag="Gold" ToolTip.Tip="Gold" />
-                        <Button Width="24" Height="24" Margin="2" Background="LightYellow" Click="OnPaletteColorClick" Tag="LightYellow" ToolTip.Tip="LightYellow" />
-                        <Button Width="24" Height="24" Margin="2" Background="Green" Click="OnPaletteColorClick" Tag="Green" ToolTip.Tip="Green" />
-                        <Button Width="24" Height="24" Margin="2" Background="ForestGreen" Click="OnPaletteColorClick" Tag="ForestGreen" ToolTip.Tip="ForestGreen" />
-                        <Button Width="24" Height="24" Margin="2" Background="LightGreen" Click="OnPaletteColorClick" Tag="LightGreen" ToolTip.Tip="LightGreen" />
-                        <Button Width="24" Height="24" Margin="2" Background="MidnightBlue" Click="OnPaletteColorClick" Tag="MidnightBlue" ToolTip.Tip="MidnightBlue" />
-                        <Button Width="24" Height="24" Margin="2" Background="Blue" Click="OnPaletteColorClick" Tag="Blue" ToolTip.Tip="Blue" />
-                        <Button Width="24" Height="24" Margin="2" Background="DeepSkyBlue" Click="OnPaletteColorClick" Tag="DeepSkyBlue" ToolTip.Tip="DeepSkyBlue" />
-                        <Button Width="24" Height="24" Margin="2" Background="LightBlue" Click="OnPaletteColorClick" Tag="LightBlue" ToolTip.Tip="LightBlue" />
-                        <Button Width="24" Height="24" Margin="2" Background="Purple" Click="OnPaletteColorClick" Tag="Purple" ToolTip.Tip="Purple" />
-                        <Button Width="24" Height="24" Margin="2" Background="Magenta" Click="OnPaletteColorClick" Tag="Magenta" ToolTip.Tip="Magenta" />
-                        <Button Width="24" Height="24" Margin="2" Background="SaddleBrown" Click="OnPaletteColorClick" Tag="SaddleBrown" ToolTip.Tip="SaddleBrown" />
-                        <Button Width="24" Height="24" Margin="2" Background="Tan" Click="OnPaletteColorClick" Tag="Tan" ToolTip.Tip="Tan" />
+                        <Button Width="24" Height="24" Margin="2" Background="Black" Click="OnPaletteColorClick" Tag="Black" ToolTip.Tip="{l:T colourPicker.black}" />
+                        <Button Width="24" Height="24" Margin="2" Background="White" Click="OnPaletteColorClick" Tag="White" ToolTip.Tip="{l:T colourPicker.white}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Gray" Click="OnPaletteColorClick" Tag="Gray" ToolTip.Tip="{l:T colourPicker.gray}" />
+                        <Button Width="24" Height="24" Margin="2" Background="LightGray" Click="OnPaletteColorClick" Tag="LightGray" ToolTip.Tip="{l:T colourPicker.lightgray}" />
+                        <Button Width="24" Height="24" Margin="2" Background="DarkRed" Click="OnPaletteColorClick" Tag="DarkRed" ToolTip.Tip="{l:T colourPicker.darkred}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Red" Click="OnPaletteColorClick" Tag="Red" ToolTip.Tip="{l:T colourPicker.red}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Orange" Click="OnPaletteColorClick" Tag="Orange" ToolTip.Tip="{l:T colourPicker.orange}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Gold" Click="OnPaletteColorClick" Tag="Gold" ToolTip.Tip="{l:T colourPicker.gold}" />
+                        <Button Width="24" Height="24" Margin="2" Background="LightYellow" Click="OnPaletteColorClick" Tag="LightYellow" ToolTip.Tip="{l:T colourPicker.lightyellow}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Green" Click="OnPaletteColorClick" Tag="Green" ToolTip.Tip="{l:T colourPicker.green}" />
+                        <Button Width="24" Height="24" Margin="2" Background="ForestGreen" Click="OnPaletteColorClick" Tag="ForestGreen" ToolTip.Tip="{l:T colourPicker.forestgreen}" />
+                        <Button Width="24" Height="24" Margin="2" Background="LightGreen" Click="OnPaletteColorClick" Tag="LightGreen" ToolTip.Tip="{l:T colourPicker.lightgreen}" />
+                        <Button Width="24" Height="24" Margin="2" Background="MidnightBlue" Click="OnPaletteColorClick" Tag="MidnightBlue" ToolTip.Tip="{l:T colourPicker.midnightblue}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Blue" Click="OnPaletteColorClick" Tag="Blue" ToolTip.Tip="{l:T colourPicker.blue}" />
+                        <Button Width="24" Height="24" Margin="2" Background="DeepSkyBlue" Click="OnPaletteColorClick" Tag="DeepSkyBlue" ToolTip.Tip="{l:T colourPicker.deepskyblue}" />
+                        <Button Width="24" Height="24" Margin="2" Background="LightBlue" Click="OnPaletteColorClick" Tag="LightBlue" ToolTip.Tip="{l:T colourPicker.lightblue}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Purple" Click="OnPaletteColorClick" Tag="Purple" ToolTip.Tip="{l:T colourPicker.purple}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Magenta" Click="OnPaletteColorClick" Tag="Magenta" ToolTip.Tip="{l:T colourPicker.magenta}" />
+                        <Button Width="24" Height="24" Margin="2" Background="SaddleBrown" Click="OnPaletteColorClick" Tag="SaddleBrown" ToolTip.Tip="{l:T colourPicker.saddlebrown}" />
+                        <Button Width="24" Height="24" Margin="2" Background="Tan" Click="OnPaletteColorClick" Tag="Tan" ToolTip.Tip="{l:T colourPicker.tan}" />
                     </WrapPanel>
 
                     <Separator Margin="0,2" />
 
                     <!-- Custom Hex Box -->
                     <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                        <TextBox x:Name="HexInput" Watermark="#RRGGBB" Height="28" FontSize="11" />
-                        <Button Grid.Column="1" Content="Set" Height="28" Margin="4,0,0,0" Click="OnHexSetClick" />
+                        <TextBox x:Name="HexInput" Watermark="{l:T colourPicker.rrggbb}" Height="28" FontSize="11" />
+                        <Button Grid.Column="1" Content="{l:T colourPicker.set}" Height="28" Margin="4,0,0,0" Click="OnHexSetClick" />
                     </Grid>
 
                     <!-- Full colour view -->
-                    <ToggleButton x:Name="MoreToggle" Content="More..."
+                    <ToggleButton x:Name="MoreToggle" Content="{l:T colourPicker.more}"
                                   HorizontalAlignment="Stretch"
                                   HorizontalContentAlignment="Center"
                                   Height="28" />
@@ -74,9 +75,9 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button x:Name="OkButton" Content="OK" MinWidth="80" MinHeight="28"
+                        <Button x:Name="OkButton" Content="{l:T common.ok}" MinWidth="80" MinHeight="28"
                                 HorizontalContentAlignment="Center" Click="OnOkClick" />
-                        <Button x:Name="CancelButton" Content="Cancel" MinWidth="80" MinHeight="28"
+                        <Button x:Name="CancelButton" Content="{l:T common.cancel}" MinWidth="80" MinHeight="28"
                                 HorizontalContentAlignment="Center" Click="OnCancelClick" />
                     </StackPanel>
                 </StackPanel>
@@ -99,8 +100,8 @@
     </Button>
     <Button x:Name="ClearButton" Grid.Column="1" Width="30" Height="30" Padding="0" Margin="4,0,0,0"
             Content="&#x2715;" FontSize="12"
-            ToolTip.Tip="Clear colour"
-            AutomationProperties.Name="Clear colour"
+            ToolTip.Tip="{l:T colourPicker.clearColour}"
+            AutomationProperties.Name="{l:T colourPicker.clearColour}"
             Click="OnTransparentClick" />
     </Grid>
 </UserControl>

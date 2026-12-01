@@ -8,15 +8,20 @@ public static class CatalogueValidator
   ///   Returns a description of each problem found. A gesture may be used by only one command, whatever the scope:
   ///   two commands in the same scope would collide, and a Window gesture would shadow a Canvas one.
   /// </summary>
-  public static IReadOnlyList<string> Validate(CommandCatalogue catalogue)
+  /// <param name="hasText">
+  ///   Whether the app has text for a key (its language): when given, each title key must have some. Core has no text.
+  /// </param>
+  public static IReadOnlyList<string> Validate(CommandCatalogue catalogue, System.Func<string, bool> hasText = null)
   {
     var problems = new List<string>();
     var owners = new Dictionary<KeyGesture, EditorCommand>();
 
     foreach (var command in catalogue.All)
     {
-      if (string.IsNullOrWhiteSpace(command.Title))
-        problems.Add($"Command '{command.Id}' has no title.");
+      if (hasText != null && !hasText(command.TitleKey))
+        problems.Add($"Command '{command.Id}' has no title ({command.TitleKey}).");
+      if (hasText != null && command.ContextTitleKey != null && !hasText(command.ContextTitleKey))
+        problems.Add($"Command '{command.Id}' has no right-click title ({command.ContextTitleKey}).");
       if (string.IsNullOrWhiteSpace(command.MenuPath) && !command.Hidden)
         problems.Add($"Command '{command.Id}' has no menu path and is not hidden.");
       if (command.Hidden && command.ShowInToolbar)

@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.IO;
 using Trizbort.Avalonia.Controls;
 using Trizbort.Avalonia.ViewModels;
@@ -36,7 +37,7 @@ public static class WebAndSmartSaveCommands
         if (!opened) return;
 
         if (vm.IsAutomapActive) vm.StopAutomap();
-        vm.StatusText = $"Opened map: {MapUrl.FileName(new Uri(session.Project.FileName))}";
+        vm.StatusText = Strings.Text("status.openedMap", "Opened map: {0}", MapUrl.FileName(new Uri(session.Project.FileName)));
     }
 
     public static async Task SmartSaveAsync(EditorSession session, MainWindowViewModel vm)
@@ -46,7 +47,7 @@ public static class WebAndSmartSaveCommands
             ApplicationSettingsController.AppSettings,
             SmartSaveExporters,
             saveAs => saveAs ? vm.SaveMapAsAsync() : vm.SaveMapAsync());
-        if (done) vm.StatusText = "Smart Save complete";
+        if (done) vm.StatusText = Strings.Get("status.smartSaveComplete", "Smart Save complete");
     }
 }
 
@@ -59,7 +60,7 @@ public sealed class SkiaMapImageWriter : IMapImageWriter
         ArgumentException.ThrowIfNullOrEmpty(path);
 
         using var bitmap = MapCanvasControl.RenderToBitmap(project);
-        if (bitmap == null) throw new InvalidOperationException("Cannot export an empty map.");
+        if (bitmap == null) throw new InvalidOperationException(Strings.Get("status.cannotExportAnEmptyMap", "Cannot export an empty map."));
 
         using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write))
         {

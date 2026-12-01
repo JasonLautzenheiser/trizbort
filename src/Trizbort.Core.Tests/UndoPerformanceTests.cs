@@ -95,7 +95,7 @@ public class UndoPerformanceTests
 
   private void RecordMove(int i)
   {
-    using (_session.BeginTransaction("Move"))
+    using (_session.BeginTransaction(UiText.Plain("Move")))
     {
       Project.Current.Elements.OfType<Room>().First().Position = new Vector(10 + i * 20, 10);
     }

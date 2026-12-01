@@ -37,13 +37,13 @@ public sealed partial class EditorSession
     var backgrounds = Project.Elements.OfType<Background>().ToList();
     if (backgrounds.Count > 0) background.ZOrder = backgrounds.Max(b => b.ZOrder) + 1;
 
-    Execute("Add background", () => Project.Elements.Add(background), new Element[] { background });
+    Execute(new UiText("undo.addBackground"), () => Project.Elements.Add(background), new Element[] { background });
     Selection.Set(new Element[] { background });
     Project.ActiveSelectedElement = background;
     RaiseChanged(EditorChange.Model);
 
     if (openProperties) await ShowPropertiesAsync(background);
-    PostStatusMessage("Added background");
+    PostStatusMessage(new UiText("status.addedBackground"));
     return background;
   }
 

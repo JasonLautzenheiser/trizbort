@@ -65,7 +65,7 @@ While automap runs, its controls sit in a panel beside the map.
 - **Where you are** names the room you're in. On the map that room glows and carries a token, like a playing piece on
   a board. If automap has lost track, drag the token onto the right room, or right-click the room and choose
   **Automap: I'm Here**. The dot beside the name is green while automap is mapping, amber while it isn't changing the
-  map, and grey in the dark. **Centre on Current Room** moves the map to it.
+  map, and grey in the dark. **Center on Current Room** moves the map to it.
 - **Somewhere not on the map?** **Add Current Room** puts it on the map beside the room you came from.
 - **Transcript** steps through the game: **Next Move** (**Alt+Right**), **Previous Move** (**Alt+Left**), which goes back without
   changing the map, and **Pause**. "Move 12 of 4,567" counts the commands you typed.

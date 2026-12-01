@@ -36,7 +36,7 @@ public class TidyMapDialogTests
         owner.Show();
         var prompts = new AvaloniaEditorPrompts(() => owner);
 
-        var result = await prompts.RunWithProgressAsync("Tidy map", "Tidying...", 1000, _ => 42);
+        var result = await prompts.RunWithProgressAsync(UiText.Plain("Tidy map"), UiText.Plain("Tidying..."), 1000, _ => 42);
 
         result.ShouldBe(42);
         owner.OwnedWindows.ShouldBeEmpty();
@@ -50,7 +50,7 @@ public class TidyMapDialogTests
         var prompts = new AvaloniaEditorPrompts(() => owner);
         var ranOnUiThread = true;
 
-        var running = prompts.RunWithProgressAsync("Tidy map", "Tidying...", 5000, token =>
+        var running = prompts.RunWithProgressAsync(UiText.Plain("Tidy map"), UiText.Plain("Tidying..."), 5000, token =>
         {
             ranOnUiThread = Dispatcher.UIThread.CheckAccess();
             while (!token.IsCancellationRequested) Thread.Sleep(10);

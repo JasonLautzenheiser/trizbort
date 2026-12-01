@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Trizbort.Avalonia.Localisation"
         xmlns:vm="using:Trizbort.Avalonia.ViewModels"
         xmlns:controls="using:Trizbort.Avalonia.Controls"
         x:Class="Trizbort.Avalonia.Views.Dialogs.MapThemeDialog"
         x:DataType="vm:MapThemeViewModel"
-        Title="Map Theme"
+        Title="{l:T mapTheme.mapTheme}"
         Width="1120" Height="740"
         MinWidth="600" MinHeight="400"
         WindowStartupLocation="CenterOwner"
@@ -32,17 +33,17 @@
             <!-- the themes -->
             <DockPanel Grid.Column="0">
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
-                    <Button x:Name="DuplicateButton" Content="_Duplicate" HorizontalAlignment="Stretch"
+                    <Button x:Name="DuplicateButton" Content="{l:T mapTheme.duplicate}" HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center" Click="OnDuplicateClick"
-                            ToolTip.Tip="Copies the chosen theme into My themes, where you can change it and rename it." />
-                    <Button x:Name="ImportButton" Content="_Import Theme..." HorizontalAlignment="Stretch"
+                            ToolTip.Tip="{l:T mapTheme.copiesTheChosenThemeInto}" />
+                    <Button x:Name="ImportButton" Content="{l:T mapTheme.importTheme}" HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center" Click="OnImportThemeClick"
-                            ToolTip.Tip="Adds a .trizbort-theme file to My themes, for every map." />
-                    <Button x:Name="ExportButton" Content="_Export Theme..." HorizontalAlignment="Stretch"
+                            ToolTip.Tip="{l:T mapTheme.addsATrizbortThemeFile}" />
+                    <Button x:Name="ExportButton" Content="{l:T mapTheme.exportTheme}" HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center" Click="OnExportThemeClick"
-                            ToolTip.Tip="Saves the chosen theme to a file to share." />
+                            ToolTip.Tip="{l:T mapTheme.savesTheChosenThemeTo}" />
                 </StackPanel>
-                <Label DockPanel.Dock="Top" Classes="field-label" Content="_Themes:" Target="{Binding #ThemeList}" />
+                <Label DockPanel.Dock="Top" Classes="field-label" Content="{l:T mapTheme.themes}" Target="{Binding #ThemeList}" />
                 <ListBox x:Name="ThemeList" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedEntry}">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ThemeEntry">
@@ -56,7 +57,7 @@
                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="Medium"
                                                TextTrimming="CharacterEllipsis" MaxWidth="120" />
                                     <TextBlock Text="•" IsVisible="{Binding IsChanged}" VerticalAlignment="Center"
-                                               ToolTip.Tip="Changed" Foreground="#2F5BD3" />
+                                               ToolTip.Tip="{l:T mapTheme.changed}" Foreground="#2F5BD3" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -72,15 +73,15 @@
                                    FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" IsVisible="{Binding CanRename}"
                                  FontSize="16" MaxWidth="320" HorizontalAlignment="Left" MinWidth="160" Margin="0,0,8,0"
-                                 AutomationProperties.Name="Theme name" />
+                                 AutomationProperties.Name="{l:T mapTheme.themeName}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="UndoButton" Content="Undo" Click="OnUndoClick" IsEnabled="{Binding Designer.CanUndo, FallbackValue=False}"
-                                ToolTip.Tip="Undo the last change to this theme (Ctrl+Z)" />
-                        <Button x:Name="RedoButton" Content="Redo" Click="OnRedoClick" IsEnabled="{Binding Designer.CanRedo, FallbackValue=False}" />
-                        <Button x:Name="DeleteButton" Content="De_lete" Click="OnDeleteThemeClick"
+                        <Button x:Name="UndoButton" Content="{l:T mapTheme.undo}" Click="OnUndoClick" IsEnabled="{Binding Designer.CanUndo, FallbackValue=False}"
+                                ToolTip.Tip="{l:T mapTheme.undoTheLastChangeTo}" />
+                        <Button x:Name="RedoButton" Content="{l:T mapTheme.redo}" Click="OnRedoClick" IsEnabled="{Binding Designer.CanRedo, FallbackValue=False}" />
+                        <Button x:Name="DeleteButton" Content="{l:T mapTheme.delete}" Click="OnDeleteThemeClick"
                                 IsVisible="{Binding SelectedEntry.IsMine, FallbackValue=False}"
-                                ToolTip.Tip="Removes this theme from My themes." />
+                                ToolTip.Tip="{l:T mapTheme.removesThisThemeFromMy}" />
                     </StackPanel>
                 </Grid>
                 <TextBlock Grid.Row="1" Text="{Binding SelectedNote}" Classes="hint" TextWrapping="Wrap" />
@@ -98,30 +99,30 @@
                                         <StackPanel Spacing="6">
                                             <TextBlock Text="{Binding SelectedTitle}" FontWeight="SemiBold" FontSize="12" />
                                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsReadOnly}">
-                                                <TextBlock Classes="caption" Text="Built-in themes can't be changed." />
-                                                <Button Content="Duplicate to change it" Click="OnDuplicateClick" />
+                                                <TextBlock Classes="caption" Text="{l:T mapTheme.builtInThemesCantBe}" />
+                                                <Button Content="{l:T mapTheme.duplicateToChangeIt}" Click="OnDuplicateClick" />
                                             </StackPanel>
 
                                             <StackPanel Spacing="6" IsVisible="{Binding IsEditable}">
                                                 <!-- text: font, size, bold, italic, colour -->
                                                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsText}">
                                                     <ComboBox x:Name="FontBox" ItemsSource="{Binding FontNames}" SelectedItem="{Binding FontName}"
-                                                              Width="170" AutomationProperties.Name="Font" />
-                                                    <Button Classes="step" Content="−" Tag="smaller" Click="OnStepClick" ToolTip.Tip="Smaller" />
+                                                              Width="170" AutomationProperties.Name="{l:T mapTheme.font}" />
+                                                    <Button Classes="step" Content="−" Tag="smaller" Click="OnStepClick" ToolTip.Tip="{l:T mapTheme.smaller}" />
                                                     <TextBlock Classes="value" Text="{Binding FontSize}" />
-                                                    <Button Classes="step" Content="+" Tag="larger" Click="OnStepClick" ToolTip.Tip="Larger" />
-                                                    <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding IsBold}" ToolTip.Tip="Bold" />
-                                                    <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding IsItalic}" ToolTip.Tip="Italic" />
+                                                    <Button Classes="step" Content="+" Tag="larger" Click="OnStepClick" ToolTip.Tip="{l:T mapTheme.larger}" />
+                                                    <ToggleButton Content="{l:T mapTheme.b}" FontWeight="Bold" IsChecked="{Binding IsBold}" ToolTip.Tip="{l:T mapTheme.bold}" />
+                                                    <ToggleButton Content="{l:T mapTheme.i}" FontStyle="Italic" IsChecked="{Binding IsItalic}" ToolTip.Tip="{l:T mapTheme.italic}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding TextColor}" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsObjects}">
-                                                    <TextBlock Classes="caption" Text="Drag the list round the room, or into it. Gap" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.dragTheListRoundThe}" />
                                                     <Button Classes="step" Content="−" Tag="objectsCloser" Click="OnStepClick" />
                                                     <TextBlock Classes="value" Text="{Binding ObjectOffset}" />
                                                     <Button Classes="step" Content="+" Tag="objectsFurther" Click="OnStepClick" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsJoinLabel}">
-                                                    <TextBlock Classes="caption" Text="Gap from the join" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.gapFromTheJoin}" />
                                                     <Button Classes="step" Content="−" Tag="labelCloser" Click="OnStepClick" />
                                                     <TextBlock Classes="value" Text="{Binding LabelGap}" />
                                                     <Button Classes="step" Content="+" Tag="labelFurther" Click="OnStepClick" />
@@ -129,80 +130,80 @@
 
                                                 <!-- room: shape, fill, border -->
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsRoom}">
-                                                    <RadioButton GroupName="shape" Content="Square" IsChecked="{Binding IsSquare}" />
-                                                    <RadioButton GroupName="shape" Content="Rounded" IsChecked="{Binding IsRounded}" />
-                                                    <RadioButton GroupName="shape" Content="Ellipse" IsChecked="{Binding IsEllipse}" />
-                                                    <RadioButton GroupName="shape" Content="Octagon" IsChecked="{Binding IsOctagonal}" />
+                                                    <RadioButton GroupName="shape" Content="{l:T mapTheme.square}" IsChecked="{Binding IsSquare}" />
+                                                    <RadioButton GroupName="shape" Content="{l:T mapTheme.rounded}" IsChecked="{Binding IsRounded}" />
+                                                    <RadioButton GroupName="shape" Content="{l:T mapTheme.ellipse}" IsChecked="{Binding IsEllipse}" />
+                                                    <RadioButton GroupName="shape" Content="{l:T mapTheme.octagon}" IsChecked="{Binding IsOctagonal}" />
                                                     <!-- here too, with the shape (Lee, 29 Nov 2026); it draws the joins by hand as well -->
-                                                    <CheckBox Content="Hand-_drawn" IsChecked="{Binding HandDrawn}"
-                                                              ToolTip.Tip="Rooms and joins look drawn by hand" />
+                                                    <CheckBox Content="{l:T mapTheme.handDrawn}" IsChecked="{Binding HandDrawn}"
+                                                              ToolTip.Tip="{l:T mapTheme.roomsAndJoinsLookDrawn}" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsRoom}">
-                                                    <TextBlock Classes="caption" Text="Fill" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.fill}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding RoomFill}" />
-                                                    <TextBlock Classes="caption" Text="Border" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.border}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding BorderColor}" />
                                                 </StackPanel>
 
                                                 <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="4"
                                                       IsVisible="{Binding IsDarkCorner}">
-                                                    <TextBlock Classes="caption" Text="Dark corner" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.darkCorner}" />
                                                     <Button Grid.Column="1" Classes="step" Content="−" Tag="cornerSmaller" Click="OnStepClick"
-                                                            ToolTip.Tip="A smaller corner on dark rooms" />
+                                                            ToolTip.Tip="{l:T mapTheme.aSmallerCornerOnDark}" />
                                                     <TextBlock Grid.Column="2" Classes="value" Text="{Binding DarkCornerSize}" />
                                                     <Button Grid.Column="3" Classes="step" Content="+" Tag="cornerLarger" Click="OnStepClick"
-                                                            ToolTip.Tip="A bigger corner on dark rooms" />
-                                                    <TextBlock Grid.Row="1" Classes="caption" Text="All marks" />
+                                                            ToolTip.Tip="{l:T mapTheme.aBiggerCornerOnDark}" />
+                                                    <TextBlock Grid.Row="1" Classes="caption" Text="{l:T mapTheme.allMarks}" />
                                                     <Button Grid.Row="1" Grid.Column="1" Classes="step" Content="−" Tag="marksFainter" Click="OnStepClick"
                                                             IsEnabled="{Binding CanMarksFainter}"
-                                                            ToolTip.Tip="Every room property's mark fainter: smaller and lighter" />
+                                                            ToolTip.Tip="{l:T mapTheme.everyRoomPropertysMarkFainter}" />
                                                     <TextBlock Grid.Row="1" Grid.Column="2" Classes="value" Text="{Binding MarkProminence}" />
                                                     <Button Grid.Row="1" Grid.Column="3" Classes="step" Content="+" Tag="marksBolder" Click="OnStepClick"
                                                             IsEnabled="{Binding CanMarksBolder}"
-                                                            ToolTip.Tip="Every room property's mark bolder: bigger and heavier" />
+                                                            ToolTip.Tip="{l:T mapTheme.everyRoomPropertysMarkBolder}" />
                                                 </Grid>
 
                                                 <!-- joins: thickness, arrow, stalk, colour -->
                                                 <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="4" RowSpacing="4"
                                                       IsVisible="{Binding IsJoin}">
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="caption" Text="Thickness" />
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="caption" Text="{l:T mapTheme.thickness}" />
                                                     <Button Grid.Row="0" Grid.Column="1" Classes="step" Content="−" Tag="thinner" Click="OnStepClick" />
                                                     <TextBlock Grid.Row="0" Grid.Column="2" Classes="value" Text="{Binding LineWidth}" />
                                                     <Button Grid.Row="0" Grid.Column="3" Classes="step" Content="+" Tag="thicker" Click="OnStepClick" />
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="caption" Text="Arrow" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="caption" Text="{l:T mapTheme.arrow}" />
                                                     <Button Grid.Row="1" Grid.Column="1" Classes="step" Content="−" Tag="smallerArrow" Click="OnStepClick" />
                                                     <TextBlock Grid.Row="1" Grid.Column="2" Classes="value" Text="{Binding ArrowSize}" />
                                                     <Button Grid.Row="1" Grid.Column="3" Classes="step" Content="+" Tag="biggerArrow" Click="OnStepClick" />
-                                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="caption" Text="Straight out of a room" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="caption" Text="{l:T mapTheme.straightOutOfARoom}" />
                                                     <Button Grid.Row="2" Grid.Column="1" Classes="step" Content="−" Tag="shorterStalk" Click="OnStepClick" />
                                                     <TextBlock Grid.Row="2" Grid.Column="2" Classes="value" Text="{Binding StalkLength}" />
                                                     <Button Grid.Row="2" Grid.Column="3" Classes="step" Content="+" Tag="longerStalk" Click="OnStepClick" />
-                                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="caption" Text="Colour" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="caption" Text="{l:T mapTheme.colour}" />
                                                     <controls:ColorPickerButton Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" AllowNoColor="False"
                                                                                 SelectedColor="{Binding LineColor}" />
                                                 </Grid>
 
                                                 <!-- the special rooms' colours -->
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsEndRoom}">
-                                                    <TextBlock Classes="caption" Text="Glow round the end room" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.glowRoundTheEndRoom}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding EndRoomColor}" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsSelectedRoom}">
-                                                    <TextBlock Classes="caption" Text="Rooms, labels and joins you've selected" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.roomsLabelsAndJoinsYouve}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding SelectedLineColor}" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsHoverRoom}">
-                                                    <TextBlock Classes="caption" Text="What's under the mouse" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.whatsUnderTheMouse}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding HoverLineColor}" />
                                                 </StackPanel>
 
                                                 <!-- the map itself -->
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCanvas}">
-                                                    <TextBlock Classes="caption" Text="Canvas" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.canvas}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding CanvasColor}" />
-                                                    <TextBlock Classes="caption" Text="Grid" />
+                                                    <TextBlock Classes="caption" Text="{l:T mapTheme.grid}" />
                                                     <controls:ColorPickerButton AllowNoColor="False" SelectedColor="{Binding GridColor}" />
-                                                    <CheckBox Content="_Hand-drawn" IsChecked="{Binding HandDrawn}" />
+                                                    <CheckBox Content="{l:T mapTheme.handDrawn2}" IsChecked="{Binding HandDrawn}" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </StackPanel>
@@ -215,9 +216,9 @@
         </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Classes="dialog-button" Content="_Apply Theme" IsDefault="True" IsEnabled="{Binding CanApply}"
+            <Button Classes="dialog-button" Content="{l:T mapTheme.applyTheme}" IsDefault="True" IsEnabled="{Binding CanApply}"
                     Click="OnApplyClick" />
-            <Button Classes="dialog-button" Content="_Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Classes="dialog-button" Content="{l:T common.cancel}" IsCancel="True" Click="OnCancelClick" />
         </StackPanel>
     </Grid>
 </Window>

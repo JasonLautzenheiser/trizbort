@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -88,7 +89,7 @@ public partial class LabelStylesEditorViewModel : ViewModelBase
         if (newFrom != null)
         {
             // Save as a New Style, from a label's own look: based on its style, with what the label changed
-            var style = _set.Add("New Style", _set.Has(selectId) ? selectId : LabelStyle.DefaultId);
+            var style = _set.Add(Strings.Get("labelStyles.newStyle", "New Style"), _set.Has(selectId) ? selectId : LabelStyle.DefaultId);
             style.SetFrom(newFrom);
             selectId = style.Id;
         }
@@ -117,7 +118,7 @@ public partial class LabelStylesEditorViewModel : ViewModelBase
     private void AddStyle()
     {
         var basedOn = Selected?.Id ?? LabelStyle.DefaultId;
-        var style = _set.Add("New Style", basedOn);
+        var style = _set.Add(Strings.Get("labelStyles.newStyle", "New Style"), basedOn);
         Refresh(style.Id);
     }
 
@@ -265,8 +266,8 @@ public partial class LabelStylesEditorViewModel : ViewModelBase
     private string From(LabelStyle style, Func<LabelStyle, bool> sets)
     {
         if (sets(style)) return string.Empty;
-        if (style.IsDefault) return "Recast's default";
+        if (style.IsDefault) return Strings.Get("labelStyles.recastsDefault", "Recast's default");
         var source = _set.SourceOf(style, sets);
-        return "from " + (source?.Name ?? "Recast's default");
+        return Strings.Get("labelStyles.from", "from ") + (source?.Name ?? Strings.Get("labelStyles.recastsDefault", "Recast's default"));
     }
 }

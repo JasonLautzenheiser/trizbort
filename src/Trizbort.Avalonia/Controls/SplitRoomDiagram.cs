@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
@@ -79,7 +80,7 @@ public sealed class SplitRoomDiagram : Control
     private bool GoesIn(SplitRoomJoin join) => join.Exit.Loop ? join.Moves && ShowsNew : join.Exit.Inward;
 
     private string OtherOf(SplitRoomJoin join) =>
-        !join.Exit.Loop ? join.Exit.Other : join.Moves ? ShowsNew ? "the original" : "the new one" : string.Empty;
+        !join.Exit.Loop ? join.Exit.Other : join.Moves ? ShowsNew ? Strings.Get("splitRoomDiagram.theOriginal", "the original") : Strings.Get("splitRoomDiagram.theNewOne", "the new one") : string.Empty;
 
     /// <summary>The way whose line is at <paramref name="point" />, or null.</summary>
     internal SplitRoomJoin? JoinAt(Point point)
@@ -107,7 +108,7 @@ public sealed class SplitRoomDiagram : Control
         if (over == _hover) return;
         _hover = over;
         Cursor = new Cursor(over != null ? StandardCursorType.Hand : StandardCursorType.Arrow);
-        ToolTip.SetTip(this, over == null ? null : over.Text + (ShowsNew ? ": click to keep it on the original" : ": click to move it to the new room"));
+        ToolTip.SetTip(this, over == null ? null : over.Text + (ShowsNew ? Strings.Get("splitRoomDiagram.clickToKeepItOn", ": click to keep it on the original") : Strings.Get("splitRoomDiagram.clickToMoveItTo", ": click to move it to the new room")));
         InvalidateVisual();
     }
 

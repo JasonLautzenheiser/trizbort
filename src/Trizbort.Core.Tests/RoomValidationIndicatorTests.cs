@@ -83,8 +83,8 @@ public class RoomValidationIndicatorTests
     var model = TooltipModel.Create(room);
 
     model.ShouldNotBeNull();
-    model.Title.ShouldBe("Same - Room validation issues:");
-    model.Body.ShouldContain("The room name is not unique.");
+    model.Title.InWords().ShouldBe("Same - Room validation issues:");
+    model.Body.InWords().ShouldContain("The room name is not unique.");
     room.GetToolTipColor().ToArgb().ShouldBe(Color.Red.ToArgb());
   }
 
@@ -96,7 +96,7 @@ public class RoomValidationIndicatorTests
     var model = TooltipModel.Create(room);
 
     model.ShouldNotBeNull();
-    model.Title.ShouldNotContain("validation");
+    model.Title.InWords().ShouldNotContain("validation");
     room.GetToolTipColor().ToArgb().ShouldBe(Color.LightBlue.ToArgb());
   }
 }

@@ -67,7 +67,7 @@ public class RecoveryTests
 
     private void AddRoom(string name)
     {
-        _session!.Execute("Add room", () => Project.Current.Elements.Add(
+        _session!.Execute(UiText.Plain("Add room"), () => Project.Current.Elements.Add(
             new Room(Project.Current) { Name = name, Position = new Vector(0, 0), Size = new Vector(96, 64) }));
     }
 

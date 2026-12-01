@@ -211,7 +211,7 @@ public sealed class CanvasInteraction : IDisposable
     var waypoint = _hit.HitWaypoint(world);
     if (waypoint.HasValue && selection.Count == 1 && selection.Items[0] is Connection connection)
     {
-      BeginTransaction("Move waypoint");
+      BeginTransaction(new UiText("undo.moveWaypoint"));
       _mode = CanvasDragMode.MoveWaypoint;
       _dragWaypoint = waypoint.Value;
       _dragWaypointStartClient = input.Client;
@@ -225,7 +225,7 @@ public sealed class CanvasInteraction : IDisposable
     var handle = _hit.HitHandle(world, _handles);
     if (handle != null)
     {
-      BeginTransaction("Resize");
+      BeginTransaction(new UiText("undo.resize"));
       _mode = CanvasDragMode.MoveResizeHandle;
       _dragHandle = handle;
       _hoverHandle = handle;
@@ -239,7 +239,7 @@ public sealed class CanvasInteraction : IDisposable
     {
       if (port is MoveablePort moveable)
       {
-        BeginTransaction("Move connection end");
+        BeginTransaction(new UiText("undo.moveConnectionEnd"));
         _mode = CanvasDragMode.MovePort;
         _dragPort = moveable;
         _dragOffset = Settings.Snap(world - moveable.Position);
@@ -260,7 +260,7 @@ public sealed class CanvasInteraction : IDisposable
     if (listRoom != null)
     {
       if (!selection.Contains(listRoom)) _session.Select(new Element[] { listRoom }, true);
-      BeginTransaction("Move object list");
+      BeginTransaction(new UiText("undo.moveObjectList"));
       _mode = CanvasDragMode.MoveObjectList;
       _dragObjectsRoom = listRoom;
       _dragObjectsStart = world;
@@ -276,7 +276,7 @@ public sealed class CanvasInteraction : IDisposable
     if (element != null && (input.Modifiers & ModifierKeys.Alt) != 0 && !shift && !ctrl)
     {
       if (!selection.Contains(element)) _session.Select(new[] { element }, true);
-      BeginTransaction("Copy");
+      BeginTransaction(new UiText("undo.copy"));
       if (_session.DuplicateSelected(0f))
       {
         _mode = CanvasDragMode.MoveElement;
@@ -310,7 +310,7 @@ public sealed class CanvasInteraction : IDisposable
 
       if (selection.Contains(element))
       {
-        BeginTransaction("Move");
+        BeginTransaction(new UiText("undo.move"));
         _mode = CanvasDragMode.MoveElement;
         _dragOffset = Settings.Snap(world);
       }
@@ -333,7 +333,7 @@ public sealed class CanvasInteraction : IDisposable
 
       if (selection.Contains(background))
       {
-        BeginTransaction("Move");
+        BeginTransaction(new UiText("undo.move"));
         _mode = CanvasDragMode.MoveElement;
         _dragOffset = Settings.Snap(world);
       }
@@ -618,7 +618,7 @@ public sealed class CanvasInteraction : IDisposable
   {
     var port = _pendingPort;
     _pendingPort = null;
-    BeginTransaction("Add connection");
+    BeginTransaction(new UiText("undo.addConnection"));
     var project = _session.Project;
     var defaults = _session.NewConnection;
     var connection = new Connection(project, new Vertex(port), new Vertex(port))
@@ -700,7 +700,7 @@ public sealed class CanvasInteraction : IDisposable
           Math.Abs(moved.Y) * _session.Viewport.ZoomFactor <= ClickTolerance)
         return;
       _dragLabelMoved = true;
-      BeginTransaction("Move label");
+      BeginTransaction(new UiText("undo.moveLabel"));
     }
 
     var offset = _dragLabelOffset + moved;
@@ -888,7 +888,7 @@ public sealed class CanvasInteraction : IDisposable
     _dragMoved = false;
   }
 
-  private void BeginTransaction(string title)
+  private void BeginTransaction(UiText title)
   {
     CommitTransaction();
     _transaction = _session.BeginTransaction(title);

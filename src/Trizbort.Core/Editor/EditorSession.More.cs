@@ -13,12 +13,12 @@ namespace Trizbort.Editor;
 public sealed partial class EditorSession
 {
   /// <summary>The last short notice for the status bar (for example the port detail level). Null if none.</summary>
-  public string StatusMessage { get; private set; }
+  public UiText StatusMessage { get; private set; }
 
   /// <summary>Raised after <see cref="StatusMessage" /> changes.</summary>
-  public event Action<string> StatusMessagePosted;
+  public event Action<UiText> StatusMessagePosted;
 
-  private void PostStatusMessage(string message)
+  private void PostStatusMessage(UiText message)
   {
     StatusMessage = message;
     StatusMessagePosted?.Invoke(message);
@@ -47,7 +47,7 @@ public sealed partial class EditorSession
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0 || string.IsNullOrEmpty(region)) return;
 
-    Execute("Set region", () =>
+    Execute(new UiText("undo.setRegion"), () =>
     {
       foreach (var room in rooms) room.Region = region;
     }, rooms);
@@ -79,7 +79,7 @@ public sealed partial class EditorSession
     var choice = await Prompts.AddRegionAsync();
     if (choice == null) return;
 
-    Execute("Add region", () =>
+    Execute(new UiText("undo.addRegion"), () =>
     {
       choice.ApplySettings?.Invoke();
       if (!string.IsNullOrEmpty(choice.Name))
@@ -98,7 +98,7 @@ public sealed partial class EditorSession
     var room = rooms[0];
     var touched = new List<Element> { room };
     touched.AddRange(room.GetConnections());
-    Execute("Adjust ports", () => room.AdjustAllRoomConnections(), touched);
+    Execute(new UiText("undo.adjustPorts"), () => room.AdjustAllRoomConnections(), touched);
     RaiseChanged(EditorChange.Model);
   }
 
@@ -110,13 +110,13 @@ public sealed partial class EditorSession
     PostStatusMessage(PortDetailMessage(settings.PortAdjustDetail));
   }
 
-  public static string PortDetailMessage(int level)
+  public static UiText PortDetailMessage(int level)
   {
     switch (level)
     {
-      case 0: return "Port adjust detail: 4 ports";
-      case 1: return "Port adjust detail: 8 ports";
-      default: return "Port adjust detail: 16 ports";
+      case 0: return new UiText("status.portDetail4");
+      case 1: return new UiText("status.portDetail8");
+      default: return new UiText("status.portDetail16");
     }
   }
 
@@ -129,7 +129,7 @@ public sealed partial class EditorSession
     var connections = room.GetConnections();
     if (connections.Count == 0) return;
 
-    Execute("Delete all connections", () =>
+    Execute(new UiText("undo.deleteAllConnections"), () =>
     {
       foreach (var connection in connections) Project.Elements.Remove(connection);
     }, connections);
@@ -152,7 +152,7 @@ public sealed partial class EditorSession
     if (items.Count == 0) return;
 
     var top = Project.Elements.Max(e => e.ZOrder);
-    Execute("Bring to front", () =>
+    Execute(new UiText("undo.bringToFront"), () =>
     {
       for (var i = 0; i < items.Count; i++) items[i].ZOrder = top + 1 + i;
     }, items);
@@ -165,7 +165,7 @@ public sealed partial class EditorSession
     if (items.Count == 0) return;
 
     var bottom = Project.Elements.Min(e => e.ZOrder);
-    Execute("Send to back", () =>
+    Execute(new UiText("undo.sendToBack"), () =>
     {
       for (var i = 0; i < items.Count; i++) items[i].ZOrder = bottom - items.Count + i;
     }, items);

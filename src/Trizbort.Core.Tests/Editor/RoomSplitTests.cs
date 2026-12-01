@@ -35,7 +35,7 @@ public class RoomSplitTests : IsolatedProjectTests
     var wrong = Project.Current.Elements.OfType<Connection>().Single(c => c.GetTargetRoom() == pit);
 
     RoomSplit.Suggested(maze).ShouldBe(wrong); // the newest
-    RoomSplit.Describe(wrong, maze).ShouldBe("east to Pit (west back)");
+    RoomSplit.Describe(wrong, maze).InWords().ShouldBe("east to Pit (west back)");
 
     var second = RoomSplit.Split(Project.Current, maze, new[] { wrong });
 
@@ -57,9 +57,9 @@ public class RoomSplitTests : IsolatedProjectTests
       new Vertex(chimney.PortAt(CompassPoint.North)));
     Project.Current.Elements.Add(loop);
     JoinWays.Write(loop, new[] { JoinWay.Go(true, MappableDirection.Up, true, "up") }, DirectionWords.Word);
-    RoomSplit.Describe(loop, chimney).ShouldBe("up to In the Chimney itself");
+    RoomSplit.Describe(loop, chimney).InWords().ShouldBe("up to In the Chimney itself");
 
-    RoomSplit.Exit(loop, chimney).ShouldBe("up, back here");
+    RoomSplit.Exit(loop, chimney).InWords().ShouldBe("up, back here");
 
     var upper = RoomSplit.Split(Project.Current, chimney, new[] { loop });
 
@@ -99,9 +99,9 @@ public class RoomSplitTests : IsolatedProjectTests
     canvas.Connect(maze, MappableDirection.East, pit, true);
     var east = Project.Current.Elements.OfType<Connection>().Single(c => c.GetTargetRoom() == pit);
 
-    RoomSplit.Exit(inward, maze).ShouldStartWith("in from At West End of Hall of Mists");
+    RoomSplit.Exit(inward, maze).InWords().ShouldStartWith("in from At West End of Hall of Mists");
     RoomSplit.SideOf(inward, maze).ShouldBe(CompassPoint.North);
-    RoomSplit.Exit(east, maze).ShouldBe("east to Pit (west back)");
+    RoomSplit.Exit(east, maze).InWords().ShouldBe("east to Pit (west back)");
     RoomSplit.SideOf(east, maze).ShouldBe(CompassPoint.East);
   }
 
@@ -120,7 +120,7 @@ public class RoomSplitTests : IsolatedProjectTests
     var join = Project.Current.Elements.OfType<Connection>().Single();
 
     var exits = RoomSplit.ExitsOf(gold);
-    exits.Select(exit => exit.Text).ShouldBe(new[] { "west → Maze (rod)", "from Maze (rod), going east" });
+    exits.Select(exit => exit.Text.InWords()).ShouldBe(new[] { "west → Maze (rod)", "from Maze (rod), going east" });
     var wayIn = RoomSplit.SuggestedExit(exits);
     wayIn.Inward.ShouldBeTrue();
 

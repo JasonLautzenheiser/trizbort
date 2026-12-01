@@ -33,7 +33,7 @@ public sealed partial class EditorSession
   {
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0) return;
-    Execute("Toggle darkness", () => new RoomController().ToggleDarkness(rooms), rooms);
+    Execute(new UiText("undo.toggleDarkness"), () => new RoomController().ToggleDarkness(rooms), rooms);
     RaiseChanged(EditorChange.Model);
   }
 
@@ -41,7 +41,7 @@ public sealed partial class EditorSession
   {
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0) return;
-    Execute("Force darkness", () => new RoomController().ForceDarkness(rooms), rooms);
+    Execute(new UiText("undo.forceDarkness"), () => new RoomController().ForceDarkness(rooms), rooms);
     RaiseChanged(EditorChange.Model);
   }
 
@@ -49,7 +49,7 @@ public sealed partial class EditorSession
   {
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0) return;
-    Execute("Force lighted", () => new RoomController().ForceLighted(rooms), rooms);
+    Execute(new UiText("undo.forceLighted"), () => new RoomController().ForceLighted(rooms), rooms);
     RaiseChanged(EditorChange.Model);
   }
 
@@ -66,7 +66,7 @@ public sealed partial class EditorSession
 
     var room = rooms[0];
     var touched = new List<Element> { room };
-    Execute("Set start room", () =>
+    Execute(new UiText("undo.setStartRoom"), () =>
     {
       if (room.IsStartRoom)
       {
@@ -89,7 +89,7 @@ public sealed partial class EditorSession
   {
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0) return;
-    Execute("Set end room", () =>
+    Execute(new UiText("undo.setEndRoom"), () =>
     {
       foreach (var room in rooms) room.IsEndRoom = !room.IsEndRoom;
     }, rooms);
@@ -102,7 +102,7 @@ public sealed partial class EditorSession
   {
     var rooms = SelectedRooms.ToList();
     if (rooms.Count == 0) return;
-    Execute("Room shape", () => new RoomController().SetRoomShape(rooms, shape), rooms);
+    Execute(new UiText("undo.roomShape"), () => new RoomController().SetRoomShape(rooms, shape), rooms);
     RaiseChanged(EditorChange.Model);
   }
 
@@ -110,7 +110,7 @@ public sealed partial class EditorSession
 
   public void SwapRoomObjects()
   {
-    SwapSelectedRooms("Swap objects", (a, b) =>
+    SwapSelectedRooms(new UiText("undo.swapObjects"), (a, b) =>
     {
       var objects = a.Objects;
       a.Objects = b.Objects;
@@ -120,7 +120,7 @@ public sealed partial class EditorSession
 
   public void SwapRoomNames()
   {
-    SwapSelectedRooms("Swap names", (a, b) =>
+    SwapSelectedRooms(new UiText("undo.swapNames"), (a, b) =>
     {
       var name = a.Name;
       a.Name = b.Name;
@@ -131,7 +131,7 @@ public sealed partial class EditorSession
   /// <summary>Swap border style, border colour, fill, second fill colour and location, and shape.</summary>
   public void SwapRoomFormats()
   {
-    SwapSelectedRooms("Swap formats", (a, b) =>
+    SwapSelectedRooms(new UiText("undo.swapFormats"), (a, b) =>
     {
       var borderStyle = a.BorderStyle;
       var borderColor = a.RoomBorderColor;
@@ -158,7 +158,7 @@ public sealed partial class EditorSession
 
   public void SwapRoomRegions()
   {
-    SwapSelectedRooms("Swap regions", (a, b) =>
+    SwapSelectedRooms(new UiText("undo.swapRegions"), (a, b) =>
     {
       var region = a.Region;
       a.Region = b.Region;
@@ -166,7 +166,7 @@ public sealed partial class EditorSession
     });
   }
 
-  private void SwapSelectedRooms(string title, Action<Room, Room> swap)
+  private void SwapSelectedRooms(UiText title, Action<Room, Room> swap)
   {
     var rooms = SelectedRooms;
     if (rooms.Count != 2) return;
@@ -186,7 +186,7 @@ public sealed partial class EditorSession
   {
     var room = CreateRoomForAdd(position);
     var touched = TouchedForAdd(room);
-    Execute("Add room", () => InsertRoom(room), touched);
+    Execute(new UiText("undo.addRoom"), () => InsertRoom(room), touched);
     FinishAdd(room);
     return room;
   }
@@ -198,7 +198,7 @@ public sealed partial class EditorSession
   public async Task<Room> AddRoomAsync(Vector? position, bool openProperties = true)
   {
     var room = CreateRoomForAdd(position);
-    var transaction = BeginTransaction("Add room", TouchedForAdd(room));
+    var transaction = BeginTransaction(new UiText("undo.addRoom"), TouchedForAdd(room));
     try
     {
       InsertRoom(room);
@@ -213,7 +213,7 @@ public sealed partial class EditorSession
     }
     transaction.Dispose();
     RaiseChanged(EditorChange.Model);
-    PostStatusMessage("Added room");
+    PostStatusMessage(new UiText("status.addedRoom"));
     return room;
   }
 

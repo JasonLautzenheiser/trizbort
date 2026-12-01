@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -64,7 +65,7 @@ public partial class ProgressDialog : Window
 
     private void OnCancelClick(object? sender, RoutedEventArgs e)
     {
-        MessageText.Text = "Cancelling...";
+        MessageText.Text = Strings.Get("progress.cancelling", "Cancelling...");
         CancelButton.IsEnabled = false;
         Close();
     }

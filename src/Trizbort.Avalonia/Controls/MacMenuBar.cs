@@ -1,3 +1,4 @@
+using Trizbort.Avalonia.Localisation;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -44,11 +45,11 @@ public static class MacMenuBar
         foreach (var top in tops)
         {
             var header = Plain(top.Header);
-            if (header == "Help") bar.Items.Add(WindowMenu(window));
+            if (header == Strings.Get("menu.help")) bar.Items.Add(WindowMenu(window));
             bar.Items.Add(new NativeMenuItem { Header = header, Menu = MirrorMenu(window, top) });
         }
 
-        if (!tops.Any(t => Plain(t.Header) == "Help")) bar.Items.Add(WindowMenu(window));
+        if (!tops.Any(t => Plain(t.Header) == Strings.Get("menu.help"))) bar.Items.Add(WindowMenu(window));
         return bar;
     }
 
@@ -59,13 +60,13 @@ public static class MacMenuBar
         var about = Find(tops, "help.about");
         var settings = Find(tops, "edit.appSettings");
         if (about != null)
-            appMenu.Items.Add(new NativeMenuItem { Header = "About Trizbort Recast", Command = Guarded(window, about) });
+            appMenu.Items.Add(new NativeMenuItem { Header = Strings.Get("macMenu.about", "About Trizbort Recast"), Command = Guarded(window, about) });
         if (settings != null)
         {
             appMenu.Items.Add(new NativeMenuItemSeparator());
             appMenu.Items.Add(new NativeMenuItem
             {
-                Header = "Settings...",
+                Header = Strings.Get("macMenu.settings", "Settings..."),
                 Command = Guarded(window, settings),
                 Gesture = new KeyGesture(Key.OemComma, KeyModifiers.Meta)
             });
@@ -79,17 +80,17 @@ public static class MacMenuBar
         var menu = new NativeMenu();
         menu.Items.Add(new NativeMenuItem
         {
-            Header = "Minimize",
+            Header = Strings.Get("macMenu.minimize", "Minimize"),
             Gesture = new KeyGesture(Key.M, KeyModifiers.Meta),
             Command = new Run(() => window.WindowState = WindowState.Minimized)
         });
         menu.Items.Add(new NativeMenuItem
         {
-            Header = "Zoom",
+            Header = Strings.Get("macMenu.zoom", "Zoom"),
             Command = new Run(() => window.WindowState =
                 window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized)
         });
-        return new NativeMenuItem { Header = "Window", Menu = menu };
+        return new NativeMenuItem { Header = Strings.Get("macMenu.window", "Window"), Menu = menu };
     }
 
     /// <summary>A copy of <paramref name="source" />'s submenu, copied again each time it opens.</summary>

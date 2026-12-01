@@ -815,7 +815,7 @@ public class AutomapCanvas : IAutomapCanvas
     {
       if (moves != null && moves.Count > 0)
       {
-        batch = BeginBatch("Tidy the map");
+        batch = BeginBatch(new UiText("undo.tidyTheMap"));
         if (batch == null) return -1;
         var present = CurrentProject.Elements.OfType<Room>().ToHashSet();
         var before = RoomGlide.Positions(CurrentProject.Elements);
@@ -844,7 +844,7 @@ public class AutomapCanvas : IAutomapCanvas
       }
       else
       {
-        batch ??= BeginBatch("Tidy the map") ?? NoBatch.Instance;
+        batch ??= BeginBatch(new UiText("undo.tidyTheMap")) ?? NoBatch.Instance;
         FinishRethink(rethink, rethink.Run());
       }
 
@@ -1003,7 +1003,7 @@ public class AutomapCanvas : IAutomapCanvas
       return 0;
     }
 
-    var batch = BeginBatch("Tidy the map");
+    var batch = BeginBatch(new UiText("undo.tidyTheMap"));
     if (batch == null) return -1;
     using (batch)
     {
@@ -1325,7 +1325,7 @@ public class AutomapCanvas : IAutomapCanvas
     _session.KeepInMiddle(room);
   }
 
-  public IDisposable BeginBatch(string title)
+  public IDisposable BeginBatch(UiText title)
   {
     if (_session == null) return NoBatch.Instance;
     // the user is part-way through a change of their own (a drag): joining it would put automap's work in the

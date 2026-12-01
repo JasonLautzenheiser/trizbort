@@ -6,9 +6,18 @@
 		<LangVersion>latest</LangVersion>
 		<RootNamespace>Trizbort.Avalonia</RootNamespace>
 		<AssemblyName>Trizbort.Avalonia</AssemblyName>
+		<!-- what Windows shows for the program (Task Manager, Open with, the exe's Details): without a title it showed
+		     the assembly name, Trizbort.Avalonia (Lee, 1 Dec 2026) -->
+		<AssemblyTitle>Trizbort: Recast</AssemblyTitle>
 		<Product>Trizbort: Recast</Product>
 		<Version>0.17.1-beta</Version>
 		<Description>Trizbort: Recast, a cross-platform rebuild of the Trizbort interactive fiction map editor.</Description>
+		<Company>Lee Oades</Company>
+		<Authors>Lee Oades</Authors>
+		<Copyright>Trizbort: Recast by Lee Oades, based on Trizbort by Genstein and Jason Lautzenheiser. MIT licence.</Copyright>
+		<NeutralLanguage>en-GB</NeutralLanguage>
+		<RepositoryUrl>https://github.com/leeoades/trizbort</RepositoryUrl>
+		<PackageProjectUrl>https://leeoades.github.io/trizbort/</PackageProjectUrl>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>

@@ -10,6 +10,14 @@ app's own history, from Trizbort 1.x through this fork's 2.x releases, is in [le
 Recast version numbers start again at 0.9 and follow [semantic versioning](https://semver.org/). Releases are tagged
 `recast-vX.Y.Z`; headings here leave out the prefix.
 
+## [Unreleased]
+
+### Fixed
+
+- Windows called Recast "Trizbort.Avalonia" (in Task Manager, Open with and the program's details). It's now
+  **Trizbort: Recast** there, with Lee Oades as the publisher in installed apps. Windows may remember the old name
+  for a while.
+
 ## [0.17.1-beta] - 2026-12-01
 
 0.17.0-beta was tagged but not published: GitHub couldn't build its Mac downloads. This is the same release.

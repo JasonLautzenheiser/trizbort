@@ -17,6 +17,9 @@ public static class FileAssociation
     public const string Extension = ".trizbort";
     public const string ProgId = "TrizbortRecast.Map";
     public const string MimeType = "application/x-trizbort";
+    /// <summary>The name Windows gives the program (Open with, Default apps), whatever its exe says.</summary>
+    public const string AppName = "Trizbort: Recast";
+    public const string Publisher = "Lee Oades";
     private const string DesktopFile = "trizbort-recast.desktop";
 
     /// <summary>True where Recast sets this itself (not macOS, where the app bundle declares it).</summary>
@@ -51,7 +54,7 @@ public static class FileAssociation
             if (OperatingSystem.IsWindows())
             {
                 if (on && program != null) RegisterWindows(Registry.CurrentUser, @"Software\Classes", program);
-                else UnregisterWindows(Registry.CurrentUser, @"Software\Classes");
+                else UnregisterWindows(Registry.CurrentUser, @"Software\Classes", program);
                 SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // file associations changed
             }
             else if (OperatingSystem.IsLinux())
@@ -77,6 +80,21 @@ public static class FileAssociation
             icon.SetValue(string.Empty, $"\"{program}\",0");
             using var command = type.CreateSubKey(@"shell\open\command");
             command.SetValue(string.Empty, $"\"{program}\" \"%1\"");
+            // the program's name and publisher, for Open with and Default apps
+            using var application = type.CreateSubKey("Application");
+            application.SetValue("ApplicationName", AppName);
+            application.SetValue("ApplicationCompany", Publisher);
+            application.SetValue("ApplicationIcon", $"\"{program}\",0");
+        }
+
+        // the exe itself: its name in Open with (rather than the exe's own description), and the files it opens
+        using (var app = root.CreateSubKey($@"{classes}\Applications\{Path.GetFileName(program)}"))
+        {
+            app.SetValue("FriendlyAppName", AppName);
+            using var command = app.CreateSubKey(@"shell\open\command");
+            command.SetValue(string.Empty, $"\"{program}\" \"%1\"");
+            using var types = app.CreateSubKey("SupportedTypes");
+            types.SetValue(Extension, string.Empty);
         }
 
         using var extension = root.CreateSubKey($@"{classes}\{Extension}");
@@ -86,9 +104,10 @@ public static class FileAssociation
     }
 
     [SupportedOSPlatform("windows")]
-    public static void UnregisterWindows(RegistryKey root, string classes)
+    public static void UnregisterWindows(RegistryKey root, string classes, string? program = null)
     {
         root.DeleteSubKeyTree($@"{classes}\{ProgId}", false);
+        if (program != null) root.DeleteSubKeyTree($@"{classes}\Applications\{Path.GetFileName(program)}", false);
         using var extension = root.OpenSubKey($@"{classes}\{Extension}", true);
         if (extension == null) return;
         // leave another app's claim alone

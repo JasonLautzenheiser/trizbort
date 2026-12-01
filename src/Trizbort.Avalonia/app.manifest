@@ -2,7 +2,8 @@
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
   <!-- This manifest is used on Windows only.
        It provides DPI awareness and Windows version compatibility. -->
-  <assemblyIdentity version="1.0.0.0" name="Trizbort.Avalonia.app"/>
+  <assemblyIdentity version="1.0.0.0" name="LeeOades.TrizbortRecast" type="win32"/>
+  <description>Trizbort: Recast</description>
 
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>

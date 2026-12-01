@@ -2,10 +2,17 @@ Windows Registry Editor Version 5.00
 
 ; Per-user (HKCU) association of .trizbort with Trizbort: Recast. Edit the exe path below first.
 [HKEY_CURRENT_USER\Software\Classes\.trizbort]
-@="Trizbort.Map"
+@="TrizbortRecast.Map"
 
-[HKEY_CURRENT_USER\Software\Classes\Trizbort.Map]
+[HKEY_CURRENT_USER\Software\Classes\TrizbortRecast.Map]
 @="Trizbort map"
 
-[HKEY_CURRENT_USER\Software\Classes\Trizbort.Map\shell\open\command]
+[HKEY_CURRENT_USER\Software\Classes\TrizbortRecast.Map\shell\open\command]
 @="\"C:\\Program Files\\Trizbort Recast\\TrizbortRecast.exe\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\TrizbortRecast.Map\Application]
+"ApplicationName"="Trizbort: Recast"
+"ApplicationCompany"="Lee Oades"
+
+[HKEY_CURRENT_USER\Software\Classes\Applications\TrizbortRecast.exe]
+"FriendlyAppName"="Trizbort: Recast"

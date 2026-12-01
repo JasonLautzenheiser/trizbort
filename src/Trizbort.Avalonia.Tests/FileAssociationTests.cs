@@ -25,9 +25,19 @@ public class FileAssociationTests
                 extension.GetValue(string.Empty).ShouldBe(FileAssociation.ProgId);
             using (var command = Registry.CurrentUser.OpenSubKey($@"{classes}\{FileAssociation.ProgId}\shell\open\command")!)
                 command.GetValue(string.Empty).ShouldBe("\"C:\\Apps\\TrizbortRecast\\TrizbortRecast.exe\" \"%1\"");
+            // named Trizbort: Recast in Open with, not by the exe's description
+            using (var application = Registry.CurrentUser.OpenSubKey($@"{classes}\{FileAssociation.ProgId}\Application")!)
+                application.GetValue("ApplicationName").ShouldBe("Trizbort: Recast");
+            using (var app = Registry.CurrentUser.OpenSubKey($@"{classes}\Applications\TrizbortRecast.exe")!)
+            {
+                app.GetValue("FriendlyAppName").ShouldBe("Trizbort: Recast");
+                using var types = app.OpenSubKey("SupportedTypes")!;
+                types.GetValueNames().ShouldContain(".trizbort");
+            }
 
-            FileAssociation.UnregisterWindows(Registry.CurrentUser, classes);
+            FileAssociation.UnregisterWindows(Registry.CurrentUser, classes, @"C:\Apps\TrizbortRecast\TrizbortRecast.exe");
             Registry.CurrentUser.OpenSubKey($@"{classes}\{FileAssociation.ProgId}").ShouldBeNull();
+            Registry.CurrentUser.OpenSubKey($@"{classes}\Applications\TrizbortRecast.exe").ShouldBeNull();
             using (var extension = Registry.CurrentUser.OpenSubKey(classes + @"\.trizbort")!)
                 extension.GetValue(string.Empty).ShouldBeNull();
 

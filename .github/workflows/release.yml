@@ -109,7 +109,7 @@ jobs:
             ditto -x -k "TrizbortRecast-$PACKAGE_VERSION-$rid.zip" "$app"
             # vpk adds its updater to the bundle, so it signs (ad hoc, "-") after: signing before isn't enough
             vpk pack -u TrizbortRecast -v "$VPK_VERSION" -c "$rid" -p "$app/Trizbort Recast.app" -e TrizbortRecast \
-              --packTitle "Trizbort Recast" --icon packaging/icons/trizbort-recast.icns --noInst \
+              --packTitle "Trizbort Recast" --packAuthors "Lee Oades" --icon packaging/icons/trizbort-recast.icns --noInst \
               --signAppIdentity "-" -o "velopack/$rid"
             check="$(mktemp -d)"
             ditto -x -k velopack/$rid/*Portable.zip "$check"
@@ -179,7 +179,7 @@ jobs:
           Move-Item "$out/Trizbort.Avalonia.exe" "$out/TrizbortRecast.exe"
           dotnet tool install -g vpk --version 1.2.161
           vpk pack -u TrizbortRecast -v $env:VPK_VERSION -c win-x64 -p $out -e TrizbortRecast.exe `
-            --packTitle "Trizbort Recast" --icon src/Trizbort.Avalonia/Assets/AppIcon/trizbort-recast.ico -o velopack/win-x64
+            --packTitle "Trizbort Recast" --packAuthors "Lee Oades" --icon src/Trizbort.Avalonia/Assets/AppIcon/trizbort-recast.ico -o velopack/win-x64
           if ($LASTEXITCODE -ne 0) { throw "vpk pack failed." }
           Get-ChildItem velopack/win-x64
 
@@ -253,7 +253,7 @@ jobs:
         run: |
           dotnet tool install -g vpk --version 1.2.161
           vpk pack -u TrizbortRecast -v $env:VPK_VERSION -c linux-x64 -p publish/linux-x64 -e trizbort-recast `
-            --packTitle "Trizbort Recast" --icon packaging/icons/trizbort-recast-256.png -o velopack/linux-x64
+            --packTitle "Trizbort Recast" --packAuthors "Lee Oades" --icon packaging/icons/trizbort-recast-256.png -o velopack/linux-x64
           if ($LASTEXITCODE -ne 0) { throw "vpk pack failed." }
           Get-ChildItem velopack/linux-x64
 

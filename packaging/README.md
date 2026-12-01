@@ -24,6 +24,10 @@ copy you'd rather set by hand, edit the path to `TrizbortRecast.exe` in `packagi
 and double-click it. If you once chose another app with "Always use this app", Windows keeps that choice: pick Recast
 in **Open with > Choose another app** instead.
 
+Windows names the program from the exe's details (`AssemblyTitle`, `Company`, `Copyright` in the `.csproj`) and,
+for Open with, from the registry (`FriendlyAppName` under `Applications\TrizbortRecast.exe`, and the ProgID's
+`Application` key): both say **Trizbort: Recast**. `vpk pack --packAuthors` gives the publisher in Installed apps.
+
 ## macOS
 The release zips (`osx-arm64` for Apple Silicon, `osx-x64` for Intel) contain `Trizbort Recast.app`, built by
 `packaging/macos/make-app.sh` on a macOS runner. Its `Info.plist` (from `packaging/macos/Info.plist`) declares the

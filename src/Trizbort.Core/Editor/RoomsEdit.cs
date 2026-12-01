@@ -24,6 +24,12 @@ public sealed class RoomsEdit
   public bool? AutomapPause { get; set; }
   public bool? Moves { get; set; }
 
+  /// <summary>
+  ///   The map's room properties (other than Dark) and whether every room has each: true, false, or null where they
+  ///   differ. A property some room has that the map's list doesn't is included too.
+  /// </summary>
+  public Dictionary<string, bool?> Properties { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
   /// <summary>Puts every room's object list back where it goes by itself (none placed by hand).</summary>
   public bool ResetObjectLists { get; set; }
   public RoomShape? Shape { get; set; }
@@ -47,6 +53,7 @@ public sealed class RoomsEdit
       IsDark = Shared(rooms, room => room.IsDark),
       AutomapPause = Shared(rooms, room => room.AutomapPause),
       Moves = Shared(rooms, room => room.Moves),
+      Properties = SharedProperties(rooms),
       Shape = Shared(rooms, room => room.Shape),
       BorderStyle = Shared(rooms, room => room.BorderStyle),
       HandDrawnStyle = Shared(rooms, room => room.HandDrawnStyle),
@@ -69,6 +76,9 @@ public sealed class RoomsEdit
       if (IsDark is { } dark) room.IsDark = dark;
       if (AutomapPause is { } pause) room.AutomapPause = pause;
       if (Moves is { } moves) room.Moves = moves;
+      foreach (var (property, on) in Properties)
+        if (on is { } has)
+          room.SetProperty(property, has);
       if (ResetObjectLists) room.ResetObjectListPosition();
       if (Shape is { } shape) room.Shape = shape;
       if (BorderStyle is { } border) room.BorderStyle = border;
@@ -82,6 +92,17 @@ public sealed class RoomsEdit
       if (SubtitleColor is { } subtitle) room.RoomSubtitleColor = subtitle;
       if (ObjectTextColor is { } objects) room.RoomObjectTextColor = objects;
     }
+  }
+
+  private static Dictionary<string, bool?> SharedProperties(IReadOnlyList<Room> rooms)
+  {
+    var names = Setup.Settings.RoomProperties.Where(property => !property.IsDark).Select(property => property.Name)
+      .Concat(rooms.SelectMany(room => room.Properties));
+    var shared = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
+    foreach (var name in names)
+      if (!shared.ContainsKey(name))
+        shared[name] = Shared(rooms, room => room.HasProperty(name));
+    return shared;
   }
 
   private static T? Shared<T>(IReadOnlyList<Room> rooms, Func<Room, T> value) where T : struct

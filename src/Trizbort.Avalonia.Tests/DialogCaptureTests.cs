@@ -160,11 +160,23 @@ public class DialogCaptureTests
             var mapSettingsVm = sp.GetRequiredService<MapSettingsViewModel>();
             mapSettingsVm.Initialize();
             mapSettingsVm.LabelStyles.Initialize(subtitle.Id);
+            // Underwater chosen on the Room properties page
+            mapSettingsVm.RoomMarks.SelectedPropertyIndex = 1;
             CaptureDialog(output, files, "MapSettings", new MapSettingsDialog { DataContext = mapSettingsVm });
 
+            // a library of its own with one theme of the user's, so the picture shows My themes too
+            var themeFolder = Path.Combine(Path.GetTempPath(), "trizbort-capture-themes-" + Guid.NewGuid().ToString("N"));
+            var mine = MapTheme.BuiltInThemes()[2];
+            mine.Name = "Zork maps";
+            new ThemeLibrary(themeFolder).Add(mine);
             var themeVm = sp.GetRequiredService<MapThemeViewModel>();
+            themeVm.Library = new ThemeLibrary(themeFolder);
             themeVm.Initialize();
+            // one of the user's themes, with its room name chosen (its toolbar showing)
+            themeVm.SelectedEntry = themeVm.Themes.First(entry => entry.Name == "Zork maps");
+            themeVm.Designer!.Selected = Trizbort.Avalonia.Controls.ThemeSampleElement.RoomName;
             CaptureDialog(output, files, "MapTheme", new MapThemeDialog { DataContext = themeVm });
+            Directory.Delete(themeFolder, true);
 
             var appSettingsVm = sp.GetRequiredService<AppSettingsViewModel>();
             appSettingsVm.Initialize();

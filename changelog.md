@@ -12,8 +12,38 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
 
 ## [Unreleased]
 
+### Added
+
+- Object lists line up with their room: above or below it by its left edge, middle or right edge, either side by its
+  top, middle or bottom, or inside it along the bottom, to the left, middle or right. Older maps' lists move to the
+  nearest of these. A list inside a room goes under its name, in up to three columns when it's long, and the room can
+  be drawn taller to fit it: Map Settings sets both for the map, and each room can choose for itself.
+- **Change a theme by clicking it**: in **Map Theme**, click a part of the sample map (a room name, subtitle, object
+  list, join, its label, a room, the dark corner, the end room, a selected room, the room under the mouse, the map)
+  and a small toolbar appears beside it, off the rooms, with its font, size (− and +), colours, line thickness, arrow
+  size, how far joins go straight out of rooms, and room shape. Drag the object list round the room: a grey dot marks
+  each place it can go. Undo and Redo work as you go.
+- **Duplicate** a theme in Map Theme to make your own copy to change and rename; it's how you change a built-in theme.
+- **Room properties**: as well as Dark, a room can be **Underwater**, a **Light source** or **Dangerous**, or have
+  properties you add yourself. Tick them in Room Properties, for one room or several. Each has a mark drawn over its
+  rooms (a corner, a band along an edge, a pattern or a badge). The properties and their marks belong to the map:
+  add and change them on Map Settings' Room properties page. A theme leaves them alone, but says how prominent marks
+  are: Map Theme makes them all bolder or fainter.
+
 ### Changed
 
+- **Map Settings** no longer has Colours and Fonts tabs, or the line width, arrow, stalk, label gap, room shape,
+  dark-corner, object list position and hand-drawn settings: they're all in Map Theme.
+- **Applying a theme reshapes rooms that had the map's usual shape**, so a theme's room shape shows on the map.
+- **The selection's glow** uses the theme's selected colour (it was always yellow).
+- **Map Theme** shows a picture of each theme, in the list and larger beside it, so you can see a theme before you
+  apply it. The theme the map uses is chosen; a map changed since its theme is listed first as Custom.
+- **Imported themes stay**: **Import Theme...** adds the theme to a My themes list for every map. **Export Theme...**
+  saves the chosen theme to a file. Rename your themes in place or **Delete** them.
+- **Applying a theme asks** whether to change rooms and lines that have their own colours or shapes, only when the
+  map has some. The checkbox for this has gone.
+- **Infer Default Room Style has gone**: it now happens as a map opens. Styling most rooms share becomes the map's
+  default, so the map looks the same and themes and Map Settings changes reach those rooms.
 - **Automap:** each way that leads straight back into the room you're in gets a loop of its own on its own side. Going
   west and then south in a maze room used to give one loop on the left labelled "w / s".
 
@@ -21,6 +51,10 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
 
 ### Fixed
 
+- **Room Properties:** the **Object syntax** hint stayed on screen over other apps when you switched away from
+  Trizbort. It's now part of the dialog.
+- **Map Statistics** fits a small window (a tiling desktop's quarter of the screen): its buttons were out of reach
+  below it.
 - **Reset View** (Home) goes to the middle of the whole map, at 100%, as in the original Trizbort, and **Reset Zoom**
   (Ctrl+0) zooms to 100% where you are. Both used to jump to the map's starting point, usually its top-left corner.
 

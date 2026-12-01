@@ -921,12 +921,10 @@ public static class ConnectionDrawingAdapter
         var bounds = room.InnerBounds;
         // where it was last drawn: an automatic list moves out of the way
         if (room.ObjectsDrawnInside) return false;
-        return room.ObjectsDrawnAt switch
-        {
-            CompassPoint.South => anchor.Y >= bounds.Center.Y,
-            CompassPoint.North => anchor.Y <= bounds.Center.Y,
-            _ => false
-        };
+        var spot = new ObjectListSpot(room.ObjectsDrawnAt, false);
+        if (ObjectListPlacement.IsBelow(spot)) return anchor.Y >= bounds.Center.Y;
+        if (ObjectListPlacement.IsAbove(spot)) return anchor.Y <= bounds.Center.Y;
+        return false;
     }
 
     /// <summary>

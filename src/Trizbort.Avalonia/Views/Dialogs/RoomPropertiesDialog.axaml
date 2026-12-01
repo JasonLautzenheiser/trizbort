@@ -50,6 +50,18 @@
                 <CheckBox Content="_Start Room" IsChecked="{Binding IsStartRoom}" />
                 <CheckBox Content="_End Room" IsChecked="{Binding IsEndRoom}" />
                 <CheckBox Content="_Dark" IsChecked="{Binding IsDark}" />
+                <ItemsControl ItemsSource="{Binding OtherProperties}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RoomPropertyChoice">
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,0,16,4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <CheckBox Content="_Moves" IsChecked="{Binding Moves}"
                           ToolTip.Tip="A lift, a car, a train: the room takes you with it. Automap shows it at each stop as a copy with its name, and works out which stop you're at from the way you go out" />
                 <CheckBox Content="Don't _automap from here" IsChecked="{Binding AutomapPause}"
@@ -113,9 +125,10 @@
                                      ToolTip.Tip="One object per line. Type '-' bullets to show containment; Enter continues the list at the same level." />
                             <ToggleButton Grid.Row="1" x:Name="SyntaxToggle" Content="Object syntax" HorizontalAlignment="Left"
                                           Padding="8,2" IsCheckedChanged="OnSyntaxToggleChanged" />
-                            <!-- Overlay popup so showing the hint never moves the Objects box. Esc closes it first. -->
+                            <!-- Overlay popup so showing the hint never moves the Objects box. Esc closes it first.
+                                 Drawn in the dialog's own overlay, so it never shows over other apps (Lee, 30 Nov 2026). -->
                             <Popup Grid.Row="1" x:Name="SyntaxPopup" PlacementTarget="{Binding #SyntaxToggle}"
-                                   Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="False">
+                                   Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="False" ShouldUseOverlayLayer="True">
                                 <Border Padding="10" BorderThickness="1" CornerRadius="4"
                                         Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                                         BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}">
@@ -128,13 +141,22 @@
 
                     <!-- where the object list is drawn: dragged on the map, or automatic -->
                     <HeaderedContentControl Grid.Row="2" Classes="group" Header="Object List Position">
-                        <Grid ColumnDefinitions="*,12,Auto">
-                            <TextBlock x:Name="ObjectListPositionText" Text="{Binding ObjectListPositionText}"
+                        <Grid ColumnDefinitions="Auto,12,*,12,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                            <TextBlock Grid.ColumnSpan="3" x:Name="ObjectListPositionText" Text="{Binding ObjectListPositionText}"
                                        TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" x:Name="ResetObjectListButton" Content="_Reset"
+                            <Button Grid.Column="4" x:Name="ResetObjectListButton" Content="_Reset"
                                     Command="{Binding ResetObjectListPositionCommand}"
                                     IsEnabled="{Binding ObjectListPlaced}"
                                     ToolTip.Tip="Put the object list back at the default spot (or out of the way of joins)" />
+                            <!-- a list inside the room (Lee, 30 Nov 2026) -->
+                            <Label Grid.Row="1" Classes="field-label" Content="_Grow to fit inside:" Target="{Binding #ObjectsGrowCombo}" />
+                            <ComboBox Grid.Row="1" Grid.Column="2" x:Name="ObjectsGrowCombo" ItemsSource="{Binding GrowChoices}"
+                                      SelectedIndex="{Binding ObjectsGrowChoice}" MinWidth="140"
+                                      ToolTip.Tip="Draw this room taller when its object list is inside it and doesn't fit (its size stays). The map's choice is in Map Settings, Rooms &amp; Editing" />
+                            <Label Grid.Row="2" Classes="field-label" Content="Co_lumns inside:" Target="{Binding #ObjectsColumnsCombo}" />
+                            <ComboBox Grid.Row="2" Grid.Column="2" x:Name="ObjectsColumnsCombo" ItemsSource="{Binding ColumnsChoices}"
+                                      SelectedIndex="{Binding ObjectsColumnsChoice}" MinWidth="140"
+                                      ToolTip.Tip="Split a long object list inside this room into columns, up to three as the width allows. The map's choice is in Map Settings, Rooms &amp; Editing" />
                         </Grid>
                     </HeaderedContentControl>
                 </Grid>

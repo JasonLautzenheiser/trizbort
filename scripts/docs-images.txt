@@ -16,13 +16,14 @@ app-settings-general.png            AppSettings__General__default.png
 app-settings-map.png                AppSettings__Map__default.png
 map-settings-lines.png              MapSettings__Lines-Grid__default.png
 map-settings-rooms.png              MapSettings__Rooms-Editing__default.png
-map-settings-colours.png            MapSettings__Colours__default.png
 map-settings-styles.png             MapSettings__Styles__default.png
 map-themes.png                      MapTheme__main__default.png
+map-settings-properties.png         MapSettings__Room-properties__default.png
 token-zoomed-out.png                here-token-zoomed-out.png
 backgrounds.png                     backgrounds.png
 quick-map.png                       quick-map.png
 rooms-and-joins.png                 rooms-and-joins.png
+objects-inside.png                  objects-inside.png
 loops.png                           loops.png
 background-properties.png           background-properties.png
 rooms-properties.png                rooms-properties.png

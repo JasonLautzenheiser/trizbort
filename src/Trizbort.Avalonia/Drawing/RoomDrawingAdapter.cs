@@ -22,7 +22,13 @@ namespace Trizbort.Avalonia.Drawing;
 public static class RoomDrawingAdapter
 {
     /// <summary>The yellow halo behind a selected room, and a selected label.</summary>
-    internal static readonly IBrush _selHaloBrush = new SolidColorBrush(AvaloniaColor.FromArgb(120, 255, 255, 0));
+
+    /// <summary>The selection halo: the theme's selected colour, see-through (it was always yellow). Lee, 29 Nov 2026.</summary>
+    internal static IBrush SelectionHalo()
+    {
+        var c = Settings.Color[CoreColors.SelectedLine];
+        return new SolidColorBrush(AvaloniaColor.FromArgb(120, c.R, c.G, c.B));
+    }
 
     private record struct GeometryKey(CoreRect Bounds, RoomShape Shape, double Tl, double Tr, double Br, double Bl, bool HandDrawn);
 
@@ -54,7 +60,7 @@ public static class RoomDrawingAdapter
         public CoreRect LastBounds;
         public FormattedText? CachedName;
         public FormattedText? CachedSubtitle;
-        public double CachedStartY;
+        public double CachedTextHeight;
         public double CachedNameX;
         public double CachedSubtitleX;
 
@@ -110,6 +116,11 @@ public static class RoomDrawingAdapter
         };
         var seed = room.Id;
         var cache = _textCaches.GetOrCreateValue(room);
+        // an object list inside the room: laid out under the name, in columns if long; the room drawn taller to fit it
+        // when it grows (its saved size stays). Lee, 30 Nov 2026
+        var inside = LayInside(room, bounds);
+        if (inside != null && room.GrowsForObjects && inside.Needed > bounds.Height)
+            bounds = new CoreRect(bounds.X, bounds.Y, bounds.Width, inside.Needed);
         var corners = look.Corners;
         var (tl, tr, br, bl) = corners != null ? (corners.TopLeft, corners.TopRight, corners.BottomRight, corners.BottomLeft) : (0f, 0f, 0f, 0f);
 
@@ -163,7 +174,7 @@ public static class RoomDrawingAdapter
                 cache.CachedSelHaloGeometry = CreateShapeGeometry(selBounds, look.Shape, corners, handDrawn, seed);
             }
 
-            context.DrawGeometry(_selHaloBrush, null, cache.CachedSelHaloGeometry);
+            context.DrawGeometry(SelectionHalo(), null, cache.CachedSelHaloGeometry);
         }
 
         // 3. Build Base Geometry for Room Shape (Cached)
@@ -218,23 +229,20 @@ public static class RoomDrawingAdapter
             }
         }
 
-        // 8. Draw Darkness Indicator
-        if (drawBody && look.IsDark)
+        // 8. Room properties' marks: Dark's corner (as Trizbort always drew it) and any others the room has, each as
+        //    the map's list says (corner, edge band, pattern or badge). Lee, 29 Nov 2026.
+        if (drawBody)
         {
-            using (context.PushGeometryClip(geometry))
+            var border = Settings.Color[CoreColors.Border];
+            if (look.IsDark)
             {
-                var tri = GetDarknessTriangle(bounds, look.Shape, corners, Settings.DarknessStripeSize);
-                var darkGeo = new StreamGeometry();
-                using (var darkCtx = darkGeo.Open())
-                {
-                    darkCtx.BeginFigure(tri[0].ToAvaloniaPoint(), true);
-                    darkCtx.LineTo(tri[1].ToAvaloniaPoint());
-                    darkCtx.LineTo(tri[2].ToAvaloniaPoint());
-                    darkCtx.EndFigure(true);
-                }
-                // Legacy fills with palette.BorderBrush (Room.cs:893-895).
-                context.DrawGeometry(Settings.Color[CoreColors.Border].ToBrush(), null, darkGeo);
+                var dark = Settings.FindRoomProperty(RoomProperty.Dark) ?? RoomProperties.Defaults()[0];
+                RoomPropertyMarks.Draw(context, dark, bounds, geometry, border, look.Shape, corners, Settings.DarknessStripeSize, Settings.MarkProminence);
             }
+
+            foreach (var name in look.Properties)
+                if (Settings.FindRoomProperty(name) is { } property)
+                    RoomPropertyMarks.Draw(context, property, bounds, geometry, border, look.Shape, corners, Settings.DarknessStripeSize, Settings.MarkProminence);
         }
 
         // 8b. Little signs in the top left corner: the start room (green "play"), and automap doesn't map from here
@@ -252,7 +260,7 @@ public static class RoomDrawingAdapter
         }
 
         // 10. Draw Room Text (Name, Subtitle, Objects)
-        DrawRoomText(room, context, bounds, cache);
+        DrawRoomText(room, context, bounds, cache, inside);
 
         // 11. Validation: red cross through the room when it breaks a project rule.
         room.CheckValidation();
@@ -531,7 +539,8 @@ public static class RoomDrawingAdapter
     /// <summary>The room whose style <paramref name="room" /> is drawn in: the room it's a copy of, or itself.</summary>
     internal static Room Look(Room room) => room.ReferenceRoom ?? room;
 
-    private static void DrawRoomText(Room room, AvaloniaDrawingContext context, CoreRect bounds, RoomTextCache cache)
+    private static void DrawRoomText(Room room, AvaloniaDrawingContext context, CoreRect bounds, RoomTextCache cache,
+        InsideList? inside = null)
     {
         var look = Look(room);
         var textBounds = bounds;
@@ -597,8 +606,7 @@ public static class RoomDrawingAdapter
                 ? BuildWrappedText(subtitleText, textBounds.Width, subTypeface, subFont.Size, subBrush, splitDashes)
                 : null;
 
-            var totalTextHeight = (cache.CachedName?.Height ?? 0) + (cache.CachedSubtitle?.Height ?? 0);
-            cache.CachedStartY = textBounds.Top + Math.Max(0, (textBounds.Height - totalTextHeight) / 2.0);
+            cache.CachedTextHeight = (cache.CachedName?.Height ?? 0) + (cache.CachedSubtitle?.Height ?? 0);
             cache.CachedNameX = cache.CachedName != null
                 ? textBounds.Left + (textBounds.Width - cache.CachedName.MaxTextWidth) / 2.0
                 : textBounds.Left;
@@ -607,7 +615,11 @@ public static class RoomDrawingAdapter
                 : textBounds.Left;
         }
 
-        var startY = cache.CachedStartY;
+        // centred in the room, or above an object list inside it
+        var inBottom = inside != null
+            ? ObjectListPlacement.Bounds(bounds, inside.Spot, inside.Width, inside.Height, ListRight(room), ListDown(room) - inside.Lift).Top - 2
+            : textBounds.Bottom;
+        var startY = textBounds.Top + Math.Max(0, (inBottom - textBounds.Top - cache.CachedTextHeight) / 2.0);
         using (context.PushClip(new global::Avalonia.Rect(textBounds.Left, textBounds.Top, textBounds.Width, textBounds.Height)))
         {
             if (cache.CachedName != null)
@@ -625,7 +637,102 @@ public static class RoomDrawingAdapter
         // Draw Objects List
         if (!string.IsNullOrEmpty(room.Objects))
         {
-            DrawObjectsList(room, context, bounds, cache);
+            if (inside != null) DrawInsideList(room, context, bounds, inside);
+            else DrawObjectsList(room, context, bounds, cache);
+        }
+    }
+
+    /// <summary>An object list inside a room, laid out: its place, its columns, and how tall the room must be for it.</summary>
+    private sealed record InsideList(ObjectListSpot Spot, IReadOnlyList<FormattedText> Columns, float ColumnWidth,
+        float Width, float Height, float Needed, float Lift);
+
+    private static float ListRight(Room room) => room.ObjectsPlaced && room.ObjectsCustomPosition ? room.ObjectsCustomPositionRight : 0;
+    private static float ListDown(Room room) => room.ObjectsPlaced && room.ObjectsCustomPosition ? room.ObjectsCustomPositionDown : 0;
+
+    /// <summary>
+    ///     Lays out an object list that goes inside <paramref name="room" /> (null when it has none, or it goes beside it):
+    ///     under the name and subtitle, in as few columns as fit the free height (up to as many as the width allows, at
+    ///     most three) when the room uses columns.
+    /// </summary>
+    private static InsideList? LayInside(Room room, CoreRect bounds)
+    {
+        if (string.IsNullOrWhiteSpace(room.Objects)) return null;
+        var spot = room.ObjectsPlaced ? new ObjectListSpot(room.ObjectsPosition, room.ObjectsInside) : ObjectListSpot.Default;
+        if (!spot.Inside) return null;
+        var display = ObjectList.FormatForDisplay(room.Objects);
+        if (string.IsNullOrWhiteSpace(display)) return null;
+        spot = spot.Normalised();
+
+        var look = Look(room);
+        var pad = look.Shape == RoomShape.Ellipse ? 11.5f : 5f;
+        var gap = Math.Max(pad, Settings.ObjectListOffsetFromRoom);
+        var width = bounds.Width - pad * 2;
+
+        // the name and subtitle above it, wrapped as they're drawn
+        var nameFont = Settings.RoomFontMetadata;
+        var subFont = Settings.SubtitleFontMetadata;
+        var splitDashes = Settings.WrapTextAtDashes;
+        var nameText = room.IsPortal ? "To" : room.Name ?? string.Empty;
+        var subText = room.IsPortal ? room.ReferenceRoom?.Name ?? string.Empty : room.SubTitle ?? string.Empty;
+        double nameHeight = 0;
+        if (!string.IsNullOrEmpty(nameText))
+            nameHeight += BuildWrappedText(nameText, width, nameFont.ToTypeface(), nameFont.Size, Brushes.Black, splitDashes).Height;
+        if (!string.IsNullOrWhiteSpace(subText))
+            nameHeight += BuildWrappedText(subText, width, subFont.ToTypeface(), subFont.Size, Brushes.Black, splitDashes).Height;
+
+        var objFont = Settings.ObjectFontMetadata;
+        var objColor = room.RoomObjectTextColor != CoreColor.Transparent ? room.RoomObjectTextColor : Settings.Color[CoreColors.SmallText];
+        var brush = objColor.ToBrush();
+        var lines = display.Replace("\r", string.Empty).Split('\n').Select(line => line.TrimEnd('\r')).ToList();
+        FormattedText Text(IEnumerable<string> part) =>
+            new(string.Join("\n", part), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, objFont.ToTypeface(), objFont.Size, brush);
+        var whole = Text(lines);
+        var lineHeight = whole.Height / Math.Max(1, lines.Count);
+        var columnWidth = (float)whole.WidthIncludingTrailingWhitespace;
+        var free = bounds.Height - pad - gap - nameHeight - 4;
+        var count = ObjectListPlacement.ColumnsFor(lines.Count, columnWidth, lineHeight, width, free, room.ObjectsUseColumns);
+        var rows = (int)Math.Ceiling(lines.Count / (double)count);
+        var columns = Enumerable.Range(0, count).Select(c => lines.Skip(c * rows).Take(rows)).Where(c => c.Any()).Select(Text).ToList();
+        var listWidth = columnWidth * columns.Count + ObjectListPlacement.ColumnGap * (columns.Count - 1);
+        var listHeight = (float)(rows * lineHeight);
+        var needed = (float)(pad + nameHeight + 4 + listHeight + gap);
+
+        // a mark at the bottom of the room (a badge in the corner the list is in, a band along the bottom): the list
+        // goes above it, and a room that grows grows by that much more (Lee, 30 Nov 2026)
+        var drawn = room.GrowsForObjects && needed > bounds.Height ? new CoreRect(bounds.X, bounds.Y, bounds.Width, needed) : bounds;
+        var at = ObjectListPlacement.Bounds(drawn, spot, listWidth, listHeight, ListRight(room), ListDown(room));
+        var list = new global::Avalonia.Rect(at.X, at.Y, at.Width, at.Height);
+        float lift = 0;
+        foreach (var mark in RoomPropertyMarks.Of(room))
+            if (RoomPropertyMarks.Footprint(mark, drawn, Settings.DarknessStripeSize, Settings.MarkProminence) is { } footprint &&
+                // a mark in the bottom half of the room (one taller than the list starts above it: Lee, 30 Nov 2026)
+                footprint.Intersects(list) && footprint.Center.Y > drawn.Y + drawn.Height / 2)
+                lift = Math.Max(lift, (float)(list.Bottom - footprint.Top + 2));
+
+        return new InsideList(spot, columns, columnWidth, listWidth, listHeight, needed + lift, lift);
+    }
+
+    private static void DrawInsideList(Room room, AvaloniaDrawingContext context, CoreRect bounds, InsideList inside)
+    {
+        var at = ObjectListPlacement.Bounds(bounds, inside.Spot, inside.Width, inside.Height, ListRight(room),
+            ListDown(room) - inside.Lift);
+        room.ObjectListBounds = at;
+        room.ObjectsDrawnAt = inside.Spot.Side;
+        room.ObjectsDrawnInside = true;
+        if (!TextRenderingGate.IsEnabled) return;
+        var align = ObjectListPlacement.TextAlignment(inside.Spot);
+        var x = (double)at.Left;
+        foreach (var column in inside.Columns)
+        {
+            // one column lines up as its place does; several are each left-aligned
+            if (inside.Columns.Count == 1)
+            {
+                column.MaxTextWidth = Math.Max(1, inside.ColumnWidth + 1);
+                column.TextAlignment = align switch { 0 => TextAlignment.Center, 1 => TextAlignment.Right, _ => TextAlignment.Left };
+            }
+
+            context.DrawText(column, new AvaloniaPoint(x, at.Top));
+            x += inside.ColumnWidth + ObjectListPlacement.ColumnGap;
         }
     }
 
@@ -700,9 +807,14 @@ public static class RoomDrawingAdapter
         }
 
         var at = ObjectListPlacement.Bounds(bounds, spot, width, height, right, down);
-        text.TextAlignment = !spot.Inside && spot.Side is CompassPoint.West or CompassPoint.NorthWest or CompassPoint.SouthWest
-            ? TextAlignment.Right
-            : TextAlignment.Left;
+        var alignment = ObjectListPlacement.TextAlignment(spot) switch
+        {
+            0 => TextAlignment.Center,
+            1 => TextAlignment.Right,
+            _ => TextAlignment.Left
+        };
+        // set only when it changes: setting it lays the text out again
+        if (text.TextAlignment != alignment) text.TextAlignment = alignment;
         room.ObjectListBounds = at;
         room.ObjectsDrawnAt = spot.Side;
         room.ObjectsDrawnInside = spot.Inside;

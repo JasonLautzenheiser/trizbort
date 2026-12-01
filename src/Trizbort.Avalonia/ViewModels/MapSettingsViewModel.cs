@@ -72,48 +72,6 @@ public partial class RegionItemViewModel : ViewModelBase
     };
 }
 
-public partial class ColorSettingItemViewModel : ViewModelBase
-{
-    /// <summary>Friendly names shown in the dialog, in <see cref="Colors"/> index order (legacy Designer:788-799).</summary>
-    public static IReadOnlyList<string> DisplayNames { get; } = [
-        "Canvas",
-        "Border",
-        "Connection",
-        "Connection (selected)",
-        "Connection (hover)",
-        "Subtitle Text",
-        "Object Text",
-        "Connection Text",
-        "Grid",
-        "Start Room",
-        "End Room"
-    ];
-
-    public int Index { get; set; }
-
-    /// <summary>The persistence key from <c>Colors.ToName</c> (e.g. "selectedLine"); not shown to the user.</summary>
-    public string Key { get; set; } = string.Empty;
-
-    /// <summary>Same as <see cref="Key"/>; kept for existing callers.</summary>
-    public string Name => Key;
-
-    public string DisplayName { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    private Color _color = Color.Black;
-
-    public ColorSettingItemViewModel(int index, string key, Color color)
-    {
-        Index = index;
-        Key = key;
-        DisplayName = index >= 0 && index < DisplayNames.Count ? DisplayNames[index] : key;
-        Color = color;
-    }
-}
-
-/// <summary>A room shape with its legacy display name for the Default Room Shape drop-down.</summary>
-public sealed record ShapeChoice(RoomShape Value, string Display);
-
 public partial class MapSettingsViewModel : ViewModelBase
 {
     public const string EmptyRoomNameMessage = "The default room name can't be empty. Please put something in there.";
@@ -188,13 +146,6 @@ public partial class MapSettingsViewModel : ViewModelBase
         return !HasRegionErrors;
     }
 
-    public IReadOnlyList<ShapeChoice> ShapeChoices { get; } = [
-        new(RoomShape.SquareCorners, "Straight Edges"),
-        new(RoomShape.RoundedCorners, "Rounded Corners"),
-        new(RoomShape.Ellipse, "Ellipse"),
-        new(RoomShape.Octagonal, "Octagonal")
-    ];
-
     /// <summary>
     ///   Checks the default room name as the reference dialog does when OK is pressed. Returns true when valid;
     ///   otherwise sets <see cref="DefaultRoomNameError"/> and returns false.
@@ -248,39 +199,7 @@ public partial class MapSettingsViewModel : ViewModelBase
     private string _defaultRoomName = "Cave";
 
     [ObservableProperty]
-    private RoomShape _defaultRoomShape = RoomShape.SquareCorners;
-
-    [ObservableProperty]
-    private float _darknessStripeSize = 24.0f;
-
-    [ObservableProperty]
-    private float _objectListOffsetFromRoom = 4.0f;
-
-    /// <summary>Where object lists go unless placed by hand: the side or corner (see <see cref="DefaultObjectsInside" />).</summary>
-    [ObservableProperty]
-    private CompassPoint _defaultObjectsPosition = CompassPoint.South;
-
-    /// <summary>Object lists go inside rooms unless placed by hand.</summary>
-    [ObservableProperty]
-    private bool _defaultObjectsInside;
-
-    [ObservableProperty]
-    private float _lineWidth = 2.0f;
-
-    [ObservableProperty]
-    private float _connectionArrowSize = 12.0f;
-
-    [ObservableProperty]
-    private float _connectionStalkLength = 32.0f;
-
-    [ObservableProperty]
-    private float _textOffsetFromConnection = 4.0f;
-
-    [ObservableProperty]
     private float _preferredDistanceBetweenRooms = 64.0f;
-
-    [ObservableProperty]
-    private bool _handDrawn;
 
     /// <summary>Label the ends of joins leaving from a diagonal side ("ne", "sw").</summary>
     [ObservableProperty]
@@ -310,6 +229,12 @@ public partial class MapSettingsViewModel : ViewModelBase
     private bool _wrapTextAtDashes;
 
     [ObservableProperty]
+    private bool _objectsGrowRooms;
+
+    [ObservableProperty]
+    private bool _objectsInColumns;
+
+    [ObservableProperty]
     private bool _documentSpecificMargins;
 
     [ObservableProperty]
@@ -318,46 +243,6 @@ public partial class MapSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private float _docVerticalMargin = 0.0f;
 
-    // Font properties (family, size and style via the font picker)
-    [ObservableProperty]
-    private FontSpec _roomFont = new("Arial", 12, false, false);
-
-    [ObservableProperty]
-    private FontSpec _objectFont = new("Arial", 9, false, false);
-
-    [ObservableProperty]
-    private FontSpec _subtitleFont = new("Arial", 9, false, false);
-
-    [ObservableProperty]
-    private FontSpec _lineFont = new("Arial", 9, false, false);
-
-    // System.Drawing.FontStyle is the map model's plain flags enum; no Windows-only API is called (CA1416 is a false
-    // positive for its constants). Same as Trizbort.Core, which suppresses CA1416 project-wide.
-#pragma warning disable CA1416
-    private static FontSpec ToFontSpec(ThemeFont font, string fallbackFamily, float fallbackSize) =>
-        font == null
-            ? new FontSpec(fallbackFamily, fallbackSize, false, false)
-            : new FontSpec(font.Name ?? fallbackFamily, font.Size, (font.Style & FontStyle.Bold) != 0,
-                (font.Style & FontStyle.Italic) != 0);
-
-    /// <summary>
-    ///   Copy of <paramref name="current"/> with the spec's family, size and bold/italic; keeps any underline or
-    ///   strikeout. Assigned through the Settings property so the cached font is rebuilt and Changed is raised.
-    /// </summary>
-    private static ThemeFont WithSpec(ThemeFont current, FontSpec spec)
-    {
-        var font = current?.Clone() ?? new ThemeFont();
-        font.Name = spec.Family;
-        font.Size = (float)spec.Size;
-        var style = font.Style & ~(FontStyle.Bold | FontStyle.Italic);
-        if (spec.Bold) style |= FontStyle.Bold;
-        if (spec.Italic) style |= FontStyle.Italic;
-        font.Style = style;
-        return font;
-    }
-#pragma warning restore CA1416
-
-    public ObservableCollection<ColorSettingItemViewModel> ColorSettings { get; } = [];
     public ObservableCollection<RegionItemViewModel> Regions { get; } = [];
 
     [ObservableProperty]
@@ -382,8 +267,9 @@ public partial class MapSettingsViewModel : ViewModelBase
         Description = project.Description ?? string.Empty;
         History = project.History ?? string.Empty;
 
-        SelectedTabIndex = Math.Clamp(ApplicationSettingsController.AppSettings.MapSettingsLastTab, 0, StylesTab);
+        SelectedTabIndex = Math.Clamp(ApplicationSettingsController.AppSettings.MapSettingsLastTab, 0, RoomPropertiesTab);
         LabelStyles.Initialize();
+        RoomMarks.Initialize();
         HandleSize = Settings.HandleSize;
         SnapToElementDistance = Settings.SnapToElementSize;
         DefaultRoomNameError = string.Empty;
@@ -394,39 +280,19 @@ public partial class MapSettingsViewModel : ViewModelBase
         ShowOrigin = Settings.ShowOrigin;
 
         DefaultRoomName = Settings.DefaultRoomName ?? "Cave";
-        DefaultRoomShape = Settings.DefaultRoomShape;
-        DarknessStripeSize = Settings.DarknessStripeSize;
-        ObjectListOffsetFromRoom = Settings.ObjectListOffsetFromRoom;
-        DefaultObjectsPosition = Settings.DefaultObjectsPosition;
-        DefaultObjectsInside = Settings.DefaultObjectsInside;
 
-        LineWidth = Settings.LineWidth;
-        ConnectionArrowSize = Settings.ConnectionArrowSize;
-        ConnectionStalkLength = Settings.ConnectionStalkLength;
-        TextOffsetFromConnection = Settings.TextOffsetFromConnection;
         PreferredDistanceBetweenRooms = Settings.PreferredDistanceBetweenRooms;
 
-        HandDrawn = Settings.HandDrawn;
         LabelDiagonalExits = Settings.LabelDiagonalExits;
         LabelCompassExits = Settings.LabelCompassExits;
         LabelUpDownExits = Settings.LabelUpDownExits;
         LabelDirectionWords = Settings.LabelDirectionWords;
         WrapTextAtDashes = Settings.WrapTextAtDashes;
+        ObjectsGrowRooms = Settings.ObjectsGrowRooms;
+        ObjectsInColumns = Settings.ObjectsInColumns;
         DocumentSpecificMargins = Settings.DocumentSpecificMargins;
         DocHorizontalMargin = Settings.DocHorizontalMargin;
         DocVerticalMargin = Settings.DocVerticalMargin;
-
-        RoomFont = ToFontSpec(Settings.RoomFontMetadata, "Arial", 12.0f);
-        ObjectFont = ToFontSpec(Settings.ObjectFontMetadata, "Arial", 9.0f);
-        SubtitleFont = ToFontSpec(Settings.SubtitleFontMetadata, "Arial", 9.0f);
-        LineFont = ToFontSpec(Settings.LineFontMetadata, "Arial", 9.0f);
-
-        ColorSettings.Clear();
-        for (var index = 0; index < Colors.Count; index++)
-        {
-            Colors.ToName(index, out var name);
-            ColorSettings.Add(new ColorSettingItemViewModel(index, name, Settings.Color[index]));
-        }
 
         Regions.Clear();
         foreach (var region in Settings.Regions)
@@ -454,40 +320,23 @@ public partial class MapSettingsViewModel : ViewModelBase
         Settings.ShowOrigin = ShowOrigin;
 
         Settings.DefaultRoomName = DefaultRoomName;
-        Settings.DefaultRoomShape = DefaultRoomShape;
-        Settings.DarknessStripeSize = DarknessStripeSize;
-        Settings.ObjectListOffsetFromRoom = ObjectListOffsetFromRoom;
-        Settings.DefaultObjectsPosition = DefaultObjectsPosition;
-        Settings.DefaultObjectsInside = DefaultObjectsInside;
 
-        Settings.LineWidth = LineWidth;
-        Settings.ConnectionArrowSize = ConnectionArrowSize;
-        Settings.ConnectionStalkLength = ConnectionStalkLength;
-        Settings.TextOffsetFromConnection = TextOffsetFromConnection;
         Settings.PreferredDistanceBetweenRooms = PreferredDistanceBetweenRooms;
 
-        Settings.HandDrawn = HandDrawn;
         Settings.LabelDiagonalExits = LabelDiagonalExits;
         Settings.LabelCompassExits = LabelCompassExits;
         Settings.LabelUpDownExits = LabelUpDownExits;
         Settings.LabelDirectionWords = LabelDirectionWords;
         Settings.WrapTextAtDashes = WrapTextAtDashes;
+        Settings.ObjectsGrowRooms = ObjectsGrowRooms;
+        Settings.ObjectsInColumns = ObjectsInColumns;
         Settings.DocumentSpecificMargins = DocumentSpecificMargins;
         Settings.DocHorizontalMargin = DocHorizontalMargin;
         Settings.DocVerticalMargin = DocVerticalMargin;
 
-        Settings.RoomFontMetadata = WithSpec(Settings.RoomFontMetadata, RoomFont);
-        Settings.ObjectFontMetadata = WithSpec(Settings.ObjectFontMetadata, ObjectFont);
-        Settings.SubtitleFontMetadata = WithSpec(Settings.SubtitleFontMetadata, SubtitleFont);
-        Settings.LineFontMetadata = WithSpec(Settings.LineFontMetadata, LineFont);
-
-        foreach (var cs in ColorSettings)
-        {
-            Settings.Color[cs.Index] = cs.Color;
-        }
-
         UpdateRoomRegions(project);
         LabelStyles.ApplyTo(project);
+        RoomMarks.ApplyTo(project);
 
         Settings.Regions.Clear();
         foreach (var r in Regions)
@@ -530,10 +379,16 @@ public partial class MapSettingsViewModel : ViewModelBase
     }
 
     /// <summary>The Regions tab.</summary>
-    public const int RegionsTab = 5;
+    public const int RegionsTab = 3;
 
-    /// <summary>The Styles tab, the last (Lee, 24 Nov 2026).</summary>
-    public const int StylesTab = 6;
+    /// <summary>The Styles tab (Lee, 24 Nov 2026).</summary>
+    public const int StylesTab = 4;
+
+    /// <summary>The Room properties tab, the last (Lee, 30 Nov 2026).</summary>
+    public const int RoomPropertiesTab = 5;
+
+    /// <summary>The map's room properties and their marks, on the Room properties tab.</summary>
+    public RoomMarksViewModel RoomMarks { get; } = new();
 
     /// <summary>The label styles, on the Styles tab.</summary>
     public LabelStylesEditorViewModel LabelStyles { get; } = new();

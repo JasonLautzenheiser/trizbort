@@ -68,6 +68,39 @@ public class RoomsEditTests : IsolatedProjectTests
     shared.Shape.ShouldBe(RoomShape.Octagonal);
   }
 
+  /// <summary>Lee, 29 Nov 2026: room properties belong in the several-rooms dialog too.</summary>
+  [Test]
+  public void RoomProperties_AreShared_OrMixed_AndSetOnEveryRoom()
+  {
+    var a = Add(0, false, Color.Red);
+    var b = Add(200, false, Color.Red);
+    var others = Trizbort.Setup.Settings.RoomProperties.Where(p => !p.IsDark).Select(p => p.Name).ToList();
+    others.Count.ShouldBeGreaterThan(1);
+    var (first, second) = (others[0], others[1]);
+    a.SetProperty(first, true);
+    b.SetProperty(first, true);
+    a.SetProperty(second, true);
+    a.SetProperty("Haunted", true);
+
+    var shared = RoomsEdit.Of(new[] { a, b });
+
+    shared.Properties[first].ShouldBe(true);
+    shared.Properties[second].ShouldBeNull();
+    shared.Properties["Haunted"].ShouldBeNull();
+    shared.Properties.ShouldNotContainKey(Trizbort.Setup.RoomProperty.Dark);
+
+    shared.Properties[first] = false;
+    shared.Properties[second] = true;
+    shared.ApplyTo(new[] { a, b });
+
+    a.HasProperty(first).ShouldBeFalse();
+    b.HasProperty(first).ShouldBeFalse();
+    b.HasProperty(second).ShouldBeTrue();
+    // still mixed, so kept as each room had it
+    a.HasProperty("Haunted").ShouldBeTrue();
+    b.HasProperty("Haunted").ShouldBeFalse();
+  }
+
   [Test]
   public void OnlyWhatsSet_Changes_EachRoomKeepsTheRest()
   {

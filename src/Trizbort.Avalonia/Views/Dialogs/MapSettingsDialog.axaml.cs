@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Trizbort.Avalonia.ViewModels;
 
 namespace Trizbort.Avalonia.Views.Dialogs;
@@ -45,6 +46,30 @@ public partial class MapSettingsDialog : Window
         SaveLastTab();
         Close(false);
     }
+
+    // ---- the Room properties tab
+
+    private RoomMarksViewModel? Marks => (DataContext as MapSettingsViewModel)?.RoomMarks;
+
+    private void OnPropertyTileClick(object? sender, RoutedEventArgs e)
+    {
+        if (Marks is { } marks && sender is Control { Tag: int index }) marks.SelectedPropertyIndex = index;
+    }
+
+    private void OnAddPropertyClick(object? sender, RoutedEventArgs e)
+    {
+        if (Marks is not { } marks) return;
+        marks.AddProperty();
+        Dispatcher.UIThread.Post(() =>
+        {
+            PropertyNameBox.Focus();
+            PropertyNameBox.SelectAll();
+        }, DispatcherPriority.Background);
+    }
+
+    private void OnDeletePropertyClick(object? sender, RoutedEventArgs e) => Marks?.DeleteProperty();
+    private void OnMarkSmallerClick(object? sender, RoutedEventArgs e) => Marks?.MarkSmaller();
+    private void OnMarkLargerClick(object? sender, RoutedEventArgs e) => Marks?.MarkLarger();
 
     private void SaveLastTab()
     {

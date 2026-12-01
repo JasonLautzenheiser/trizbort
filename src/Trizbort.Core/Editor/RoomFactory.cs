@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using Trizbort.Domain.Application;
 using Trizbort.Domain.Elements;
@@ -35,6 +36,7 @@ public static class RoomFactory
     {
       room.Size = styleSource.Size;
       room.IsDark = styleSource.IsDark;
+      room.Properties = styleSource.Properties.ToList();
       room.ObjectsPosition = styleSource.ObjectsPosition;
       if (applyStyle) room.CopyStyleFrom(styleSource);
     }

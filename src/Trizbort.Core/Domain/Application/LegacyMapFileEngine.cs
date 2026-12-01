@@ -56,6 +56,10 @@ public class LegacyMapFileEngine : MapFileEngine
       var doc = new XmlDocument();
       doc.Load(fileName);
       LoadDocument(doc);
+      // Styling most rooms share becomes the map default as the map opens, so the map looks the same but a theme or
+      // Map Settings change reaches those rooms. Was the "Infer Default Room Style" button. Lee, 29 Nov 2026.
+      var inference = RoomStyleInference.Analyze(_project);
+      if (inference.HasChanges) inference.Apply(true);
 
       // setup filewatcher.
       if (isLocalFile)

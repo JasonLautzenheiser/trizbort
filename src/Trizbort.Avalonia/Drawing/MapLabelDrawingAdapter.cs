@@ -132,7 +132,7 @@ public static class MapLabelDrawingAdapter
                 cache.LastHaloHandDrawn = handDrawn;
             }
 
-            context.DrawGeometry(RoomDrawingAdapter._selHaloBrush, null, cache.CachedHaloGeometry);
+            context.DrawGeometry(RoomDrawingAdapter.SelectionHalo(), null, cache.CachedHaloGeometry);
         }
 
         // Background

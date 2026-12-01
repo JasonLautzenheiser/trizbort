@@ -210,7 +210,9 @@ point of the sketched stroke (`Sketch.Nearest`) and drawn as jittered, notched a
 when the map setting is on. `RoomStyleInference` does not infer hand-drawn style.
 
 `Setup\RoomStyleInference.cs` lifts per-room styling into map defaults so it can be
-exported. `Analyze` evaluates each property independently and requires ≥75% agreement
+exported. It runs automatically when `LegacyMapFileEngine.Load(fileName)` opens a file (not for stream loads such as
+snapshots), with `Apply(true)` so the map isn't marked dirty; `EditorSession.ApplyRoomStyleInference` remains as an
+undoable step. User themes live in `Setup\ThemeLibrary.cs` (`<config folder>/Themes/*.trizbort-theme`). `Analyze` evaluates each property independently and requires ≥75% agreement
 among at least three rooms, using effective colours (override or current default): shape →
 `Settings.DefaultRoomShape`; fill/name text per resolved region (case-insensitive, falling back
 to `NoRegion`) → region `RColor`/`TextColor`; border/subtitle/object text → `Colors.Border`,
@@ -253,3 +255,17 @@ dirty (written atomically, ~2s after the last change by `RecoveryService` in the
 `<session>.lock` exclusively; a copy whose lock is free is an orphan. `RecoveryStartup` offers Recover / Discard /
 Decide later at start-up (before reopening a file). `CrashReporter` handles unhandled exceptions: recovery copy now,
 crash log in `<config>/crash-logs/`, message, carry on. Setting: `ApplicationSettings.KeepRecoveryCopy` (default on).
+
+## Room properties (Lee, 29 Nov 2026)
+
+`Setup\RoomProperties.cs`: `RoomProperty` (name + mark: Corner/EdgeBand/Pattern/Badge and its options, colour or
+empty for the border colour) and `RoomProperties` (defaults: Dark, Underwater, Light source, Dangerous). The map's
+list is `Settings.RoomProperties`, saved as `<roomProperties><property name mark .../></roomProperties>` in the
+settings block; a map without the element gets the defaults; Dark is always first. Dark stays `Room.IsDark`
+(`isDark`); other properties are `Room.Properties`, saved as the room attribute `properties="A|B"` (names can't hold
+`|`). The properties and their marks are the map's own (Lee, 30 Nov 2026): themes don't carry them (a theme file
+with an old `RoomProperties` entry loads, and it's ignored). Map Settings' Room properties tab
+(`RoomMarksViewModel`) edits a copy; OK calls `RoomProperties.UseList`, which carries renames (via `Key`, the name
+when the tab opened) and deletions to the rooms. A mark with no colour takes the theme's border colour; Dark's corner
+size is the theme's `DarknessStripeSize`. Drawing: `Avalonia\Drawing\RoomPropertyMarks.cs`, from `RoomDrawingAdapter` step 8; Dark with a
+top-right corner keeps the legacy `GetDarknessTriangle`.

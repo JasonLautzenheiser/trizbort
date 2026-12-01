@@ -36,8 +36,33 @@ Maps without individual style overrides apply themes immediately, including room
 label colours. Otherwise, application asks whether to replace individual styles (Yes),
 preserve them (No, the default), or cancel. Detection uses `MapTheme.HasIndividualStyles`;
 errors are displayed without silently falling back to another font.
-**Infer default room style from rooms...** uses `Setup\RoomStyleInference.cs` to preview and
-then promote majority room styling to map defaults (see the storage reference).
+The Avalonia `MapThemeDialog` (Edit > Map Theme) is chooser and designer in one. The left list has `ThemeEntry` rows:
+Custom (the map's look, only when it matched no theme as the dialog opened, and kept for the session), My themes,
+then Built-in (Lee, 30 Nov 2026; the chosen one is scrolled into view); My themes (`.trizbort-theme` files in `ThemeLibrary.Default`, `<config folder>/Themes`), each with a compact
+`MapThemePreview`. Duplicate copies any entry into My themes (how built-ins are changed); Import copies a file in;
+Export writes the chosen entry. Each entry gets a `ThemeDesignerViewModel` when chosen (`EnsureDesigner`), started
+from its theme; built-ins are read-only (`IsEditable` false). The right side
+is the sample (a large `MapThemePreview`, no tabs: clicking uses `HitTest`/`BoundsOf` (`ThemeSampleElement`) to
+choose a part, and a toolbar in an overlay `Canvas` is placed after each `Drawn` at the candidate spot covering least of
+`RoomBounds`; dragging the object list uses `ObjectSpotFor`, the spot whose list is nearest the one held, the gap unchanged; while
+held, `ShowsObjectSpots` draws a grey dot at the middle of each place).
+
+Object list places (`ObjectListPlacement`, Lee 30 Nov 2026) are compass points lined up with the room: NNW/N/NNE above,
+SSW/S/SSE below (left edge, middle, right edge), WNW/W/WSW and ENE/E/ESE beside (top, middle, bottom), and SSW/S/SSE
+inside along the bottom. `Normalise` maps the old corners (NE to NNE...) and inside sides. Rooms save the place as
+`spot` and the nearest of N/E/S/W as `at` for older versions; a map without `spot` is read as the nearest place (a list
+it put inside goes bottom left). Automatic lists try only `AutomaticSides` (the middles, then above and below):
+trying the side-aligned places too doubled the canvas benchmark's allocations. Inside lists are laid out by
+`RoomDrawingAdapter.LayInside`: under the name, in `ColumnsFor` columns (up to three), and the room drawn taller when
+`Room.GrowsForObjects` (`ObjectsGrowRoom` ?? `Settings.ObjectsGrowRooms`); the saved size and the ports don't change.
+Room properties are edited in Map Settings (tab 5, `RoomMarksViewModel`: sample tiles, `CornerPicker`). Every change goes through the designer's `Change` (JSON snapshot undo/redo; a drag is one step via
+`BeginDrag`). Apply calls `SaveChangedThemes` then `EditorSession.ApplyDesign(designer.Working, replace)` as one undo
+step; it asks Change/Keep/Cancel for individually styled rooms only when `MapTheme.HasIndividualStyles`. Cancel asks
+before throwing changes away. Map Settings no longer has Colours/Fonts tabs or the line, arrow, stalk, label-gap,
+shape, dark-corner, object position/gap and hand-drawn settings (Regions is tab 3, Styles tab 4, Room properties tab 5).
+`MapTheme.Apply` also reshapes rooms that had the old default shape (and default corners), and sets
+`DefaultObjectsPosition/Inside` from `ObjectsPosition/ObjectsInside`. The selection halo uses the SelectedLine colour. There is no Infer button: `LegacyMapFileEngine.Load(path)` runs
+`RoomStyleInference` (`Apply(whileLoading: true)`, not dirty, no undo step) as a file opens.
 See the theme format and preservation rules in the storage reference.
 
 ## `UI\Controls\` — the drawing surface and supporting controls

@@ -49,23 +49,16 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8" Grid.IsSharedSizeScope="True">
                         <HeaderedContentControl Classes="group" Header="Lines">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" x:Name="HandDrawnBox" Content="_Hand-drawn style" IsChecked="{Binding HandDrawn}" />
-                            <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Width:" Target="{Binding #LineWidthBox}" />
-                            <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="LineWidthBox" Value="{Binding LineWidth}" Minimum="0.5" Maximum="20" FormatString="0.0" Increment="0.5" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="_Arrow Size:" Target="{Binding #ArrowSizeBox}" />
-                            <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="ArrowSizeBox" Value="{Binding ConnectionArrowSize}" Minimum="2" Maximum="64" FormatString="0.0" Increment="0.5" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Room Arrow Stalk Length:" Target="{Binding #StalkBox}" />
-                            <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="StalkBox" Value="{Binding ConnectionStalkLength}" Minimum="0" Maximum="128" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="_Text Offset From Line:" Target="{Binding #TextOffsetBox}" />
-                            <NumericUpDown Grid.Row="4" Grid.Column="2" x:Name="TextOffsetBox" Value="{Binding TextOffsetFromConnection}" Minimum="0" Maximum="64" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="_Preferred Distance Between Rooms:" Target="{Binding #PreferredDistanceBox}" />
-                            <NumericUpDown Grid.Row="5" Grid.Column="2" x:Name="PreferredDistanceBox" Value="{Binding PreferredDistanceBetweenRooms}" Minimum="16" Maximum="512" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
+                            <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Preferred Distance Between Rooms:" Target="{Binding #PreferredDistanceBox}" />
+                            <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="PreferredDistanceBox" Value="{Binding PreferredDistanceBetweenRooms}" Minimum="16" Maximum="512" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Classes="hint" TextWrapping="Wrap"
+                                       Text="Line thickness, arrows, colours, fonts and the hand-drawn style are in Edit &gt; Map Theme." />
                         </Grid>
                         </HeaderedContentControl>
                         <HeaderedContentControl Classes="group" Header="Join labels">
@@ -121,7 +114,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8" Grid.IsSharedSizeScope="True">
                         <HeaderedContentControl Classes="group" Header="Room">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="L" />
                                 <ColumnDefinition Width="12" />
@@ -130,28 +123,16 @@
                             <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="Default Room _Text:" Target="{Binding #DefaultRoomNameBox}" />
                             <TextBox Grid.Row="0" Grid.Column="2" x:Name="DefaultRoomNameBox" Text="{Binding DefaultRoomName}" />
                             <TextBlock Grid.Row="1" Grid.Column="2" Classes="error" Text="{Binding DefaultRoomNameError}" IsVisible="{Binding HasDefaultRoomNameError}" />
-                            <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="Default _Shape:" Target="{Binding #ShapeCombo}" />
-                            <ComboBox Grid.Row="2" Grid.Column="2" x:Name="ShapeCombo" ItemsSource="{Binding ShapeChoices}"
-                                      SelectedValueBinding="{Binding Value}" SelectedValue="{Binding DefaultRoomShape}" HorizontalAlignment="Stretch">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:ShapeChoice">
-                                        <TextBlock Text="{Binding Display}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Darkness Stripe Size:" Target="{Binding #DarknessBox}" />
-                            <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="DarknessBox" Value="{Binding DarknessStripeSize}" Minimum="4" Maximum="128" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
-                            <Label Grid.Row="4" Grid.Column="0" Classes="field-label" Content="_Object List Offset:" Target="{Binding #ObjectOffsetBox}" />
-                            <NumericUpDown Grid.Row="4" Grid.Column="2" x:Name="ObjectOffsetBox" Value="{Binding ObjectListOffsetFromRoom}" Minimum="0" Maximum="64" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="120" />
-                            <!-- drag the sample object list to where object lists go unless placed by hand -->
-                            <Label Grid.Row="5" Grid.Column="0" Classes="field-label" Content="Object _List Position:" Target="{Binding #ObjectSpotPicker}" VerticalAlignment="Top" />
-                            <StackPanel Grid.Row="5" Grid.Column="2" Spacing="4">
-                                <controls:ObjectSpotPicker x:Name="ObjectSpotPicker" HorizontalAlignment="Left"
-                                                           Side="{Binding DefaultObjectsPosition}"
-                                                           Inside="{Binding DefaultObjectsInside}"
-                                                           ToolTip.Tip="Drag the object list to where it goes for rooms that haven't had theirs placed by hand" />
-                                <TextBlock Classes="hint" TextWrapping="Wrap"
-                                           Text="Drag the object list to one of the nine spots. A room's list moves elsewhere if that spot is in the way of a join or another room, unless you've dragged it on the map." />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Classes="hint" TextWrapping="Wrap"
+                                       Text="The room shape, the dark-room corner and where object lists go are in Edit &gt; Map Theme." />
+                            <!-- an object list inside a room (Lee, 30 Nov 2026): each room can choose for itself too -->
+                            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Spacing="6">
+                                <CheckBox x:Name="ObjectsGrowRoomsBox" Content="Rooms _grow to fit objects inside them"
+                                          IsChecked="{Binding ObjectsGrowRooms}"
+                                          ToolTip.Tip="A room is drawn taller when its object list is inside it and doesn't fit; its size stays as you set it" />
+                                <CheckBox x:Name="ObjectsInColumnsBox" Content="Long object lists inside rooms go in _columns"
+                                          IsChecked="{Binding ObjectsInColumns}"
+                                          ToolTip.Tip="Up to three columns, as the room's width allows" />
                             </StackPanel>
                         </Grid>
                         </HeaderedContentControl>
@@ -190,46 +171,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- Colours -->
-            <TabItem Header="Colours">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="8">
-                        <HeaderedContentControl Classes="group" Header="Colors">
-                            <ItemsControl ItemsSource="{Binding ColorSettings}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:ColorSettingItemViewModel">
-                                        <Grid ColumnDefinitions="Auto,12,*" Margin="0,3">
-                                            <TextBlock Grid.Column="0" Classes="field-label" Text="{Binding DisplayName}" MinWidth="150" />
-                                            <controls:ColorPickerButton Grid.Column="2" SelectedColor="{Binding Color}" HorizontalAlignment="Left"
-                                                                        AutomationProperties.Name="{Binding DisplayName}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </HeaderedContentControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
 
-            <!-- Fonts -->
-            <TabItem Header="Fonts">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="8">
-                        <HeaderedContentControl Classes="group" Header="Fonts">
-                            <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
-                                <Label Grid.Row="0" Grid.Column="0" Classes="field-label" Content="_Room Name:" Target="{Binding #RoomFontButton}" />
-                                <controls:FontPickerButton Grid.Row="0" Grid.Column="2" x:Name="RoomFontButton" SelectedFont="{Binding RoomFont}" HorizontalAlignment="Left" />
-                                <Label Grid.Row="1" Grid.Column="0" Classes="field-label" Content="_Objects:" Target="{Binding #ObjectFontButton}" />
-                                <controls:FontPickerButton Grid.Row="1" Grid.Column="2" x:Name="ObjectFontButton" SelectedFont="{Binding ObjectFont}" HorizontalAlignment="Left" />
-                                <Label Grid.Row="2" Grid.Column="0" Classes="field-label" Content="_Line:" Target="{Binding #LineFontButton}" />
-                                <controls:FontPickerButton Grid.Row="2" Grid.Column="2" x:Name="LineFontButton" SelectedFont="{Binding LineFont}" HorizontalAlignment="Left" />
-                                <Label Grid.Row="3" Grid.Column="0" Classes="field-label" Content="_Subtitle:" Target="{Binding #SubtitleFontButton}" />
-                                <controls:FontPickerButton Grid.Row="3" Grid.Column="2" x:Name="SubtitleFontButton" SelectedFont="{Binding SubtitleFont}" HorizontalAlignment="Left" />
-                            </Grid>
-                        </HeaderedContentControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
 
             <!-- Regions -->
             <TabItem Header="Regions">
@@ -422,6 +364,114 @@
                             </HeaderedContentControl>
                         </StackPanel>
                     </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <!-- Room properties: the map's own (Lee, 30 Nov 2026); a theme only gives the look the samples are drawn in -->
+            <TabItem Header="Room properties">
+                <Grid ColumnDefinitions="*,Auto" Margin="8" DataContext="{Binding RoomMarks}" x:DataType="vm:RoomMarksViewModel">
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,12,0" Spacing="10">
+                            <TextBlock Classes="hint" TextWrapping="Wrap"
+                                       Text="This map's room properties. Each one's mark is drawn over its rooms, never changing their fill or border. Click one to change how it shows. Tick properties for a room in its Room Properties." />
+                            <ItemsControl x:Name="PropertyTiles" ItemsSource="{Binding PropertyTiles}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="12" LineSpacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PropertyTile">
+                                        <Button Tag="{Binding Index}" Click="OnPropertyTileClick" Padding="0" Background="Transparent"
+                                                BorderThickness="0" AutomationProperties.Name="{Binding Property.Name}">
+                                            <controls:RoomPropertySample Width="150" Height="90" Property="{Binding Property}"
+                                                                         Look="{Binding Look}" IsChosen="{Binding IsChosen}" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button x:Name="AddPropertyButton" Content="+ _New property" Click="OnAddPropertyClick" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Column="1" Width="260" BorderBrush="#40808080" BorderThickness="1,0,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="10" Margin="16,0,8,0">
+                                <Label Classes="field-label" Content="_Name" Target="{Binding #PropertyNameBox}" />
+                                <TextBox x:Name="PropertyNameBox" Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}"
+                                         IsEnabled="{Binding CanRenameProperty}" />
+                                <TextBlock Classes="error" Text="{Binding PropertyNameError}" IsVisible="{Binding HasPropertyNameError}" TextWrapping="Wrap" />
+
+                                <TextBlock Classes="caption" Text="How it shows" />
+                                <WrapPanel ItemSpacing="10">
+                                    <RadioButton GroupName="mark" Content="Corner" IsChecked="{Binding IsCornerMark}" />
+                                    <RadioButton GroupName="mark" Content="Edge band" IsChecked="{Binding IsEdgeMark}" />
+                                    <RadioButton GroupName="mark" Content="Pattern" IsChecked="{Binding IsPatternMark}" />
+                                    <RadioButton GroupName="mark" Content="Badge" IsChecked="{Binding IsBadgeMark}" />
+                                </WrapPanel>
+
+                                <StackPanel Spacing="6" IsVisible="{Binding ShowsCorner}">
+                                    <TextBlock Classes="caption" Text="Corner" />
+                                    <controls:CornerPicker x:Name="CornerPicker" HorizontalAlignment="Left"
+                                                           Corner="{Binding ChosenCorner}" AutomationProperties.Name="Corner" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="6" IsVisible="{Binding IsEdgeMark}">
+                                    <TextBlock Classes="caption" Text="Edge" />
+                                    <WrapPanel ItemSpacing="10">
+                                        <RadioButton GroupName="edge" Content="Top" IsChecked="{Binding IsTopEdge}" />
+                                        <RadioButton GroupName="edge" Content="Bottom" IsChecked="{Binding IsBottomEdge}" />
+                                        <RadioButton GroupName="edge" Content="Left" IsChecked="{Binding IsLeftEdge}" />
+                                        <RadioButton GroupName="edge" Content="Right" IsChecked="{Binding IsRightEdge}" />
+                                    </WrapPanel>
+                                    <TextBlock Classes="caption" Text="Band" />
+                                    <WrapPanel ItemSpacing="10">
+                                        <RadioButton GroupName="band" Content="Waves" IsChecked="{Binding IsWaves}" />
+                                        <RadioButton GroupName="band" Content="Solid" IsChecked="{Binding IsSolidBand}" />
+                                        <RadioButton GroupName="band" Content="Dotted" IsChecked="{Binding IsDottedBand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Spacing="6" IsVisible="{Binding IsPatternMark}">
+                                    <TextBlock Classes="caption" Text="Pattern" />
+                                    <WrapPanel ItemSpacing="10">
+                                        <RadioButton GroupName="pattern" Content="Dots" IsChecked="{Binding IsDots}" />
+                                        <RadioButton GroupName="pattern" Content="Hatch" IsChecked="{Binding IsHatch}" />
+                                        <RadioButton GroupName="pattern" Content="Grid" IsChecked="{Binding IsGridPattern}" />
+                                        <RadioButton GroupName="pattern" Content="Stars" IsChecked="{Binding IsStars}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Spacing="6" IsVisible="{Binding IsBadgeMark}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Label Classes="field-label" Content="_Letter or symbol" Target="{Binding #BadgeTextBox}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="BadgeTextBox" Text="{Binding BadgeText, UpdateSourceTrigger=LostFocus}" Width="56"
+                                                 MaxLength="2" HorizontalContentAlignment="Center" />
+                                    </StackPanel>
+                                    <WrapPanel ItemSpacing="10">
+                                        <RadioButton GroupName="badge" Content="Round" IsChecked="{Binding IsRoundBadge}" />
+                                        <RadioButton GroupName="badge" Content="Square" IsChecked="{Binding IsSquareBadge}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSizedHere}">
+                                    <TextBlock Text="{Binding SizeCaption}" MinWidth="70" VerticalAlignment="Center" />
+                                    <Button Content="−" Width="30" Click="OnMarkSmallerClick" AutomationProperties.Name="Smaller" />
+                                    <TextBlock Text="{Binding MarkSize}" MinWidth="34" TextAlignment="Center" VerticalAlignment="Center" />
+                                    <Button Content="+" Width="30" Click="OnMarkLargerClick" AutomationProperties.Name="Larger" />
+                                </StackPanel>
+                                <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding IsThemeSized}"
+                                           Text="Dark's corner is sized in Map Theme, with the rest of the map's look." />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Colour" MinWidth="70" VerticalAlignment="Center" />
+                                    <controls:ColorPickerButton SelectedColor="{Binding MarkColor}" NoColorText="Border colour" />
+                                </StackPanel>
+
+                                <Button x:Name="DeletePropertyButton" Content="Delete Propert_y" Click="OnDeletePropertyClick"
+                                        IsEnabled="{Binding CanRenameProperty}" Margin="0,8,0,8"
+                                        ToolTip.Tip="Its rooms lose it when you choose OK" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
                 </Grid>
             </TabItem>
         </TabControl>

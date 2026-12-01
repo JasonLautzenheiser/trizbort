@@ -625,6 +625,57 @@ public class DocsCaptureTests
     }
 
     /// <summary>
+    ///   Object lists inside rooms (Lee, 30 Nov 2026): one at each place along the bottom, a long one in columns, and one
+    ///   in a room drawn taller to fit it, beside one that isn't.
+    /// </summary>
+    [AvaloniaTest]
+    public void ObjectLists_InsideRooms_InColumns_AndGrowing()
+    {
+        var root = Output();
+        var project = new Project();
+        Project.Current = project;
+        Settings.Reset();
+
+        Room Add(string name, string subtitle, float x, float y, float width, string objects, CompassPoint at)
+        {
+            var room = new Room(project)
+            {
+                Name = name, SubTitle = subtitle, Size = new CoreVector(width, 64), Objects = objects,
+                ObjectsPlaced = true, ObjectsInside = true, ObjectsPosition = at
+            };
+            room.Position = new CoreVector(x, y);
+            project.Elements.Add(room);
+            return room;
+        }
+
+        Add("Pantry", "", 0, 0, 128, "bread\njam", CompassPoint.SouthSouthWest);
+        Add("Larder", "", 160, 0, 128, "cheese\nham", CompassPoint.South);
+        Add("Scullery", "", 320, 0, 128, "mop\nbucket", CompassPoint.SouthSouthEast);
+        // a long list: columns, and the room drawn taller to fit
+        Add("Armoury", "east wing", 0, 112, 224, "sword\nshield\nhelmet\nbow\narrows\nmace\nlance\nboots", CompassPoint.South)
+            .ObjectsGrowRoom = true;
+        // the same, not growing: it runs out of the room
+        Add("Store", "west wing", 256, 112, 192, "sword\nshield\nhelmet\nbow\narrows\nmace", CompassPoint.SouthSouthWest)
+            .ObjectsGrowRoom = false;
+
+        var service = new CommandService();
+        service.SetViewportSize(640, 360);
+        var canvas = new MapCanvasControl { CommandService = service };
+        var shown = new Window { Width = 640, Height = 360, Content = canvas };
+        try
+        {
+            shown.Show();
+            Settle(shown);
+            service.Session.Viewport.SetView(new CoreVector(224, 120), 1.25f);
+            Save(shown, Path.Combine(root, "objects-inside.png"));
+        }
+        finally
+        {
+            shown.Close();
+        }
+    }
+
+    /// <summary>
     ///   Backgrounds behind The Lighthouse: the shore, the lighthouse itself and the keeper's cottage, each set apart
     ///   in its own colour; and a background's properties. Lee, 24 Nov 2026.
     /// </summary>

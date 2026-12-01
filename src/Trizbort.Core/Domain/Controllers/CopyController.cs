@@ -206,6 +206,7 @@ public class CopyController
     newRoom.Name = room.Name;
     newRoom.SubTitle = room.SubTitle;
     newRoom.IsDark = room.IsDark;
+    newRoom.Properties = room.Properties ?? new List<string>();
     newRoom.Objects = room.Objects;
     newRoom.ObjectsPosition = room.ObjectsPosition;
     newRoom.BorderStyle = room.BorderStyle;
@@ -234,6 +235,8 @@ public class CopyController
     newRoom.ObjectsCustomPosition = room.ObjectsCustomPosition;
     newRoom.ObjectsPlaced = room.ObjectsPlaced;
     newRoom.ObjectsInside = room.ObjectsInside;
+    newRoom.ObjectsGrowRoom = room.ObjectsGrowRoom;
+    newRoom.ObjectsInColumns = room.ObjectsInColumns;
     newRoom.Size = room.Size;
     newRoom.ReferenceRoomId = room.ReferenceRoomId;
   }
@@ -245,6 +248,7 @@ public class CopyController
       Shape = room.Shape,
       SubTitle = room.SubTitle,
       IsDark = room.IsDark,
+      Properties = room.Properties.ToList(),
       Objects = room.Objects,
       ObjectsPosition = room.ObjectsPosition,
       BorderStyle = room.BorderStyle,
@@ -273,6 +277,8 @@ public class CopyController
       ObjectsCustomPosition = room.ObjectsCustomPosition,
       ObjectsPlaced = room.ObjectsPlaced,
       ObjectsInside = room.ObjectsInside,
+      ObjectsGrowRoom = room.ObjectsGrowRoom,
+      ObjectsInColumns = room.ObjectsInColumns,
       Position = room.Position,
       Size = room.Size,
       ReferenceRoomId = room.ReferenceRoomId
@@ -430,6 +436,7 @@ public class CopyController
     public bool Ellipse { get; set; }
     public int Id { get; set; }
     public bool IsDark { get; set; }
+    public List<string> Properties { get; set; } = new();
     public bool IsEndRoom { get; set; }
     public bool IsStartRoom { get; set; }
     public string Name { get; set; }
@@ -437,6 +444,8 @@ public class CopyController
     public bool ObjectsCustomPosition { get; set; }
   public bool ObjectsPlaced { get; set; }
   public bool ObjectsInside { get; set; }
+  public bool? ObjectsGrowRoom { get; set; }
+  public bool? ObjectsInColumns { get; set; }
     public int ObjectsCustomPositionDown { get; set; }
     public int ObjectsCustomPositionRight { get; set; }
     public CompassPoint ObjectsPosition { get; set; }

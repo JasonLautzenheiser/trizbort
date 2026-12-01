@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using Trizbort.Domain.Application;
 using Trizbort.Domain.Elements;
 using Trizbort.Domain.Enums;
+using CompassPoint = Trizbort.Domain.Misc.CompassPoint;
 using Region = Trizbort.Domain.Misc.Region;
 
 namespace Trizbort.Setup;
@@ -27,6 +28,10 @@ public sealed class MapTheme
   public float ArrowSize { get; set; }
   public float TextOffset { get; set; }
   public float DarknessStripeSize { get; set; }
+
+  /// <summary>How prominent room property marks are, −3 (fainter) to 3 (bolder). Optional: older themes have 0.</summary>
+  [JsonProperty(Required = Required.Default)]
+  public int MarkProminence { get; set; }
   public float ObjectListOffset { get; set; }
   public float ConnectionStalkLength { get; set; }
   public RoomShape DefaultRoomShape { get; set; }
@@ -41,6 +46,13 @@ public sealed class MapTheme
   // Optional so that themes exported before hand-drawn became a map setting still load.
   [JsonProperty(Required = Required.Default)]
   public bool HandDrawn { get; set; }
+
+  /// <summary>Where object lists go beside a room (a compass point such as "South"), unless inside. Optional.</summary>
+  [JsonProperty(Required = Required.Default)]
+  public string ObjectsPosition { get; set; }
+
+  [JsonProperty(Required = Required.Default)]
+  public bool ObjectsInside { get; set; }
 
   public static MapTheme Capture(string name)
   {
@@ -66,6 +78,7 @@ public sealed class MapTheme
       ArrowSize = Settings.ConnectionArrowSize,
       TextOffset = Settings.TextOffsetFromConnection,
       DarknessStripeSize = Settings.DarknessStripeSize,
+      MarkProminence = Settings.MarkProminence,
       ObjectListOffset = Settings.ObjectListOffsetFromRoom,
       ConnectionStalkLength = Settings.ConnectionStalkLength,
       DefaultRoomShape = Settings.DefaultRoomShape,
@@ -76,7 +89,9 @@ public sealed class MapTheme
       HorizontalMargin = Settings.DocHorizontalMargin,
       VerticalMargin = Settings.DocVerticalMargin,
       WrapTextAtDashes = Settings.WrapTextAtDashes,
-      HandDrawn = Settings.HandDrawn
+      HandDrawn = Settings.HandDrawn,
+      ObjectsPosition = Settings.DefaultObjectsPosition.ToString(),
+      ObjectsInside = Settings.DefaultObjectsInside
     };
   }
 
@@ -107,6 +122,53 @@ public sealed class MapTheme
     return theme;
   }
 
+  /// <summary>A named colour from the theme ("canvas", "border", ...), or <paramref name="fallback" /> when it has none.</summary>
+  public Color ColorOf(string name, Color fallback)
+  {
+    return Colors != null && Colors.TryGetValue(name, out var value) ? ParseColor(value) : fallback;
+  }
+
+  /// <summary>A copy that can be changed without touching this one.</summary>
+  public MapTheme Clone() => JsonConvert.DeserializeObject<MapTheme>(JsonConvert.SerializeObject(this));
+
+  /// <summary>The theme as text, for comparing and for undo in the designer.</summary>
+  public string ToJson() => JsonConvert.SerializeObject(this);
+
+  public static MapTheme FromJson(string json) => JsonConvert.DeserializeObject<MapTheme>(json);
+
+  /// <summary>Sets a named colour ("canvas", "border", ...).</summary>
+  public void SetColor(string name, Color color)
+  {
+    Colors ??= new Dictionary<string, string>();
+    Colors[name] = ColorTranslator.ToHtml(color);
+  }
+
+  /// <summary>Sets the fill and/or text colour of the default region, the colours rooms get unless a region says otherwise.</summary>
+  public void SetDefaultRegionColors(Color? fill, Color? text)
+  {
+    Regions ??= new List<ThemeRegion>();
+    var region = Regions.FirstOrDefault(r => string.Equals(r.Name, Region.DefaultRegion, StringComparison.OrdinalIgnoreCase));
+    if (region == null)
+    {
+      var (oldFill, oldText) = RegionColors(Region.DefaultRegion);
+      region = new ThemeRegion { Name = Region.DefaultRegion, Fill = ColorTranslator.ToHtml(oldFill), Text = ColorTranslator.ToHtml(oldText) };
+      Regions.Insert(0, region);
+    }
+
+    if (fill is { } f) region.Fill = ColorTranslator.ToHtml(f);
+    if (text is { } t) region.Text = ColorTranslator.ToHtml(t);
+  }
+
+  /// <summary>The fill and text colours the theme gives a region (the default region when it isn't listed).</summary>
+  public (Color Fill, Color Text) RegionColors(string regionName)
+  {
+    var region = Regions?.FirstOrDefault(r => string.Equals(r.Name, regionName, StringComparison.OrdinalIgnoreCase)) ??
+                 Regions?.FirstOrDefault(r => string.Equals(r.Name, Region.DefaultRegion, StringComparison.OrdinalIgnoreCase));
+    return region == null
+      ? (Color.White, ColorOf("border", Color.MidnightBlue))
+      : (ParseColor(region.Fill), ParseColor(region.Text));
+  }
+
   public void Save(string fileName)
   {
     Validate();
@@ -130,17 +192,9 @@ public sealed class MapTheme
     if (project.Elements.OfType<Connection>().Any(connection => connection.ConnectionColor != Color.Transparent))
       return true;
 
-    var fill = Settings.Regions.FirstOrDefault(region => region.RegionName == Region.DefaultRegion)?.RColor ??
-               Color.White;
+    // a label counts when it has colours of its own; a label style's colours are the map's choice, kept by a theme
     return project.Elements.OfType<MapLabel>().Any(label =>
-      !IsDefaultLabelColor(label.TextColor, Color.Black, Settings.Color[Domain.Misc.Colors.LineText]) ||
-      !IsDefaultLabelColor(label.BorderColor, Color.Black, Settings.Color[Domain.Misc.Colors.Border]) ||
-      !IsDefaultLabelColor(label.BackgroundColor, Color.White, fill));
-  }
-
-  private static bool IsDefaultLabelColor(Color color, Color initial, Color themed)
-  {
-    return color.ToArgb() == initial.ToArgb() || color.ToArgb() == themed.ToArgb();
+      label.Own.TextColor != null || label.Own.BorderColor != null || label.Own.BackgroundColor != null);
   }
 
   public void Apply(bool replaceIndividualStyles)
@@ -212,9 +266,29 @@ public sealed class MapTheme
     Settings.ConnectionArrowSize = ArrowSize;
     Settings.TextOffsetFromConnection = TextOffset;
     Settings.DarknessStripeSize = DarknessStripeSize;
+    Settings.MarkProminence = MarkProminence;
     Settings.ObjectListOffsetFromRoom = ObjectListOffset;
     Settings.ConnectionStalkLength = ConnectionStalkLength;
+    // rooms that had the map's default shape (and its usual corners) follow the new default; rooms shaped on their own
+    // keep theirs unless asked to change (Lee, 29 Nov 2026)
+    var oldShape = Settings.DefaultRoomShape;
+    if (!replaceIndividualStyles && oldShape != DefaultRoomShape)
+    {
+      var usual = new CornerRadii();
+      foreach (var room in Project.Current.Elements.OfType<Room>().Where(room => room.Shape == oldShape && room.AllCornersEqual &&
+                 room.Corners.TopLeft == usual.TopLeft))
+      {
+        room.Shape = DefaultRoomShape;
+        room.StraightEdges = DefaultRoomShape == RoomShape.SquareCorners;
+      }
+    }
+
     Settings.DefaultRoomShape = DefaultRoomShape;
+    if (Enum.TryParse<CompassPoint>(ObjectsPosition, true, out var objectsAt))
+    {
+      Settings.DefaultObjectsPosition = ObjectListPlacement.Normalise(objectsAt, ObjectsInside);
+      Settings.DefaultObjectsInside = ObjectsInside;
+    }
     Settings.GridSize = GridSize;
     Settings.IsGridVisible = GridVisible;
     Settings.ShowOrigin = ShowOrigin;
@@ -223,7 +297,6 @@ public sealed class MapTheme
     Settings.DocVerticalMargin = VerticalMargin;
     Settings.WrapTextAtDashes = WrapTextAtDashes;
     Settings.HandDrawn = HandDrawn;
-
     if (replaceIndividualStyles)
     {
       foreach (var room in Project.Current.Elements.OfType<Room>())
@@ -302,6 +375,7 @@ public sealed class MapTheme
     ValidateRange(ArrowSize, 0, 4096, "arrow size");
     ValidateRange(TextOffset, 0, 4096, "text offset");
     ValidateRange(DarknessStripeSize, 0, 4096, "darkness stripe size");
+    ValidateRange(MarkProminence, -Settings.MaxMarkProminence, Settings.MaxMarkProminence, "mark prominence");
     ValidateRange(ObjectListOffset, 0, 4096, "object list offset");
     ValidateRange(ConnectionStalkLength, 0, 4096, "connection stalk length");
     ValidateRange(HorizontalMargin, 0, 4096, "horizontal margin");
@@ -410,7 +484,8 @@ public sealed class MapTheme
       LineFont = new ThemeFont { Name = fontName, Size = 9 },
       LineWidth = 2, ArrowSize = 12, TextOffset = 4, DarknessStripeSize = 24,
       ObjectListOffset = 4, ConnectionStalkLength = 32, DefaultRoomShape = shape,
-      GridSize = 32, GridVisible = true, ShowOrigin = true, WrapTextAtDashes = true, HandDrawn = handDrawn
+      GridSize = 32, GridVisible = true, ShowOrigin = true, WrapTextAtDashes = true, HandDrawn = handDrawn,
+      ObjectsPosition = nameof(CompassPoint.South)
     };
   }
 }

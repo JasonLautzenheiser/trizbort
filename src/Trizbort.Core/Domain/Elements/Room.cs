@@ -161,6 +161,45 @@ public class Room : Element, ISizeable
     }
   }
 
+  private List<string> _properties = new();
+
+  /// <summary>
+  ///   The room's properties other than Dark (which is <see cref="IsDark" />), by name: see
+  ///   <see cref="Setup.RoomProperties" />. Lee, 29 Nov 2026.
+  /// </summary>
+  public IReadOnlyList<string> Properties {
+    get => _properties;
+    set {
+      var names = (value ?? Array.Empty<string>())
+        .Where(name => !string.IsNullOrWhiteSpace(name) && !string.Equals(name, Setup.RoomProperty.Dark, StringComparison.OrdinalIgnoreCase))
+        .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+      if (names.SequenceEqual(_properties)) return;
+      _properties = names;
+      RaiseChanged();
+    }
+  }
+
+  /// <summary>Whether the room has a property, Dark included (ignoring case).</summary>
+  public bool HasProperty(string name)
+  {
+    return string.Equals(name, Setup.RoomProperty.Dark, StringComparison.OrdinalIgnoreCase)
+      ? IsDark
+      : _properties.Any(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase));
+  }
+
+  /// <summary>Gives the room a property or takes it away, Dark included.</summary>
+  public void SetProperty(string name, bool on)
+  {
+    if (string.Equals(name, Setup.RoomProperty.Dark, StringComparison.OrdinalIgnoreCase))
+    {
+      IsDark = on;
+      return;
+    }
+
+    if (on == HasProperty(name)) return;
+    Properties = on ? _properties.Append(name).ToList() : _properties.Where(p => !string.Equals(p, name, StringComparison.OrdinalIgnoreCase)).ToList();
+  }
+
   public bool IsDark {
     get { return _isDark; }
     set {
@@ -351,6 +390,41 @@ public class Room : Element, ISizeable
       RaiseChanged();
     }
   }
+
+  /// <summary>
+  ///   This room is drawn tall enough for an object list inside it (its saved size stays): true, false, or null for the
+  ///   map's choice (<see cref="Settings.ObjectsGrowRooms" />). Lee, 30 Nov 2026.
+  /// </summary>
+  public bool? ObjectsGrowRoom {
+    get { return _objectsGrowRoom; }
+    set {
+      if (_objectsGrowRoom == value) return;
+      _objectsGrowRoom = value;
+      RaiseChanged();
+    }
+  }
+
+  /// <summary>
+  ///   An object list inside this room is split into columns (up to three, as the width allows) when it's long: true,
+  ///   false, or null for the map's choice (<see cref="Settings.ObjectsInColumns" />).
+  /// </summary>
+  public bool? ObjectsInColumns {
+    get { return _objectsInColumns; }
+    set {
+      if (_objectsInColumns == value) return;
+      _objectsInColumns = value;
+      RaiseChanged();
+    }
+  }
+
+  private bool? _objectsGrowRoom;
+  private bool? _objectsInColumns;
+
+  /// <summary>Whether this room grows to fit an object list inside it: its own choice, else the map's.</summary>
+  public bool GrowsForObjects => ObjectsGrowRoom ?? Settings.ObjectsGrowRooms;
+
+  /// <summary>Whether a long object list inside this room goes in columns: its own choice, else the map's.</summary>
+  public bool ObjectsUseColumns => ObjectsInColumns ?? Settings.ObjectsInColumns;
 
   /// <summary>Reset Object List Position: back to automatic, at the map's default spot unless that's in the way.</summary>
   public void ResetObjectListPosition()
@@ -793,6 +867,7 @@ public class Room : Element, ISizeable
     _descriptions.AddRange(ReferenceRoom.Descriptions);
     SubTitle = ReferenceRoom.SubTitle;
     IsDark = ReferenceRoom.IsDark;
+    Properties = ReferenceRoom.Properties.ToList();
     Objects = ReferenceRoom.Objects;
     ObjectsPosition = ReferenceRoom.ObjectsPosition;
     BorderStyle = ReferenceRoom.BorderStyle;
@@ -922,7 +997,8 @@ public class Room : Element, ISizeable
 
   public override string GetToolTipHeader()
   {
-    var text = $"{Name}{(IsDark ? " (Dark)" : string.Empty)}";
+    var marks = (IsDark ? new[] { Setup.RoomProperty.Dark } : Array.Empty<string>()).Concat(_properties).ToList();
+    var text = $"{Name}{(marks.Count > 0 ? $" ({string.Join(", ", marks)})" : string.Empty)}";
     if (!Valid())
     {
       if (text.Length > 0) text += " - ";
@@ -1005,6 +1081,7 @@ public class Room : Element, ISizeable
     Region = element.Attribute("region").Text;
     ReferenceRoomId = element.Attribute("referenceRoom").ToInt();
     IsDark = element.Attribute("isDark").ToBool();
+    Properties = Setup.RoomProperties.Split(element.Attribute("properties").Text);
     PlacedByHand = element.Attribute("placedByHand").ToBool();
     AutomapPause = element.Attribute("automapPause").ToBool();
     Moves = element.Attribute("moves").ToBool();
@@ -1094,7 +1171,22 @@ public class Room : Element, ISizeable
       ? placed.ToBool()
       : ObjectsCustomPosition || ObjectsPosition != DefaultObjectsPosition;
     ObjectsInside = element["objects"].Attribute("inside").ToBool();
+    // the place, lined up with the room (this version); an older map's is read as the nearest place, and a list it put
+    // inside went bottom left
+    var spot = element["objects"].Attribute("spot");
+    ObjectsPosition = spot.Text != ""
+      ? spot.ToCompassPoint(ObjectsPosition)
+      : ObjectsInside ? CompassPoint.SouthSouthWest : ObjectListPlacement.Normalise(ObjectsPosition, false);
+    ObjectsGrowRoom = NullableBool(element["objects"].Attribute("grow").Text);
+    ObjectsInColumns = NullableBool(element["objects"].Attribute("columns").Text);
   }
+
+  private static bool? NullableBool(string text) => text.Trim().ToLowerInvariant() switch
+  {
+    "yes" or "true" => true,
+    "no" or "false" => false,
+    _ => null
+  };
 
   public bool MatchDescription(string description)
   {
@@ -1180,6 +1272,9 @@ public class Room : Element, ISizeable
     if (IsDark)
       scribe.Attribute("isDark", IsDark);
 
+    if (_properties.Count > 0)
+      scribe.Attribute("properties", Setup.RoomProperties.Join(_properties));
+
     if (PlacedByHand)
       scribe.Attribute("placedByHand", PlacedByHand);
 
@@ -1218,16 +1313,28 @@ public class Room : Element, ISizeable
 
     scribe.Attribute("ZOrder", ZOrder);
 
-    if (!string.IsNullOrEmpty(Objects) || ObjectsPosition != DefaultObjectsPosition || ObjectsPlaced)
+    if (!string.IsNullOrEmpty(Objects) || ObjectsPosition != DefaultObjectsPosition || ObjectsPlaced ||
+        ObjectsGrowRoom != null || ObjectsInColumns != null)
     {
       scribe.StartElement("objects");
 
+      // older versions know the old eight only: the nearest of those, and the place itself for this one
       if (ObjectsPosition != DefaultObjectsPosition)
-        scribe.Attribute("at", ObjectsPosition);
+      {
+        scribe.Attribute("at", ObjectListPlacement.OldSide(ObjectsPosition));
+        scribe.Attribute("spot", ObjectsPosition);
+      }
 
       // older versions ignore these: a list placed inside the room shows at "at" (south) there
       if (ObjectsPlaced) scribe.Attribute("placed", true);
-      if (ObjectsPlaced && ObjectsInside) scribe.Attribute("inside", true);
+      if (ObjectsPlaced && ObjectsInside)
+      {
+        scribe.Attribute("inside", true);
+        if (ObjectsPosition == DefaultObjectsPosition) scribe.Attribute("spot", ObjectsPosition);
+      }
+
+      if (ObjectsGrowRoom is { } grow) scribe.Attribute("grow", grow);
+      if (ObjectsInColumns is { } columns) scribe.Attribute("columns", columns);
 
       if (ObjectsCustomPosition)
       {
@@ -1330,6 +1437,7 @@ public class Room : Element, ISizeable
     RoomSubtitleColor = source.RoomSubtitleColor;
     RoomObjectTextColor = source.RoomObjectTextColor;
     IsDark = source.IsDark;
+    Properties = source.Properties.ToList();
     ObjectsPosition = source.ObjectsPosition;
   }
 

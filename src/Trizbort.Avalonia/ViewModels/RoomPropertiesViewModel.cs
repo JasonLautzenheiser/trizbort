@@ -98,6 +98,29 @@ public partial class RoomPropertiesViewModel : ViewModelBase
     [ObservableProperty]
     private int _customPositionRight;
 
+    /// <summary>
+    ///   The choices for growing to fit objects inside: as Map Settings says (and what it says), yes, no. Lee, 1 Dec 2026:
+    ///   "As the map" didn't say where the map's setting is or what it is.
+    /// </summary>
+    public IReadOnlyList<string> GrowChoices { get; } = Choices(Settings.ObjectsGrowRooms);
+
+    /// <summary>The choices for columns inside: as Map Settings says (and what it says), yes, no.</summary>
+    public IReadOnlyList<string> ColumnsChoices { get; } = Choices(Settings.ObjectsInColumns);
+
+    private static IReadOnlyList<string> Choices(bool mapSays) =>
+        [$"As Map Settings ({(mapSays ? "yes" : "no")})", "Yes", "No"];
+
+    /// <summary>Whether this room grows to fit an object list inside it: 0 as the map, 1 yes, 2 no.</summary>
+    [ObservableProperty]
+    private int _objectsGrowChoice;
+
+    /// <summary>Whether a long object list inside this room goes in columns: 0 as the map, 1 yes, 2 no.</summary>
+    [ObservableProperty]
+    private int _objectsColumnsChoice;
+
+    private static int ChoiceOf(bool? value) => value switch { true => 1, false => 2, _ => 0 };
+    private static bool? ValueOf(int choice) => choice switch { 1 => true, 2 => false, _ => null };
+
     /// <summary>The object list was put where it is by hand (dragged on the map); otherwise it's automatic.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ObjectListPositionText))]
@@ -120,6 +143,9 @@ public partial class RoomPropertiesViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isDark;
+
+    /// <summary>The map's room properties other than Dark, each ticked if the room has it.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<RoomPropertyChoice> OtherProperties { get; } = [];
 
     /// <summary>Automap doesn't map from this room (see <see cref="Room.AutomapPause" />).</summary>
     [ObservableProperty]
@@ -315,16 +341,7 @@ public partial class RoomPropertiesViewModel : ViewModelBase
         HandDrawnStyle.HandDrawn,
         HandDrawnStyle.Straight
     ];
-    public IReadOnlyList<CompassPoint> AvailableObjectPositions { get; } = [
-        CompassPoint.North,
-        CompassPoint.NorthEast,
-        CompassPoint.East,
-        CompassPoint.SouthEast,
-        CompassPoint.South,
-        CompassPoint.SouthWest,
-        CompassPoint.West,
-        CompassPoint.NorthWest
-    ];
+    public IReadOnlyList<CompassPoint> AvailableObjectPositions { get; } = [.. ObjectListPlacement.Sides];
     public IReadOnlyList<string> AvailableSecondFillLocations { get; } = [
         "Bottom",
         "BottomRight",
@@ -376,7 +393,15 @@ public partial class RoomPropertiesViewModel : ViewModelBase
         CustomPositionDown = room.ObjectsCustomPositionDown;
         CustomPositionRight = room.ObjectsCustomPositionRight;
         ObjectListPlaced = room.ObjectsPlaced;
+        ObjectsGrowChoice = ChoiceOf(room.ObjectsGrowRoom);
+        ObjectsColumnsChoice = ChoiceOf(room.ObjectsInColumns);
         IsDark = room.IsDark;
+        OtherProperties.Clear();
+        foreach (var property in Settings.RoomProperties.Where(p => !p.IsDark))
+            OtherProperties.Add(new RoomPropertyChoice(property.Name, room.HasProperty(property.Name)));
+        // a property the room has that the map's list no longer does is kept
+        foreach (var name in room.Properties.Where(n => Settings.FindRoomProperty(n) == null))
+            OtherProperties.Add(new RoomPropertyChoice(name, true));
         AutomapPause = room.AutomapPause;
         Moves = room.Moves;
         IsStartRoom = room.IsStartRoom;
@@ -439,7 +464,10 @@ public partial class RoomPropertiesViewModel : ViewModelBase
         // anywhere but the plain default spot is a place of its own
         if (ObjectListPlaced || UseCustomPosition || ObjectsPosition != CompassPoint.South) room.ObjectsPlaced = true;
         else room.ResetObjectListPosition();
+        room.ObjectsGrowRoom = ValueOf(ObjectsGrowChoice);
+        room.ObjectsInColumns = ValueOf(ObjectsColumnsChoice);
         room.IsDark = IsDark;
+        room.Properties = OtherProperties.Where(p => p.IsChecked).Select(p => p.Name).ToList();
         room.AutomapPause = AutomapPause;
         room.Moves = Moves;
         room.IsStartRoom = IsStartRoom;
@@ -496,4 +524,19 @@ public sealed partial class OtherDescription : ObservableObject
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void Remove() => _remove(this);
+}
+
+/// <summary>One of the map's room properties, ticked or not, in the room's dialog.</summary>
+public sealed partial class RoomPropertyChoice : ObservableObject
+{
+    public RoomPropertyChoice(string name, bool isChecked)
+    {
+        Name = name;
+        _isChecked = isChecked;
+    }
+
+    public string Name { get; }
+
+    [ObservableProperty]
+    private bool _isChecked;
 }

@@ -564,15 +564,14 @@ public class DialogService(IServiceScopeFactory serviceScopeFactory, ICommandSer
         var viewModel = scope.ServiceProvider.GetRequiredService<MapThemeViewModel>();
         viewModel.Initialize();
 
-        var dialog = new MapThemeDialog
-        {
-            DataContext = viewModel,
-            ApplyInference = inference => _commandService.Session.ApplyRoomStyleInference(inference)
-        };
+        var dialog = new MapThemeDialog { DataContext = viewModel };
         var result = owner != null ? await dialog.ShowDialog<bool>(owner) : false;
-        if (result && viewModel.SelectedTheme != null)
+        if (result && viewModel.SelectedEntry is { } entry)
         {
-            _commandService.Session.ApplyTheme(viewModel.SelectedTheme, viewModel.ReplaceIndividualStyles);
+            // keep changes to your themes, then put the chosen look on the map
+            viewModel.SaveChangedThemes();
+            var designer = entry.EnsureDesigner();
+            _commandService.Session.ApplyDesign(designer.Working, viewModel.ReplaceIndividualStyles);
         }
         return result;
     }

@@ -52,6 +52,9 @@ At the top:
 - **Dark**: the room is drawn with a dark corner, and exported as dark. **K** turns it on and off on the map. With
   several rooms selected, **K** switches each one over, while **Ctrl+K** makes them all dark and **Ctrl+Shift+K** all
   lit.
+- **Underwater**, **Light source**, **Dangerous** and any others your map has: each puts its mark on the room (a
+  band of waves, a small badge...). Add your own, and change how each is marked, on the **Room properties** page of
+  [Map Settings](settings.md#room-properties).
 - **Moves**: a lift, a car or a train, a room that takes you with it. Automap shows it at each stop as a copy with
   its name (see [Automap](automap.md)).
 - **Don't automap from here**: for a maze, or anywhere automap can't follow.
@@ -83,8 +86,8 @@ There's no rule for what a border means, so give your map its own: a dotted bord
 seen, say, or a dashed one for where the game starts. **None** leaves out the fill too. For an example,
 [this quick map of Clue](maps/clue.trizbort) uses them.
 
-Select several rooms and choose **Properties...** to set their darkness, shape, lines, region and colours all at
-once. It has the same tabs as one room's properties, without what only one room can have (its name, description and
+Select several rooms and choose **Properties...** to set their darkness and other room properties, shape, lines,
+region and colours all at once. It has the same tabs as one room's properties, without what only one room can have (its name, description and
 objects). Anything they differ on shows as **Mixed**, and stays as each room has it unless you change it.
 
 ![Three rooms' properties together: one of them is dark, so Dark is half-ticked.](images/rooms-properties.png)
@@ -106,9 +109,19 @@ Mrs Jones
 brackets, such as **[c]** for a container or **[m]** for a man: **Object syntax** above the list shows them all.
 They're used when exporting to game source and don't show on the map.
 
-On the map the list goes below the room, or wherever the map's default is (Map Settings, Rooms), and moves to another
-side if that spot would cross a join or another room. Drag a list to put it somewhere else, inside the room too once
-it's selected. **Reset Object List Position** (the room's right-click menu, Room) puts it back.
+On the map the list goes below the room, or wherever the map's theme puts it ([Map Theme](settings.md#changing-a-theme)), and moves to another
+side if that spot would cross a join or another room. A list lines up with its room: above or below it, by the room's
+left edge, middle or right edge; either side, by its top, middle or bottom; or inside it, along the bottom, to the left,
+middle or right. Drag a list to put it somewhere else, inside the room too once it's selected. **Reset Object List
+Position** (the room's right-click menu, Room) puts it back.
+
+A list inside a room goes under its name. A long one goes in columns, up to three, as the room's width allows, and the
+room can be drawn taller to fit it (its size stays as you set it, so joins still meet it where they did). Map Settings
+turns both on or off for the map ([Rooms & Editing](settings.md#rooms--editing)), and **Grow to fit inside** and
+**Columns inside** in a room's Room Properties choose for that room (**As Map Settings** shows what the map says).
+
+![Object lists inside rooms: along the bottom to the left, middle and right; a long list in three columns in a room
+drawn taller to fit it, and one in three columns that fits.](images/objects-inside.png)
 
 ### Hovering over a room
 

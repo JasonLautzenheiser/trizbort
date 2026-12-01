@@ -72,6 +72,8 @@ public class ObjectsBoxTests
             dialog.SyntaxPopup.IsOpen.ShouldBeFalse();
             dialog.SyntaxToggle.IsChecked = true;
             dialog.SyntaxPopup.IsOpen.ShouldBeTrue();
+            // Lee, 30 Nov 2026: drawn in the dialog, not a window of its own that stays over other apps
+            dialog.SyntaxPopup.ShouldUseOverlayLayer.ShouldBeTrue();
 
             var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape };
             dialog.RaiseEvent(args); // the Objects box sits on a tab that is not selected, so raise on the dialog

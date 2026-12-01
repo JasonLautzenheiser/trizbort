@@ -3,7 +3,7 @@
         x:Class="Trizbort.Avalonia.Views.Dialogs.MapStatisticsWindow"
         Title="Map Statistics"
         Width="850" Height="666"
-        MinWidth="722" MinHeight="566"
+        MinWidth="400" MinHeight="260"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
 

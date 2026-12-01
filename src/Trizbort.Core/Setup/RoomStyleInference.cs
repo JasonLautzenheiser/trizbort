@@ -82,7 +82,11 @@ public sealed class RoomStyleInference
     return inference;
   }
 
-  public void Apply()
+  /// <summary>
+  ///   Makes the shared styling the map default. <paramref name="whileLoading" />: done as a map opens, so the map isn't
+  ///   marked changed (it looks the same either way).
+  /// </summary>
+  public void Apply(bool whileLoading = false)
   {
     if (!HasChanges) return;
     if (InferredShape.HasValue) Settings.DefaultRoomShape = InferredShape.Value;
@@ -102,6 +106,7 @@ public sealed class RoomStyleInference
         room.RoomObjectTextColor = Color.Transparent;
     }
 
+    if (whileLoading) return;
     _project.IsDirty = true;
     Settings.NotifyThemeApplied();
   }

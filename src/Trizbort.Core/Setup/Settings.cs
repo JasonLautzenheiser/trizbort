@@ -42,6 +42,7 @@ public static class Settings
   private static bool _showOrigin;
   private static float _gridSize;
   private static float _darknessStripeSize;
+  private static int _markProminence;
   private static float _objectListOffsetFromRoom;
   private static float _connectionStalkLength;
   private static float _preferredDistanceBetweenRooms;
@@ -92,6 +93,24 @@ public static class Settings
       }
     }
   }
+
+  /// <summary>
+  ///   How prominent room property marks are: 0 as designed, up to <see cref="MaxMarkProminence" /> bolder (bigger,
+  ///   heavier), down to −<see cref="MaxMarkProminence" /> fainter (smaller, lighter). From the theme. Lee, 30 Nov 2026.
+  /// </summary>
+  public static int MarkProminence {
+    get { return _markProminence; }
+    set {
+      value = Math.Clamp(value, -MaxMarkProminence, MaxMarkProminence);
+      if (_markProminence != value)
+      {
+        _markProminence = value;
+        RaiseChanged();
+      }
+    }
+  }
+
+  public const int MaxMarkProminence = 3;
 
   public static float DarknessStripeSize {
     get { return _darknessStripeSize; }
@@ -345,6 +364,31 @@ public static class Settings
 
   private static CompassPoint _defaultObjectsPosition = CompassPoint.South;
   private static bool _defaultObjectsInside;
+  private static bool _objectsGrowRooms;
+  private static bool _objectsInColumns = true;
+
+  /// <summary>
+  ///   Rooms are drawn tall enough for an object list inside them (their saved size stays), unless a room says
+  ///   otherwise. Lee, 30 Nov 2026.
+  /// </summary>
+  public static bool ObjectsGrowRooms {
+    get { return _objectsGrowRooms; }
+    set {
+      if (_objectsGrowRooms == value) return;
+      _objectsGrowRooms = value;
+      RaiseChanged();
+    }
+  }
+
+  /// <summary>A long object list inside a room goes in columns (up to three, as the width allows), unless a room says otherwise.</summary>
+  public static bool ObjectsInColumns {
+    get { return _objectsInColumns; }
+    set {
+      if (_objectsInColumns == value) return;
+      _objectsInColumns = value;
+      RaiseChanged();
+    }
+  }
 
   public static float ObjectListOffsetFromRoom {
     get { return _objectListOffsetFromRoom; }
@@ -369,6 +413,13 @@ public static class Settings
   }
 
   public static List<Region> Regions { get; set; }
+
+  /// <summary>The map's room properties, Dark first, and how each is marked (Lee, 29 Nov 2026). See <see cref="Setup.RoomProperties" />.</summary>
+  public static List<RoomProperty> RoomProperties { get; set; } = Setup.RoomProperties.Defaults();
+
+  /// <summary>The property of this name, if the map has one (ignoring case).</summary>
+  public static RoomProperty FindRoomProperty(string name) =>
+    RoomProperties?.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
 
   /// <summary>The map's label styles, Default first (Lee, 24 Nov 2026). See <see cref="Setup.LabelStyles" />.</summary>
   public static List<LabelStyle> LabelStyles { get; set; }
@@ -484,6 +535,9 @@ public static class Settings
         Regions.Add(tRegion);
       }
 
+    // room properties: older maps have none, so the defaults
+    RoomProperties = Setup.RoomProperties.Load(element["roomProperties"]);
+
     // label styles: older maps have none, so just Default (which sets nothing: labels look as they did)
     LabelStyles = Setup.LabelStyles.Initial();
     foreach (var styleElement in element["labelStyles"].Children)
@@ -537,9 +591,17 @@ public static class Settings
     };
 
     DarknessStripeSize = element["rooms"]["darknessStripeSize"].ToFloat(_darknessStripeSize);
+    MarkProminence = element["rooms"]["markProminence"].ToInt(0);
     ObjectListOffsetFromRoom = element["rooms"]["objectListOffset"].ToFloat(_objectListOffsetFromRoom);
     DefaultObjectsPosition = element["rooms"]["defaultObjectsAt"].ToCompassPoint(CompassPoint.South);
     DefaultObjectsInside = element["rooms"]["defaultObjectsInside"].ToBool(false);
+    // the place, lined up with the room (this version); an older map's is read as the nearest place
+    var defaultSpot = element["rooms"]["defaultObjectsSpot"];
+    DefaultObjectsPosition = defaultSpot.Text != ""
+      ? defaultSpot.ToCompassPoint(CompassPoint.South)
+      : DefaultObjectsInside ? CompassPoint.SouthSouthWest : ObjectListPlacement.Normalise(DefaultObjectsPosition, false);
+    ObjectsGrowRooms = element["rooms"]["objectsGrowRooms"].ToBool(false);
+    ObjectsInColumns = element["rooms"]["objectsInColumns"].ToBool(true);
     ConnectionStalkLength = element["rooms"]["connectionStalkLength"].ToFloat(_connectionStalkLength);
     PreferredDistanceBetweenRooms =
       element["rooms"]["preferredDistanceBetweenRooms"]
@@ -624,9 +686,12 @@ public static class Settings
     EndRoomLoaded = false;
 
     DarknessStripeSize = 24.0f;
+    MarkProminence = 0;
     ObjectListOffsetFromRoom = 4.0f;
     DefaultObjectsPosition = CompassPoint.South;
     DefaultObjectsInside = false;
+    ObjectsGrowRooms = false;
+    ObjectsInColumns = true;
 
     ConnectionStalkLength = 32.0f;
     PreferredDistanceBetweenRooms = ConnectionStalkLength * 2;
@@ -643,6 +708,7 @@ public static class Settings
       new() { RegionName = Region.DefaultRegion, RColor = System.Drawing.Color.White }
     };
     LabelStyles = Setup.LabelStyles.Initial();
+    RoomProperties = Setup.RoomProperties.Defaults();
   }
 
   public static void Save(XmlScribe scribe)
@@ -663,6 +729,8 @@ public static class Settings
       scribe.EndElement();
     }
     scribe.EndElement();
+
+    Setup.RoomProperties.Save(scribe, RoomProperties);
 
     scribe.StartElement("labelStyles");
     foreach (var style in LabelStyles)
@@ -705,9 +773,13 @@ public static class Settings
 
     scribe.StartElement("rooms");
     scribe.Element("darknessStripeSize", _darknessStripeSize);
+    if (_markProminence != 0) scribe.Element("markProminence", _markProminence);
     scribe.Element("objectListOffset", _objectListOffsetFromRoom);
-    scribe.Element("defaultObjectsAt", _defaultObjectsPosition);
+    scribe.Element("defaultObjectsAt", ObjectListPlacement.OldSide(_defaultObjectsPosition));
     scribe.Element("defaultObjectsInside", _defaultObjectsInside);
+    scribe.Element("defaultObjectsSpot", _defaultObjectsPosition);
+    scribe.Element("objectsGrowRooms", _objectsGrowRooms);
+    scribe.Element("objectsInColumns", _objectsInColumns);
     scribe.Element("connectionStalkLength", _connectionStalkLength);
     scribe.Element("preferredDistanceBetweenRooms", _preferredDistanceBetweenRooms);
     scribe.Element("defaultRoomName", DefaultRoomName);

@@ -262,6 +262,7 @@ public static class RoomSplit
     second.CopyStyleFrom(room);
     second.Size = room.Size;
     second.IsDark = room.IsDark;
+    second.Properties = room.Properties.ToList();
     // the same place to look at: the game describes them alike. (Not the objects: they mark the room they're in.)
     foreach (var known in room.Descriptions) second.AddDescription(known);
     second.Position = Settings.Snap(new Vector(room.Position.X + room.Width + Settings.PreferredDistanceBetweenRooms,

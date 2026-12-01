@@ -51,6 +51,7 @@ public static class RoomMerge
           (keep.Objects == null || !keep.Objects.Contains(room.Objects.Trim())))
         keep.Objects = string.IsNullOrWhiteSpace(keep.Objects) ? room.Objects : keep.Objects.TrimEnd() + "\n" + room.Objects;
       if (room.IsDark) keep.IsDark = true;
+      keep.Properties = keep.Properties.Concat(room.Properties).ToList();
       elements.Remove(room);
     }
 

@@ -176,6 +176,7 @@ public static class AppCommands
             ContextOrder = 91, ContextGroup = "9-settings",
             ExecuteAsyncFunc = Run(() => vm!.ShowMapThemeAsync())
         });
+
         c.Register(new EditorCommand
         {
             Id = "edit.appSettings",

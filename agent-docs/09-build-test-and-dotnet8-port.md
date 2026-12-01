@@ -344,7 +344,8 @@ dotnet test Trizbort.sln -c Debug --collect:"XPlat Code Coverage" --settings cov
 `coverlet.collector` produces Cobertura XML under the results directory. `coverage.runsettings`
 includes only application code and excludes generated designer/compiler code. Coverage is a
 guide to missing behavior, not a promise of completeness; there is no percentage gate.
-`.github\workflows\tests.yml` runs Release tests on Windows for PRs and branch pushes and uploads
+`.github\workflows\tests.yml` runs Release tests on Linux, Windows and an Intel Mac (`macos-15-intel`: Apple Silicon
+runners kept getting stuck in GitHub's queue) for PRs and branch pushes and uploads
 TRX/coverage artifacts even on failure (14-day retention). The release workflow also supports
 beta prereleases as described above.
 

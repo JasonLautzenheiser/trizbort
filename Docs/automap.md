@@ -211,6 +211,11 @@ Automap works things out from the text, and can be wrong. If it gets something w
   Sometimes it takes the game's title for a room: delete it.
 - **Moving:** compass directions, up, down, in and out, with or without `go` or `walk`, and `port`, `starboard`, `fore`
   and `aft` (and their short forms). Up, down, in and out label their joins.
+- **Ways that lead straight back** into the room you're in (west in a maze room, and you're still there) are each
+  drawn as a loop of their own, leaving the room on that side.
+
+  ![A maze room where west, south and up each loop back: three loops, one on each side.](images/loops.png)
+
 - **Anything else** that takes you to a new room (`xyzzy`, `enter boat`) joins it from where you were, labelled with
   what you typed. Automap follows joins labelled with a command: type it again and it moves you along the join.
 - **Joins it made:** it remembers each way along a join, from which end, and whether you went that way or it only

@@ -12,6 +12,13 @@ Recast version numbers start again at 0.9 and follow [semantic versioning](https
 
 ## [Unreleased]
 
+### Changed
+
+- **Automap:** each way that leads straight back into the room you're in gets a loop of its own on its own side. Going
+  west and then south in a maze room used to give one loop on the left labelled "w / s".
+
+  ![A maze room where west, south and up each loop back.](https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/loops.png)
+
 ### Fixed
 
 - **Reset View** (Home) goes to the middle of the whole map, at 100%, as in the original Trizbort, and **Reset Zoom**

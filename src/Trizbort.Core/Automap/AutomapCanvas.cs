@@ -512,23 +512,38 @@ public class AutomapCanvas : IAutomapCanvas
 
   /// <summary>
   ///   A way out of <paramref name="room" /> that leads straight back in ("north" in the forest returns to the forest):
-  ///   a one-way loop leaving the room on the side of the direction and coming back in on the next side round, labelled
-  ///   with the direction. Further directions that loop back are added to the same loop's label.
+  ///   a one-way loop leaving the room on the side of the direction and coming back in beside it, labelled with the
+  ///   direction. Each way has a loop of its own on its own side (Lee, 30 Nov 2026: west and south both looping back
+  ///   made one loop on the left labelled "w / s", when a loop on the bottom for south is clearer).
   /// </summary>
   public void ConnectLoop(Room room, MappableDirection direction)
   {
     room = ResolveRoom(room);
     if (room == null || direction == MappableDirection.None) return;
 
-    var loop = CurrentProject.Elements.OfType<Connection>().FirstOrDefault(connection =>
+    var loops = CurrentProject.Elements.OfType<Connection>().Where(connection =>
       connection.GetSourceRoom(out var from) == room && connection.GetTargetRoom(out var to) == room &&
-      from != to && !IsCommandJoin(connection));
+      from != to && !IsCommandJoin(connection)).ToList();
+    // already known
+    if (loops.Any(loop => JoinWays.Lists(JoinWays.Of(loop), true, direction))) return;
+
+    var side = CompassPointHelper.GetCompassDirection(direction);
+    var loop = loops.FirstOrDefault(connection => connection.GetSourceRoom(out var from) == room && from == side);
     List<JoinWay> ways;
     if (loop == null)
     {
-      var side = CompassPointHelper.GetCompassDirection(direction);
-      // the next side round, two of the sixteen points on: a stub uses the same side at both ends
-      var back = (CompassPoint)(((int)side + 2) % 16);
+      // another loop coming back in where this one leaves (south's back in at the south-west, then south-west loops
+      // too) moves its way in along
+      foreach (var other in loops)
+      {
+        var end = other.VertexList[other.VertexList.Count - 1];
+        if (other.GetTargetRoom(out var at) != room || at != side) continue;
+        other.GetSourceRoom(out var otherStart);
+        end.Port = room.PortAt(LoopBackPoint(room, otherStart, side));
+      }
+
+      // back in beside it, two of the sixteen points on, or the nearest point no other join or loop uses
+      var back = LoopBackPoint(room, side, side);
       loop = AddConnection(room, side, room, back);
       loop.Flow = ConnectionFlow.OneWay;
       loop.Style = ConnectionStyle.Solid;
@@ -537,7 +552,6 @@ public class AutomapCanvas : IAutomapCanvas
     else
     {
       ways = JoinWays.Of(loop);
-      if (JoinWays.Lists(ways, true, direction)) return;
     }
 
     JoinWays.AddDirection(ways, true, direction, seen: true);
@@ -545,6 +559,29 @@ public class AutomapCanvas : IAutomapCanvas
 
     // a guessed arrow on the side the loop now uses moves off it (north into the forest, south loops back)
     FaceGuessedEnds();
+  }
+
+  /// <summary>
+  ///   Where a loop leaving <paramref name="room" /> at <paramref name="side" /> comes back in: two points on round the
+  ///   room, else two back, else one either way: the first that no join (or other loop) of the room uses.
+  /// </summary>
+  private CompassPoint LoopBackPoint(Room room, CompassPoint side, CompassPoint taken)
+  {
+    var used = CurrentProject.Elements.OfType<Connection>().SelectMany(connection =>
+    {
+      var ends = new List<CompassPoint>();
+      if (connection.GetSourceRoom(out var from) == room) ends.Add(from);
+      if (connection.GetTargetRoom(out var to) == room) ends.Add(to);
+      return ends;
+    }).ToHashSet();
+    used.Add(taken);
+    foreach (var step in new[] { 2, -2, 1, -1, 3, -3 })
+    {
+      var point = (CompassPoint)(((int)side + step + 16) % 16);
+      if (!used.Contains(point)) return point;
+    }
+
+    return (CompassPoint)(((int)side + 2) % 16);
   }
 
   public void ConnectStops(Room source, Room target, string command)

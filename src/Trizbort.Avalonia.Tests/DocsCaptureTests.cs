@@ -518,6 +518,41 @@ public class DocsCaptureTests
     }
 
     /// <summary>
+    ///   A maze room where west, south and up each lead straight back in: a loop of its own for each (Lee, 30 Nov 2026).
+    /// </summary>
+    [AvaloniaTest]
+    public void Loops_EachWayBackHasItsOwn()
+    {
+        var root = Output();
+        var project = new Project();
+        Project.Current = project;
+        Settings.Reset();
+        var maze = new Room(project) { Name = "Maze", SubTitle = "twisty little passages", Size = new CoreVector(128, 64) };
+        maze.Position = new CoreVector(0, 0);
+        project.Elements.Add(maze);
+        var canvas = new Trizbort.Automap.AutomapCanvas();
+        canvas.ConnectLoop(maze, MappableDirection.West);
+        canvas.ConnectLoop(maze, MappableDirection.South);
+        canvas.ConnectLoop(maze, MappableDirection.Up);
+
+        var service = new CommandService();
+        service.SetViewportSize(420, 300);
+        var mapCanvas = new MapCanvasControl { CommandService = service };
+        var shown = new Window { Width = 420, Height = 300, Content = mapCanvas };
+        try
+        {
+            shown.Show();
+            Settle(shown);
+            service.Session.Viewport.SetView(new CoreVector(64, 32), 1.5f);
+            Save(shown, Path.Combine(root, "loops.png"));
+        }
+        finally
+        {
+            shown.Close();
+        }
+    }
+
+    /// <summary>
     ///   A few rooms and joins in their different looks, for Drawing the map: objects (one inside another), a dark
     ///   room, a second fill, a dotted border; a one-way join, up and down labels, a middle label, and a dotted join
     ///   bent with its middle handle. Lee, 26 Nov 2026.

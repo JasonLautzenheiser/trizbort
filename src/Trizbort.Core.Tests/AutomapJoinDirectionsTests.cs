@@ -332,12 +332,11 @@ public class AutomapJoinDirectionsTests : IsolatedProjectTests
   [Test]
   public void AWayBackIntoTheSameRoom_IsALoop()
   {
-    // "north" in the forest returns to the forest; so does "west"
+    // "north" in the forest returns to the forest, twice
     var canvas = new AutomapCanvas { AbbreviateDirections = true };
     var forest = AddRoomAt("Forest", 0, 0);
     canvas.ConnectLoop(forest, MappableDirection.North);
     canvas.ConnectLoop(forest, MappableDirection.North);
-    canvas.ConnectLoop(forest, MappableDirection.West);
 
     var loop = TheJoin();
     loop.GetSourceRoom().ShouldBe(forest);
@@ -345,7 +344,32 @@ public class AutomapJoinDirectionsTests : IsolatedProjectTests
     StartSide(loop).ShouldBe(CompassPoint.North);
     EndSide(loop).ShouldBe(CompassPoint.NorthEast);
     loop.Flow.ShouldBe(ConnectionFlow.OneWay);
-    loop.StartText.ShouldBe("n / w");
+    loop.StartText.ShouldBe("n");
+  }
+
+  /// <summary>
+  ///   Lee, 30 Nov 2026: west loops back, then south loops back too. Each has a loop of its own, on its own side,
+  ///   rather than "w / s" on the left-hand loop.
+  /// </summary>
+  [Test]
+  public void EachWayBackIntoTheSameRoom_HasALoopOnItsOwnSide()
+  {
+    var canvas = new AutomapCanvas { AbbreviateDirections = true };
+    var maze = AddRoomAt("Maze", 0, 0);
+    canvas.ConnectLoop(maze, MappableDirection.West);
+    canvas.ConnectLoop(maze, MappableDirection.South);
+    canvas.ConnectLoop(maze, MappableDirection.West);
+    canvas.ConnectLoop(maze, MappableDirection.SouthWest);
+
+    var loops = Project.Current.Elements.OfType<Connection>().ToList();
+    loops.Count.ShouldBe(3);
+    loops.ShouldAllBe(loop => loop.GetSourceRoom() == maze && loop.GetTargetRoom() == maze);
+    loops.Single(loop => StartSide(loop) == CompassPoint.West).StartText.ShouldBe("w");
+    loops.Single(loop => StartSide(loop) == CompassPoint.South).StartText.ShouldBe("s");
+    loops.Single(loop => StartSide(loop) == CompassPoint.SouthWest).StartText.ShouldBe("sw");
+    // no two loops share a point on the room
+    var points = loops.SelectMany(loop => new[] { StartSide(loop), EndSide(loop) }).ToList();
+    points.Distinct().Count().ShouldBe(points.Count);
   }
 
   [Test]

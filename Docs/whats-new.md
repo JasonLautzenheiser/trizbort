@@ -4,19 +4,24 @@
 
 The highlights of each release, newest first. Every change is listed in the [changelog](../changelog.md).
 
-## Coming next
+## 0.17 (1 December 2026)
 
 - **Change a theme by clicking it**: in **Edit > Map Theme...**, click a room name, join or room in the sample map and
   change its font, size, colours or line thickness right there. **Duplicate** a theme to make your own. See
   [Changing a theme](settings.md#changing-a-theme).
-- **Room properties**: rooms can be underwater, a light source, dangerous, or anything you add, each with its own mark
-  on the map.
 - **Map Theme** shows each theme as a picture, highlights the one your map uses, and keeps the themes you import or
   export in a **My themes** list for every map. See [Themes](settings.md#themes).
-- Styling most rooms share becomes the map's default as a map opens, so themes reach rooms that were styled one by one.
+- **Room properties**: rooms can be underwater, a light source, dangerous, or anything you add, each with its own mark
+  on the map. Add and change them in Map Settings; tick them in Room Properties.
+- **Object lists** line up with their room's edges, or go inside it along the bottom, in columns when they're long,
+  with the room drawn taller to fit. See [Objects](map.md#objects).
 - **Languages.** Choose the language Recast is in, in [App settings](settings.md#languages). English (UK) is built
   in; English (US) is the first to download, and more can follow: each is a small download, so Recast doesn't carry
   them all.
+- **Automap** gives each way that leads straight back into a room its own loop.
+- Styling most rooms share becomes the map's default as a map opens, so themes reach rooms that were styled one by one.
+
+![Object lists inside rooms, in columns.](images/objects-inside.png)
 
 ## 0.16 (26 November 2026)
 

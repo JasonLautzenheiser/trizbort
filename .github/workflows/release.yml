@@ -62,7 +62,9 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-latest
+    # Intel: GitHub couldn't find an Apple Silicon (macos-latest) runner for 0.17.0-beta three times running. This
+    # builds both Macs' apps the same way (dotnet publishes each); GitHub keeps Intel Macs until about August 2027.
+    runs-on: macos-15-intel
     outputs:
       velopack: ${{ steps.velopack.outcome == 'success' }}
     steps:

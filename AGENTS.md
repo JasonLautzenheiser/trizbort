@@ -10,6 +10,8 @@ Automap, Export, CLI, build/test/.NET-8-port notes) written specifically so an a
 have to re-derive the codebase from scratch each session. Open only the sub-document(s)
 relevant to your task; don't load the whole set into context unless you're doing a broad
 architectural change.
+For repository layout, build/test commands and release basics, see
+[`notes-for-developers.md`](notes-for-developers.md).
 
 If your change invalidates something documented there (new file format, new exporter, changed
 settings system, restructured controllers, etc.), update the relevant sub-document as part of
@@ -31,7 +33,8 @@ becomes the version at release (re-run the pictures script then too). Give each 
 changelog a picture where there's something to see (Lee, 1 Dec 2026): pictures are quick to look at. Put it under the
 item, indented (4 spaces in What's new, 2 in the changelog). In the changelog use the full
 `https://raw.githubusercontent.com/leeoades/trizbort/master/Docs/images/...` address, as the release notes are built
-from it and a relative path doesn't show there. The guide is also a website, https://leeoades.github.io/trizbort/ (Help > Online Help opens it): `zensical.yml` and
+from it and a relative path doesn't show there. The guide is also a website, https://leeoades.github.io/trizbort/ (Help > Online Help opens it), built from the user
+guide source in `Docs/`: `zensical.yml` and
 `scripts/build-docs-site.py` build it, and `.github/workflows/docs-site.yml` publishes it at each release (or by hand).
 A new page goes in `nav` in `zensical.yml` too. The old guide in `legacy/Docs/` is for the
 legacy app: leave it alone. At release time `[Unreleased]` becomes

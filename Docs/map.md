@@ -117,7 +117,7 @@ Position** (the room's right-click menu, Room) puts it back.
 
 A list inside a room goes under its name. A long one goes in columns, up to three, as the room's width allows, and the
 room can be drawn taller to fit it (its size stays as you set it, so joins still meet it where they did). Map Settings
-turns both on or off for the map ([Rooms & Editing](settings.md#rooms--editing)), and **Grow to fit inside** and
+turns both on or off for the map ([Rooms & Editing](settings.md#rooms-editing)), and **Grow to fit inside** and
 **Columns inside** in a room's Room Properties choose for that room (**As Map Settings** shows what the map says).
 
 ![Object lists inside rooms: along the bottom to the left, middle and right; a long list in three columns in a room

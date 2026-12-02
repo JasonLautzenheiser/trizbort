@@ -23,7 +23,8 @@ Trizbort: Recast is a map editor for interactive fiction. Draw rooms and the way
 | [More help and resources](more-help.md) | Reporting problems, maps of games, other tools |
 | [Why it isn't signed yet](signing.md) | The warnings when you first run it, and how you can help |
 
-Press **F1** in Recast to open this guide.
+Press **F1** in Recast to open this guide. It is also published on
+[GitHub Pages](https://leeoades.github.io/trizbort/), built from the pages in this `Docs/` folder.
 
 ## Older versions
 

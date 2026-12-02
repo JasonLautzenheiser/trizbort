@@ -14,6 +14,8 @@ codebase (or the whole doc set) into context.
 > repo root, with its pictures in `Docs/images` drawn by `scripts/update-docs-images`; the legacy app's guide is in
 > `legacy/Docs/` — that's a different thing from this folder. This folder (`agent-docs/`) is for
 > engineers/agents working **on** Trizbort, not for people using it.
+> For the repository layout, build/test commands and release basics, start with
+> [`notes-for-developers.md`](../notes-for-developers.md).
 
 ## What Trizbort is
 

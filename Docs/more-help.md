@@ -66,5 +66,7 @@ Recast opens and saves the same `.trizbort` maps as the original Trizbort and Tr
 on Windows, its own guide is here: [Using Trizbort](../legacy/Docs/index.md).
 
 Want to help? Recast is open source: [the code is on GitHub](https://github.com/leeoades/trizbort).
+If you'd like to work on the code, see the [notes for developers](../notes-for-developers.md) and the
+[technical reference](../agent-docs/README.md).
 
 [Back to the guide](index.md)

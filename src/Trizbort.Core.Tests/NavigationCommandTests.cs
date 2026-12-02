@@ -96,6 +96,25 @@ public class NavigationCommandTests
     return connection;
   }
 
+  [Test]
+  public void ReplacingTheProject_ClearsAndClosesDirections()
+  {
+    var hall = AddRoomAt(0, 0, "Hall");
+    var kitchen = AddRoomAt(200, 0, "Kitchen");
+    Connect(hall, kitchen);
+    _session.Directions.NavigateTo(kitchen, hall);
+    _session.Directions.IsOpen.ShouldBeTrue();
+    _session.Directions.HasRoute.ShouldBeTrue();
+
+    _session.ReplaceProject(new Project());
+
+    _session.Directions.IsOpen.ShouldBeFalse();
+    _session.Directions.From.ShouldBeNull();
+    _session.Directions.To.ShouldBeNull();
+    _session.Directions.HasRoute.ShouldBeFalse();
+    _session.Directions.Steps.ShouldBeEmpty();
+  }
+
   // ---- 020 ----
 
   [TestCase(0.5f, 800, 600)]

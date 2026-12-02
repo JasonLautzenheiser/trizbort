@@ -10,6 +10,12 @@ app's own history, from Trizbort 1.x through this fork's 2.x releases, is in [le
 Recast version numbers start again at 0.9 and follow [semantic versioning](https://semver.org/). Releases are tagged
 `recast-vX.Y.Z`; headings here leave out the prefix.
 
+## [Unreleased]
+
+### Fixed
+
+- Closing a map now clears and closes the Directions panel, so an old route cannot remain when a new or closed map is open.
+
 ## [0.17.2-beta] - 2026-12-01
 
 ### Fixed

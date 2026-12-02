@@ -188,6 +188,25 @@ public class DirectionsTests : IsolatedProjectTests
   }
 
   [Test]
+  public async Task Reset_ClearsAndClosesTheDirectionsPanel()
+  {
+    await Map(Game);
+    var directions = new Directions();
+    directions.NavigateTo(Room("Attic"), Room("Hall"));
+    directions.Steps.Count.ShouldBe(3);
+
+    directions.Reset();
+
+    directions.IsOpen.ShouldBeFalse();
+    directions.From.ShouldBeNull();
+    directions.To.ShouldBeNull();
+    directions.FromWhereYouAre.ShouldBeFalse();
+    directions.HasRoute.ShouldBeFalse();
+    directions.Steps.ShouldBeEmpty();
+    directions.Avoiding.ShouldBeEmpty();
+  }
+
+  [Test]
   public async Task Stopped_FollowingWhereYouAre_KeepsFromUpToDate_WithoutDirections()
   {
     await Map(Game);

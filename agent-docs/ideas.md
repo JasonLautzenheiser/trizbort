@@ -5,7 +5,6 @@ take it off this list in the same PR.
 
 ## To fix next
 
-- **Close map (Ctrl+W) should clear and close the navigation panel** (Lee, 30 Nov 2026).
 
 ## Tried exits (Lee, 30 Nov 2026, still thinking)
 

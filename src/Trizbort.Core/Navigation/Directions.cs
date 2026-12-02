@@ -97,6 +97,21 @@ public sealed class Directions
     Raise();
   }
 
+  /// <summary>Clear every route and choice when the current map is replaced or closed.</summary>
+  public void Reset()
+  {
+    From = null;
+    To = null;
+    FromWhereYouAre = false;
+    IsOpen = false;
+    HasRoute = false;
+    Steps = Array.Empty<RouteStep>();
+    _avoiding.Clear();
+    _noWay = false;
+    Status = UiText.Plain(string.Empty);
+    Raise();
+  }
+
   /// <summary>
   ///   Navigate to Here: directions to <paramref name="room" />, from where automap has the player
   ///   (<paramref name="whereYouAre" />, followed as they play) or, without automap, from the room chosen with Navigate

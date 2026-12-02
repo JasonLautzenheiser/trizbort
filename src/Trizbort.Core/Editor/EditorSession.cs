@@ -362,6 +362,7 @@ public sealed partial class EditorSession : IDisposable
     try
     {
       Selection.Clear();
+      Directions.Reset();
     }
     finally
     {

@@ -36,6 +36,8 @@ as the release notes. Legacy (WinForms) changes go in [`legacy/changelog.md`](le
 
 ## How Lee works (pull requests, merging, releases)
 
+Claude sessions: read the project doc `claude/working-setup.md` first (see `CLAUDE.md`).
+
 - **One branch and pull request per piece of work**, from `master`, squash-merged. Commit and push as you go: don't
   sit on unpushed work. The changelog, the user guide (with its pictures), What's new and `agent-docs` change in the
   **same** PR as the code: no separate docs PRs. Updating the docs needs no extra approval.

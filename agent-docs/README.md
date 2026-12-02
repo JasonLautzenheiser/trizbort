@@ -49,6 +49,9 @@ prefixed with `tests/`, `samples/`, `Docs/`, or `agent-docs/` are relative to th
 
 | Doc | Read this when you're working on... |
 |---|---|
+| [`working-setup.md`](working-setup.md) | **Every session, first.** Lee's standing instructions, his PC and worktrees, CI, and moving files. |
+| [`ideas.md`](ideas.md) | Ideas Lee has parked, and the "To fix next" list. |
+| [`plans/`](plans/) | Design notes and plans (theme designer, styles, automap layout and neatness, join ways, the parity review). Dated: the code and guide win where they differ. |
 | [`01-architecture-overview.md`](01-architecture-overview.md) | You need the 30,000-ft view: project layout, layering, where to start for any given kind of change. Read this once per session if you haven't already. |
 | [`02-domain-model.md`](02-domain-model.md) | Room/Connection/Door/Element classes, project-wide `Project.Elements`, geometry (`Vector`/`Port`/`Vertex`), validation, IDs. |
 | [`03-storage-and-persistence.md`](03-storage-and-persistence.md) | The `.trizbort` XML map file format, save/load pipeline, app-level `appsettings.json`, user-scoped `Properties.Settings`, clipboard JSON. |

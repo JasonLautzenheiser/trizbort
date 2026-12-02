@@ -1,5 +1,9 @@
 # Agent instructions for this repository
 
+**Start with [`agent-docs/working-setup.md`](agent-docs/working-setup.md)**: Lee's standing instructions and where
+everything is (his PC, worktrees, CI). Ideas he has parked are in [`agent-docs/ideas.md`](agent-docs/ideas.md), and
+design notes in [`agent-docs/plans/`](agent-docs/plans/). These are for every agent (Claude, Copilot, others).
+
 Before working on a non-trivial change, read [`agent-docs/README.md`](agent-docs/README.md) —
 it's a layered technical reference (architecture, domain model, persistence, UI/Canvas,
 Automap, Export, CLI, build/test/.NET-8-port notes) written specifically so an agent doesn't
@@ -35,8 +39,6 @@ the version heading (e.g. `## [0.12.0-beta] - 2026-11-20`); the release workflow
 as the release notes. Legacy (WinForms) changes go in [`legacy/changelog.md`](legacy/changelog.md).
 
 ## How Lee works (pull requests, merging, releases)
-
-Claude sessions: read the project doc `claude/working-setup.md` first (see `CLAUDE.md`).
 
 - **One branch and pull request per piece of work**, from `master`, squash-merged. Commit and push as you go: don't
   sit on unpushed work. The changelog, the user guide (with its pictures), What's new and `agent-docs` change in the
